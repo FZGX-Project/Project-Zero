@@ -1,0 +1,14 @@
+# Race input (the state log, docs/TESTING.md; ctest parity_state_log): the computer drive for 600 frames (the start
+# countdown, the start, the computer taking over player 1's machine).
+0 !pin rand_seed 0x12345678
+0 !set frame_counter 0x100000
+0 !set effect_rand_seed 1
+0 !pin car_lod_cost 0
+0 !pin enemy_rand_seed 0x9ABCDEF0
+0 A
+0 P2:
+480 P2:X
+480 !poke car_debug_keys 1
+481 !poke car_debug_keys 0
+490 P2:
+600 !end

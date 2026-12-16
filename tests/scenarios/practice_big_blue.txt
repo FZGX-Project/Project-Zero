@@ -1,0 +1,107 @@
+# Practice race: boot_to_title.txt, then title -> START -> PRACTICE -> SAPPHIRE CUP -> BIG BLUE Drift Highway ->
+# machine Fire Stingray (Samurai Goroh) -> machine settings -> practice options (LAP(S) 1, CPU 3, class Novice) ->
+# course intro -> a one-lap race against three computer rivals (GO about frame 5823). Player 1 holds A from the
+# countdown on; "!autopilot" (src/app/dev_commands.c: the original's debug keys) hands his machine to the computer when
+# the race runs and gives it back on the final straight (a machine the computer drives over the line does not finish
+# the player's race), where player 1 crosses the line holding A (FINISH expected at frame 7539; the frames after it
+# count from the finish, src/app/input_script.h). Then the "time" result (about 480 frames later) -> A -> practice
+# ranking (4 racers) -> A -> menu -> Quit -> YES -> mode select (about frame 11480) -> "!end".
+# Checks ("# expect:"): the practice race on Drift Highway (1 lap, 4 machines) started, player 1 finished it (any
+# place of 4), its result came, the mode select came after it and the script ran to its end.
+# Run: fzgx --headless --virtual-time --frames 13500 (ctest "scenario_practice_big_blue").
+# expect: race: start: no records (attract race, replay, practice) (kind 6), course 14
+# expect-regex: race: P1 finished: Fire Stingray \(machine 4\), place [1-4] of 4
+# expect: race: state SMD_GAME_RACE_RESULT (was SMD_GAME_RACE)
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select: DOWN to PRACTICE -> cup: RIGHT to SAPPHIRE CUP -> course (cursor on BIG BLUE Drift Highway)
+2100 START
+2110
+2400 DOWN
+2410
+2450 A
+2460
+2750 RIGHT
+2760
+2800 A
+2810
+3100 A
+3110
+# machine select: three times RIGHT to Fire Stingray -> machine settings (balance graph) -> A: practice options
+3350 RIGHT
+3360
+3390 RIGHT
+3400
+3430 RIGHT
+3440
+3550 A
+3560
+3800 A
+3810
+# practice options (cursor on OK): UP to CPU (Class is greyed out), three times RIGHT: 03; UP UP to LAP(S), RIGHT:
+# Free Run -> 01; four times DOWN to OK, A
+4150 UP
+4160
+4200 RIGHT
+4210
+4240 RIGHT
+4250
+4280 RIGHT
+4290
+4320 UP
+4330
+4360 UP
+4370
+4400 RIGHT
+4410
+4440 DOWN
+4450
+4480 DOWN
+4490
+4520 DOWN
+4530
+4560 DOWN
+4570
+4600 A
+4610
+# course intro, countdown (about frame 5460-5823), race: accelerate; the computer drives
+5600 A
+5610 !autopilot
+# FINISH (expected at frame 7539; the frames below count from it)
+7539 !wait-finish
+8500
+# time result -> practice ranking -> menu (Retry, Settings, Select Course, Quit): Quit -> "Quitting the race." YES
+10000 A
+10010
+10400 A
+10410
+11100 DOWN
+11110
+11140 DOWN
+11150
+11180 DOWN
+11190
+11250 A
+11260
+11400 LEFT
+11410
+11450 A
+11460
+# mode select (about frame 11483); the end
+11483 !wait-scene=SMD_SEL_MODE
+11600 !end

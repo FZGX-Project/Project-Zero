@@ -1,0 +1,55 @@
+# A pilot's ending movie in PILOT PROFILES (the Sofdec player, src/port/cri/mwsfd.cpp): boot_to_title.txt, then title ->
+# START -> mode select, where "!unlock-all" (src/app/dev_commands.c) unlocks every pilot's ending movie (normally a
+# Grand Prix won in the master class) -> DOWN DOWN RIGHT RIGHT: PILOT PROFILES -> the character list -> RIGHT, RIGHT,
+# LEFT: 08 OCTOMAN -> A: his page ("View Movie" now offered) -> Y: the profile module starts the movie mode with
+# "BMP08_0300" (his picture for 5 s) and "movie/ending/OCT" (320x240, 1050 frames at 29.97 fps, ADX 24 kHz stereo,
+# shown in the window of the "Now Playing a Movie." screen; about frames 3720-5830) -> back on his page -> B: the
+# character list -> B: mode select (about frame 6500).
+# Run: fzgx --headless --virtual-time --null-audio --movie-sync FILE --frames 6700 (ctest "scenario_movie_ending",
+# about 15 s headless): the audio goes through the null device (the output latency of a sound card) and the movie's
+# A/V sync log must show the right frame on the screen (docs/AUDIO.md "Checking movie A/V sync").
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select (cursor on GRAND PRIX); everything unlocked; DOWN DOWN RIGHT RIGHT: PILOT PROFILES
+2100 START
+2110
+2300 !unlock-all
+2400 DOWN
+2410
+2440 DOWN
+2450
+2480 RIGHT
+2490
+2520 RIGHT
+2530
+2600 A
+2610
+# RIGHT, RIGHT, LEFT -> A: OCTOMAN's page -> Y: his ending movie
+2900 RIGHT
+2910
+2960 RIGHT
+2970
+3020 LEFT
+3030
+3100 A
+3110
+3400 Y
+3410
+# after the movie: his page -> B: the character list -> B: mode select
+6200 B
+6210
+6400 B
+6410

@@ -1,0 +1,11 @@
+# Post-process smoothing after SMAA could not run (docs/RENDERER.md "Post-process smoothing"; ctest app_aa_fallbacks,
+# tests/app/check_aa_fallbacks.cmake): the run starts with --post-smoothing smaa and FZGX_FORCE_SMAA_FAIL=1 (SMAA's
+# textures "cannot be made"), so its pictures stay unsmoothed; at frame 200 of the boot FXAA is chosen
+# ("!post-smoothing=fxaa", as the in-game menu does it), which must still run; check_aa_fallbacks.cmake puts
+# "!expect-post=off" before the switch and "!expect-post=fxaa" after it there. The run without "# SWITCH" replaced has
+# no smoothing at all.
+# Run: FZGX_FORCE_SMAA_FAIL=1 fzgx --headless --virtual-time --frames 400 --post-smoothing smaa
+#      --input tests/app/post_fallback.txt --dump DIR --dump-every 50
+# expect: script: end
+200 !pad=switch # SWITCH
+390 !end

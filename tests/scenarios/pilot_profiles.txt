@@ -1,0 +1,80 @@
+# Pilot profiles (fze.profile.rel): boot_to_title.txt, then title -> START -> mode select: DOWN DOWN RIGHT RIGHT to
+# PILOT PROFILES -> the character list (07 CAPTAIN FALCON between the unlocked pilots, their models in the frames)
+# -> RIGHT, RIGHT, LEFT: 03 DR. STEWART -> A: his page (the biography read from the disc, the machine GOLDEN FOX,
+# the pilot model with its idle motions and the machine model, the music "Dr. STEWART") -> DOWN x3 scrolls the
+# biography -> L, R: the colour variants of the suit -> X: "Machine Introductions" (the machine alone with its data:
+# made by, engine, weight, strengths) -> the stick rotates it, the C stick zooms, Z resets the view -> B -> the page
+# -> B -> the character list -> RIGHT x3 -> B -> mode select (about frame 5400). The Y button (the pilot's ending
+# movie) only works for a pilot whose ending was unlocked (a Grand Prix won in the master class).
+# Run: fzgx --headless --virtual-time --frames 5500 (ctest "scenario_pilot_profiles", about 10 s headless).
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select (cursor on GRAND PRIX): DOWN DOWN RIGHT RIGHT: PILOT PROFILES -> the character list
+2100 START
+2110
+2400 DOWN
+2410
+2440 DOWN
+2450
+2480 RIGHT
+2490
+2520 RIGHT
+2530
+2600 A
+2610
+# RIGHT, RIGHT, LEFT -> A: DR. STEWART's page
+2900 RIGHT
+2910
+2960 RIGHT
+2970
+3020 LEFT
+3030
+3100 A
+3110
+# scroll the biography, the colour variants (L, R)
+3400 DOWN
+3410
+3440 DOWN
+3450
+3480 DOWN
+3490
+3600 L
+3610
+3700 R
+3710
+# X: the machine viewer: rotate (stick), zoom (C stick), Z: reset -> B
+3800 X
+3810
+4000 stick 100 0
+4060 stick 0 100
+4100
+4150 cstick 0 70
+4190
+4250 Z
+4260
+4350 B
+4360
+# B: the character list -> RIGHT x3 -> B: mode select
+4600 B
+4610
+4800 RIGHT
+4810
+4860 RIGHT
+4870
+4920 RIGHT
+4930
+5100 B
+5110

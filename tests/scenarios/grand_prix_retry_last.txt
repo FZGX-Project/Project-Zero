@@ -1,0 +1,106 @@
+# A Grand Prix race restarted twice from the pause menu (each restart uses up a spare machine), then finished last,
+# then the Grand Prix quit. boot_to_title.txt, then title -> START -> GRAND PRIX -> NOVICE (5 spare machines) -> RUBY
+# CUP -> machine (Blue Falcon) -> cup intro -> course (MUTE CITY Twist Road) -> machine settings -> course intro ->
+# race against 29 computer rivals (as grand_prix.txt; GO about frame 6180).
+# - START -> DOWN: Retry -> "Starting race over. Is this OK?" -> LEFT, A: YES -> the race starts again from the grid
+#   (spare machines 05 -> 04; GO about frame 7050).
+# - START -> DOWN DOWN: Settings -> "Entering Settings screen. Is this OK?" -> YES -> machine settings -> A -> the race
+#   starts again from the grid (04 -> 03; GO about frame 8340).
+# - Player 1 waits on the grid for 45 seconds (the leaders pass him at the end of their first lap), then "!autopilot"
+#   (src/app/dev_commands.c: the original's debug keys let the computer drive and give the machine back on the final
+#   straight) -> FINISH (expected at frame 16066; the frames after it count from the finish, src/app/input_script.h),
+#   "30TH" -> the time result -> A -> race
+#   result (30 Blue Falcon) -> A -> total ranking (30th, +015 points) -> A -> menu of a Grand Prix race (Proceed to
+#   Next, Replay, Save Replay, Quit: no Retry after a finished race, game_result_menu_open) -> UP: Quit -> "Quitting
+#   Grand Prix. Is this OK?" -> LEFT, A: YES -> mode select (about frame 20353) -> "!end".
+# Checks ("# expect:"): the race started three times (the countdown after each restart), the spare machines 5 -> 3,
+# player 1 finished 30th of 30, the result came, the mode select came after it and the script ran to its end.
+# Run: fzgx --headless --virtual-time --frames 22000 (ctest "scenario_grand_prix_retry_last").
+# expect: spares start: 5 ko 0 bonus 0 rivals 29
+# expect: spares after-restarts: 3 ko 0 bonus 0 rivals 29
+# expect: race: P1 finished: Blue Falcon (machine 6), place 30 of 30
+# expect: race: state SMD_GAME_RACE_RESULT (was SMD_GAME_RACE)
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select (cursor on GRAND PRIX) -> difficulty popup (cursor on NOVICE) -> cup (cursor on RUBY CUP)
+2100 START
+2110
+2400 A
+2410
+2650 A
+2660
+2900 A
+2910
+# machine select (cursor on Blue Falcon) -> cup intro -> course screen -> machine settings -> course intro -> race
+3200 A
+3210
+3950 A
+3960
+4650 A
+4660
+5900 A
+6100 !spares=start
+# pause -> Retry -> YES (a spare machine used up)
+6400 START
+6410
+6460 DOWN
+6470
+6510 A
+6520
+6570 LEFT
+6580
+6620 A
+6630
+# pause -> Settings -> YES (a spare machine used up) -> machine settings -> A -> the race again
+7200 START
+7210
+7260 DOWN
+7270
+7300 DOWN
+7310
+7350 A
+7360
+7410 LEFT
+7420
+7460 A
+7470
+7800 A
+7810
+# 45 seconds on the grid, then the computer drives player 1's machine and hands it back on the final straight
+8400 !spares=after-restarts
+11060 !autopilot
+# FINISH (expected at frame 16066; the frames below count from it)
+16066 !wait-finish
+# time result -> race result -> total ranking -> menu: UP to Quit -> "Quitting Grand Prix." YES -> mode select
+18910 A
+18920
+19310 A
+19320
+19710 A
+19720
+20150 UP
+20160
+20200 A
+20210
+20260 LEFT
+20270
+20320 A
+20330
+# mode select (about frame 20353); the end
+20353 !wait-scene=SMD_SEL_MODE
+20450 !end

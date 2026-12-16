@@ -1,0 +1,249 @@
+# Snaking (a technique of the fan list: "at or near maximum acceleration, pressing L+Left then R+Right repeatedly gains
+# speed"): practice on MUTE CITY Twist Road with Blue Falcon, the balance slider of the machine settings at full
+# acceleration (LEFT held), no rivals; the drive below was recorded from the development pilot (src/app/dev_pilot.c:
+# "5800 !pilot", "5981 !pilot-snake" with FZGX_PILOT_SNAKE=90,1000,0,0 and "6101 !pilot" in place of the A / stick
+# lines; re-record it that way when the game's timing changes; re-recorded 2026-10-27 for the final float physics). On
+# the straight after the first bend (race frames 520-640, script frames 5981-6101) the machine snakes: R + stick right
+# and L + stick left (the pilot's steering +/- 90) alternating every frame. The strafe turns the thrust (stcoli.c
+# coli_car_apply_drive: yaw = steering + strafe) while the drag only acts on the speed along the nose
+# (coli_car_drive_force: force = throttle - forward speed), so every swing adds speed: 1466 km/h on average and up to
+# 2215 km/h instead of the machine's top speed of 952 km/h, 747 course units in those 2 s instead of 521 without
+# snaking (alternating every 2 frames: 1017 km/h, 548 units; every 3 frames with the stick at +/-127: 899 km/h, 478
+# units, slower than driving straight).
+# The original game's code (run by a development tool that is not published) plays this drive identically, every
+# compared field of every frame (this drive from race frame 0 = script frame 5461 on; docs/STATUS.md "Hidden features
+# and techniques").
+# "!car=LABEL" prints player 1's speed (the HUD's km/h), lap, distance into the lap and height. The checks are exact:
+# the port follows the console's floats (docs/FLOATS.md), so a change of these numbers is a change of the game's
+# behaviour (or of the drive: re-record it and update them). Before the snaking 938.7 km/h, in the middle 1523.0, at
+# the end 1258.1 into the lap (without snaking: 1032.4).
+# expect: car start: speed 938.7 lap 0 distance 511.3 height 20.9 wrong way 0 energy 100.0
+# expect: car middle: speed 1523.0 lap 0 distance 830.1 height 20.9 wrong way 0 energy 100.0
+# expect: car end: speed 1333.4 lap 0 distance 1258.1 height 38.2 wrong way 0 energy 96.8
+# Run: fzgx --headless --virtual-time --frames 6200 (ctest "scenario_snaking", about 15 s headless).
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+2100 START
+2110
+2400 DOWN
+2410
+2450 A
+2460
+2800 A
+2810
+3100 A
+3110
+3550 A
+3560
+3700 LEFT
+3920
+3930 A
+3940
+4600 A
+5823 A stick -16 0
+5828 A stick -12 0
+5872 A stick -8 0
+5874 A stick -4 0
+5875 A stick 0 0
+5877 A stick 4 0
+5878 A stick 8 0
+5880 A stick 12 0
+5881 A stick 16 0
+5882 A stick 20 0
+5883 A stick 24 0
+5884 A stick 28 0
+5885 A stick 32 0
+5886 A stick 36 0
+5887 A stick 40 0
+5889 A stick 44 0
+5891 A stick 48 0
+5895 A stick 52 0
+5919 A stick 56 0
+5920 A stick 52 0
+5924 A stick 56 0
+5925 A stick 52 0
+5930 A stick 56 0
+5931 A stick 52 0
+5932 A stick 56 0
+5944 A stick 52 0
+5945 A stick 56 0
+5946 A stick 52 0
+5948 A stick 56 0
+5950 A stick 52 0
+5951 A stick 56 0
+5953 A stick 52 0
+5954 A stick 56 0
+5957 A stick 52 0
+5958 A stick 56 0
+5971 A stick 52 0
+5976 A stick 48 0
+5978 A stick 44 0
+5979 A stick 40 0
+5981 A R stick 126 0
+5981 !car=start
+5982 A L stick -58 0
+5983 A R stick 118 0
+5984 A L stick -62 0
+5985 A R stick 114 0
+5986 A L stick -66 0
+5987 A R stick 114 0
+5988 A L stick -70 0
+5989 A R stick 114 0
+5990 A L stick -70 0
+5991 A R stick 114 0
+5992 A L stick -70 0
+5993 A R stick 110 0
+5994 A L stick -70 0
+5995 A R stick 110 0
+5996 A L stick -70 0
+5997 A R stick 110 0
+5998 A L stick -70 0
+5999 A R stick 110 0
+6000 A L stick -70 0
+6001 A R stick 110 0
+6002 A L stick -70 0
+6003 A R stick 110 0
+6004 A L stick -70 0
+6005 A R stick 110 0
+6006 A L stick -70 0
+6007 A R stick 110 0
+6008 A L stick -70 0
+6009 A R stick 106 0
+6010 A L stick -70 0
+6011 A R stick 106 0
+6012 A L stick -74 0
+6013 A R stick 106 0
+6014 A L stick -74 0
+6015 A R stick 106 0
+6016 A L stick -74 0
+6017 A R stick 106 0
+6018 A L stick -74 0
+6019 A R stick 106 0
+6020 A L stick -74 0
+6021 A R stick 106 0
+6022 A L stick -74 0
+6023 A R stick 102 0
+6024 A L stick -74 0
+6025 A R stick 102 0
+6026 A L stick -74 0
+6027 A R stick 102 0
+6028 A L stick -74 0
+6029 A R stick 102 0
+6030 A L stick -74 0
+6031 A R stick 102 0
+6032 A L stick -78 0
+6033 A R stick 102 0
+6034 A L stick -78 0
+6035 A R stick 98 0
+6036 A L stick -78 0
+6037 A R stick 98 0
+6038 A L stick -78 0
+6039 A R stick 98 0
+6040 A L stick -78 0
+6041 A R stick 98 0
+6041 !car=middle
+6042 A L stick -78 0
+6043 A R stick 98 0
+6044 A L stick -78 0
+6045 A R stick 94 0
+6046 A L stick -78 0
+6047 A R stick 94 0
+6048 A L stick -78 0
+6049 A R stick 94 0
+6050 A L stick -82 0
+6051 A R stick 94 0
+6052 A L stick -82 0
+6053 A R stick 94 0
+6054 A L stick -82 0
+6055 A R stick 94 0
+6056 A L stick -78 0
+6057 A R stick 106 0
+6058 A L stick -62 0
+6059 A R stick 118 0
+6060 A L stick -50 0
+6061 A R stick 126 0
+6062 A L stick -38 0
+6063 A R stick 127 0
+6064 A L stick -26 0
+6065 A R stick 127 0
+6066 A L stick -14 0
+6067 A R stick 127 0
+6068 A L stick -2 0
+6069 A R stick 127 0
+6070 A L stick 10 0
+6071 A R stick 127 0
+6072 A L stick 10 0
+6073 A R stick 127 0
+6074 A L stick 10 0
+6075 A R stick 127 0
+6076 A L stick 10 0
+6077 A R stick 127 0
+6078 A L stick 10 0
+6079 A R stick 127 0
+6080 A L stick 10 0
+6081 A R stick 127 0
+6082 A L stick 10 0
+6083 A R stick 127 0
+6084 A L stick 10 0
+6085 A R stick 127 0
+6086 A L stick 10 0
+6087 A R stick 127 0
+6088 A L stick 10 0
+6089 A R stick 127 0
+6090 A L stick 10 0
+6091 A R stick 127 0
+6092 A L stick 10 0
+6093 A R stick 127 0
+6094 A L stick 10 0
+6095 A R stick 127 0
+6096 A L stick 10 0
+6097 A R stick 127 0
+6098 A L stick 10 0
+6099 A R stick 127 0
+6100 A L stick 10 0
+6101 A stick 100 0
+6101 !car=end
+6106 A stick 96 0
+6107 A stick 84 0
+6108 A stick 76 0
+6109 A stick 64 0
+6110 A stick 52 0
+6111 A stick 44 0
+6112 A stick 40 0
+6113 A stick 36 0
+6114 A stick 32 0
+6115 A stick 28 0
+6123 A stick 32 0
+6128 A stick 36 0
+6144 A stick 40 0
+6145 A stick 36 0
+6146 A stick 40 0
+6147 A stick 36 0
+6148 A stick 40 0
+6151 A stick 36 0
+6158 A stick 40 0
+6160 A stick 44 0
+6163 A stick 48 0
+6167 A stick 52 0
+6172 A stick 56 0
+6174 A stick 52 0
+6175 A stick 56 0
+6177 A stick 52 0
+6179 A stick 56 0
+6180 A stick 52 0
+6181 A stick 56 0
+6182 A stick 52 0
+6185 A stick 56 0
+6186 A stick 52 0

@@ -1,0 +1,37 @@
+# The development commands of 0.8.0 (the mega testing part 2; src/app/dev_commands.c, docs/SETTINGS.md "Development
+# commands of input scripts"), checked on a new game data at the mode select (ctest scenario_dev_commands_v080, quick,
+# about 10 s): boot_to_title.txt, then title -> START -> mode select, where
+# - "!story-cleared=1-3", "=1-9", "=2-0": chapters 3 and 9 cleared on Hard and the prologue on Very Hard: the bits
+#   (0x8000 >> chapter) of "cleared" per difficulty, nothing else of the progress (no tickets, no unlocks: the rewards
+#   of a clear are the game's, story_mode.c story_next_init);
+# - "!staff-ghost=1", "=24", "=36": the staff ghosts of Twist Road (Ruby cup, 1st course: byte 0), Trident (Diamond
+#   cup, 1st: byte 18) and Sonic Oval (AX cup, 6th: byte 29) on sale (flag 01), nothing else;
+# - "!ghosts=menu": no race, no ghosts.
+# The progress is printed before and after ("!unlocks"; the line before = a new game data, as
+# tests/scenarios/check_rewards.py's NEW_GAME). A course without a staff ghost ("!staff-ghost=2"), a difficulty above 2
+# or a chapter above 9 are refused when the script loads (unknown command: the run does not start).
+# expect: unlocks before: cups 00 00 00 00 diamond 0 master 0 | story unlocked 8000 0000 0000 cleared 0000 0000 0000 available 0000 new 0000 | movies 00000000000 | staff 000000000000000000000000000000000000000000000000000000000000 | parts avail 2022202500186200 0000000000000029 | pilots avail 000000003fffff8b | ax 00000000 ax_avail 00000000 | rewards 00000000 | tickets 0
+# expect: unlocks after: cups 00 00 00 00 diamond 0 master 0 | story unlocked 8000 0000 0000 cleared 0000 1040 8000 available 0000 new 0000 | movies 00000000000 | staff 010000000000000000000000000000000000010000000000000000000001 | parts avail 2022202500186200 0000000000000029 | pilots avail 000000003fffff8b | ax 00000000 ax_avail 00000000 | rewards 00000000 | tickets 0
+# expect-regex: ghosts menu: count 0 visible [01] plates - \| result - \| staff result 0 \| course [0-9]+ (staff [0-9a-f][0-9a-f] time [0-9]+'[0-9][0-9]"[0-9][0-9][0-9]|staff - time -)
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select: the commands and the prints
+2100 START
+2110
+2300 !unlocks=before !story-cleared=1-3 !story-cleared=1-9 !story-cleared=2-0
+2300 !staff-ghost=1 !staff-ghost=24 !staff-ghost=36 !unlocks=after !ghosts=menu
+2320 !end

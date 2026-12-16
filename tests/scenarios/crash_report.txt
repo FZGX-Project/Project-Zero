@@ -1,0 +1,9 @@
+# Crash reports (docs/DIAGNOSTICS.md "Crash and hang reports"): boot to the memory card screen, then "!crash" (a write
+# to address 0 on the game thread, crash.cpp fzgx_dev_crash) at frame 600. ctest "scenario_crash_report"
+# (check_crash_report.cmake KIND=crash) expects the program to end with the access violation's exit code and
+# <save>/reports/crash-*/ to hold crash.txt naming fzgx_dev_crash, the minidump, the state, the buffers and the
+# session log with its final line. Run: fzgx --headless --virtual-time --frames 900.
+# frame  buttons
+300 A
+310
+600 !crash

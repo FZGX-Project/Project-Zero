@@ -1,0 +1,13 @@
+module,symbol,name
+main_rel,fn_1_DA7B8,bg_big_load
+main_rel,fn_1_DA7E4,bg_big_init
+main_rel,fn_1_DA9F0,bg_big_pre_update
+main_rel,fn_1_DAA34,bg_big_update
+main_rel,fn_1_DAA58,bg_big_free
+main_rel,fn_1_DAAC4,bg_big_draw
+main_rel,fn_1_DAAF8,bg_big_unused_hook
+main_rel,fn_1_DAAFC,bg_big_stub_load
+main_rel,fn_1_DAB1C,bg_big_stub_pre_update
+main_rel,fn_1_DAB3C,bg_big_stub_free
+main_rel,fn_1_DAB5C,bg_big_model_func
+main_rel,fn_1_DABB4,bg_big_object_func

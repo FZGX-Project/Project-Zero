@@ -1,0 +1,61 @@
+# Post-process smoothing switched during a race (docs/RENDERER.md "Post-process smoothing (FXAA, SMAA)"; ctests
+# scenario_post_smoothing_live*): post_smoothing.txt with "!post-smoothing=MODE" (src/app/main.cpp, as the in-game
+# menu changes the setting): FXAA from frame 5045, SMAA from 5075, off again from 5105 (22, 52 and 82 frames after GO,
+# expected at 5023). check_post_smoothing.cmake: the race frames dumped between the switches equal the frames of the
+# runs with the same mode for the whole run, and the game (sound, memory card) is that of the run without smoothing.
+# expect: race: start: Practice (kind 3), course 25
+# expect: race: state SMD_GAME_RACE (was SMD_GAME_RACE_START)
+# expect-regex: car running: speed [1-9][0-9]+\.[0-9] lap 0
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select: unlock everything, DOWN to PRACTICE -> cup: three times RIGHT to DIAMOND CUP -> course
+2100 START
+2110
+2300 !unlock-all
+2400 DOWN
+2410
+2450 A
+2460
+2750 RIGHT
+2760
+2790 RIGHT
+2800
+2830 RIGHT
+2840
+2900 A
+2910
+# course select (cursor on COSMO TERMINAL Trident): RIGHT -> SAND OCEAN Lateral Shift
+3100 RIGHT
+3110
+3150 A
+3160
+# machine select (Blue Falcon) -> machine settings -> practice options (cursor on OK)
+3300 A
+3310
+3450 A
+3460
+3600 A
+3610
+# course intro -> countdown -> race: accelerate
+3800 A
+# GO (expected at frame 5023): the machine runs; the smoothing switched three times
+5023 !wait-race
+5045 !post-smoothing=fxaa
+5075 !post-smoothing=smaa
+5093 !car=running
+5105 !post-smoothing=off
+5130 !end

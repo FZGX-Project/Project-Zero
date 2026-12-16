@@ -1,0 +1,13 @@
+module,symbol,name
+main_rel,fn_1_128F10,car_marker_init
+main_rel,fn_1_128F54,car_marker_update
+main_rel,fn_1_12907C,car_marker_draw
+main_rel,fn_1_12999C,car_marker_draw_plates
+main_rel,fn_1_129D9C,car_marker_draw_plate
+main_rel,fn_1_12A080,car_marker_name_set_ortho
+main_rel,fn_1_12A0E0,car_marker_name_draw
+main_rel,fn_1_12A24C,car_marker_player_racer
+main_rel,lbl_1_bss_89760,s_car_marker_chaser
+main_rel,lbl_1_bss_89770,s_car_marker_chaser_dist
+main_rel,lbl_1_bss_89780,s_car_marker_show_names
+main_rel,lbl_1_bss_7CA58,g_ghost_mtx

@@ -1,0 +1,62 @@
+# Practice on SAND OCEAN Lateral Shift (Diamond cup, course 2): boot_to_title.txt, then title -> START -> "!unlock-all"
+# (the Diamond cup) -> PRACTICE -> DIAMOND CUP -> course: RIGHT -> Lateral Shift -> machine (Blue Falcon) -> machine
+# settings -> practice options (Free Run, no computer machines) -> course intro (about frame 3750) -> countdown (about
+# frame 4800) -> start (about 5020); A (accelerate) held from frame 3800. This course, its collision data and its
+# background (bg_san) did not fit into the race heaps natively: bg_load got no model and crashed (game.c
+# GAME_BLOCK_PORT_EXTRA; found as the second race of gp_diamond.txt). Checks ("# expect:"): the practice race on
+# Lateral Shift started and runs ("!car" 70 frames after GO: the machine accelerating on lap 0; "!wait-race",
+# src/app/input_script.h), and the script ran to its end ("!end"). Run: fzgx --headless --virtual-time --frames 5600
+# (ctest "scenario_practice_lateral_shift", about 15 s).
+# expect: race: start: Practice (kind 3), course 25
+# expect: race: state SMD_GAME_RACE (was SMD_GAME_RACE_START)
+# expect-regex: car running: speed [1-9][0-9]+\.[0-9] lap 0
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select: unlock everything, DOWN to PRACTICE -> cup: three times RIGHT to DIAMOND CUP -> course
+2100 START
+2110
+2300 !unlock-all
+2400 DOWN
+2410
+2450 A
+2460
+2750 RIGHT
+2760
+2790 RIGHT
+2800
+2830 RIGHT
+2840
+2900 A
+2910
+# course select (cursor on COSMO TERMINAL Trident): RIGHT -> SAND OCEAN Lateral Shift
+3100 RIGHT
+3110
+3150 A
+3160
+# machine select (Blue Falcon) -> machine settings -> practice options (cursor on OK)
+3300 A
+3310
+3450 A
+3460
+3600 A
+3610
+# course intro -> countdown -> race: accelerate
+3800 A
+# GO (expected at frame 5023): the machine runs
+5023 !wait-race
+5093 !car=running
+5100 !end

@@ -1,0 +1,78 @@
+# Anti-aliasing switched live during a race (docs/RENDERER.md "Edge smoothing", ctests scenario_edge_switch*): the
+# start of the time attack race of edge_race.txt, and every 100 frames from frame 4300 another edge smoothing with
+# "!edge-smoothing=MODE" (src/app/main.cpp; as the in-game menu changes it: the EFB is made again right after the next
+# display copy, and the draws use the new mode's pipelines) - MSAA 4x, supersampling 8x, MSAA 2x, off, supersampling
+# 4x, MSAA 8x -, from frame 4400 on together with the post-process smoothing ("!post-smoothing=MODE": FXAA, SMAA, SMAA
+# on the plain EFB, off, FXAA), then "!end". Five frames after every switch "!expect-edge=MODE" and
+# "!expect-post=MODE" check what the renderer runs (a run in which it differs ends with exit code 1). Run: fzgx
+# --headless --virtual-time --frames 5000 (about 30 s headless).
+# expect: race: start: Time Attack (kind 2), course 16
+# expect: edge smoothing: msaa4
+# expect: edge smoothing: ssaa8
+# expect: edge smoothing: msaa2
+# expect: edge smoothing: off
+# expect: edge smoothing: ssaa4
+# expect: edge smoothing: msaa8
+# expect: edge smoothing in use: msaa8
+# expect: post-process smoothing in use: fxaa
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select -> TIME ATTACK (popup: TIME ATTACK) -> RUBY CUP -> course: RIGHT -> Split Oval
+2100 START
+2110
+2400 RIGHT
+2410
+2440 RIGHT
+2450
+2500 A
+2510
+2650 A
+2660
+2800 A
+2810
+2950 RIGHT
+2960
+3050 A
+3060
+# machine select, machine settings (the extra presses fall on screen transitions)
+3200 A
+3210
+3350 A
+3360
+3500 A
+3510
+3650 A
+3660
+# course intro, countdown (about frame 3960-4140), race: accelerate
+3800 A
+# the computer drives player 1's machine from the start ("!autopilot")
+3810 !autopilot
+# both off before the first switch (no --edge-smoothing, --post-smoothing)
+4250 !expect-edge=off !expect-post=off
+4300 !edge-smoothing=msaa4
+4305 !expect-edge=msaa4 !expect-post=off
+4400 !edge-smoothing=ssaa8 !post-smoothing=fxaa
+4405 !expect-edge=ssaa8 !expect-post=fxaa
+4500 !edge-smoothing=msaa2 !post-smoothing=smaa
+4505 !expect-edge=msaa2 !expect-post=smaa
+4600 !edge-smoothing=off
+4605 !expect-edge=off !expect-post=smaa
+4700 !edge-smoothing=ssaa4 !post-smoothing=off
+4705 !expect-edge=ssaa4 !expect-post=off
+4800 !edge-smoothing=msaa8 !post-smoothing=fxaa
+4805 !expect-edge=msaa8 !expect-post=fxaa
+4900 !end

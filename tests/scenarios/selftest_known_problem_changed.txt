@@ -1,0 +1,9 @@
+# Self-test of the known-problem markers of run_scenario.cmake (docs/PROBLEMS.md "Markers"; ctest
+# "scenario_known_problem_selftest_changed", quick, about 2 s): the start-up to the memory card prompt, then "!end". The
+# made-up problem P-000's signature ("shows:") is the title's demo, which this short run never reaches: the wrong
+# output as recorded is gone, so the runner must fail with "known problem P-000: its signature is gone" (the ctest
+# passes only on that message).
+# known-problem: P-000 expect: scene: MD_SEL
+# known-problem: P-000 shows: scene: MD_TITLE / SMD_TITLE_DEMO
+# frame  buttons
+400 !end

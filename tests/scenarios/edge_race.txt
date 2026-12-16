@@ -1,0 +1,57 @@
+# Edge smoothing (docs/RENDERER.md "Edge smoothing", tests/CMakeLists.txt scenario_edge_*): the start of the time attack
+# race of title_to_race.txt (boot_to_title.txt, title -> START -> TIME ATTACK -> RUBY CUP -> CASINO PALACE Split Oval ->
+# Blue Falcon -> 3 laps; "!autopilot" lets the computer drive from the start, about frame 4195), about 600 frames of
+# the race, then "!end". Run with --edge-smoothing MODE: fzgx --headless --virtual-time --frames 5000 --edge-smoothing
+# msaa4 (about 15 s headless); the ctests dump the race's pictures and run it twice to see that they are the same.
+# "!expect-edge" prints the edge smoothing the renderer runs ("edge smoothing in use: MODE"; run_scenario.cmake -DEDGE
+# requires the mode of --edge-smoothing) and "!expect-post=off" checks that the post-process smoothing stays off
+# (src/app/main.cpp).
+# expect: race: start: Time Attack (kind 2), course 16
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select -> TIME ATTACK (popup: TIME ATTACK) -> RUBY CUP -> course: RIGHT -> Split Oval
+2100 START
+2110
+2400 RIGHT
+2410
+2440 RIGHT
+2450
+2500 A
+2510
+2650 A
+2660
+2800 A
+2810
+2950 RIGHT
+2960
+3050 A
+3060
+# machine select, machine settings (the extra presses fall on screen transitions)
+3200 A
+3210
+3350 A
+3360
+3500 A
+3510
+3650 A
+3660
+# course intro, countdown (about frame 3960-4140), race: accelerate
+3800 A
+# the computer drives player 1's machine from the start ("!autopilot")
+3810 !autopilot
+4300 !expect-edge !expect-post=off
+4800 !end

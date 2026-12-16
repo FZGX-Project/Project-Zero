@@ -1,0 +1,90 @@
+# Ultrawide result screens (docs/WIDESCREEN.md "Result screens", ctests ultrawide_results and ultrawide_results_gl,
+# tests/scenarios/check_ultrawide_results.cmake): the practice race of practice_big_blue.txt (BIG BLUE Drift Highway,
+# Fire Stingray, one lap against three computer rivals; "!autopilot" drives, player 1 crosses the line holding A) with
+# the game's Wide Screen mode set at the title ("!wide-screen"), then the "time" result (the pilot, the machine model
+# turning behind him in the left panel, the lap times, this game's top 6; from about 480 frames after the finish) ->
+# A -> the practice ranking (the rows with the place numbers, the machine circles, names and times) -> "!end".
+# The check plays it twice, at the game's 16:9 and widened (--aspect), and compares the result screens.
+# Run: fzgx --headless --virtual-time --frames 9400 [--aspect 21:9] (about 25 s headless at --scale 1).
+# expect: race: start: no records (attract race, replay, practice) (kind 6), course 14
+# expect-regex: race: P1 finished: Fire Stingray \(machine 4\), place [1-4] of 4
+# expect: race: state SMD_GAME_RACE_RESULT (was SMD_GAME_RACE)
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# the game's Wide Screen mode at the title (src/app/dev_commands.c): the race scenes can be widened
+2050 !wide-screen
+# title -> mode select: DOWN to PRACTICE -> cup: RIGHT to SAPPHIRE CUP -> course (cursor on BIG BLUE Drift Highway)
+2100 START
+2110
+2400 DOWN
+2410
+2450 A
+2460
+2750 RIGHT
+2760
+2800 A
+2810
+3100 A
+3110
+# machine select: three times RIGHT to Fire Stingray -> machine settings (balance graph) -> A: practice options
+3350 RIGHT
+3360
+3390 RIGHT
+3400
+3430 RIGHT
+3440
+3550 A
+3560
+3800 A
+3810
+# practice options (cursor on OK): UP to CPU (Class is greyed out), three times RIGHT: 03; UP UP to LAP(S), RIGHT:
+# Free Run -> 01; four times DOWN to OK, A
+4150 UP
+4160
+4200 RIGHT
+4210
+4240 RIGHT
+4250
+4280 RIGHT
+4290
+4320 UP
+4330
+4360 UP
+4370
+4400 RIGHT
+4410
+4440 DOWN
+4450
+4480 DOWN
+4490
+4520 DOWN
+4530
+4560 DOWN
+4570
+4600 A
+4610
+# course intro, countdown (about frame 5460-5823), race: accelerate; the computer drives
+5600 A
+5610 !autopilot
+# FINISH (expected at frame 7539; the frames below count from it)
+7539 !wait-finish
+# player 1 lets go of A (held since the countdown); the time result (from about 480 frames after the finish) -> A:
+# the practice ranking -> "!end" when its rows are in place
+8500
+9000 A
+9010
+9300 !end

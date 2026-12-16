@@ -1,0 +1,8 @@
+module,symbol,name
+main_rel,fn_1_5672C,car_shadows_init
+main_rel,fn_1_56858,car_shadows_free
+main_rel,fn_1_568EC,car_shadow_bind
+main_rel,fn_1_568F8,car_shadow_prerender
+main_rel,fn_1_56D4C,car_shadow_calc
+main_rel,fn_1_571E8,car_shadow_sprite_draw
+main_rel,fn_1_5745C,car_shadow_draw

@@ -1,0 +1,60 @@
+# The staff roll's photo of a race capture, short (0.6.0, docs/RENDERER.md "Copies read by the CPU"): capture_store.txt
+# (Grand Prix Ruby cup race 1 to the capture's store after player 1's finish: GXPortCopyToMemory reads the race
+# picture back from the GPU into the capture buffer, game.c sends it to ARAM slot 0), then "!staff-roll"
+# (src/app/dev_commands.c, test-only): the staff roll of the Master-class ending without winning a Master-class cup -
+# the movie mode with the ending's script from the staff names on (interview.c interview_start_ending_movie). Its
+# CAP01 screen draws slot 0 (the count is 1, so CAP02..CAP06 show no box): the photo box fades in about 225 frames
+# after the movie mode starts and stays 900 frames, right of the scrolling staff names. tests/scenarios/
+# check_captures.cmake runs it (ctest scenario_capture_staff_roll, frame dumps every 50 frames of the CAP01 screen)
+# and check_captures.py checks that the box shows the slot. The long way, a Master-class cup won with all six photos:
+# gp_ending_captures.txt. Not a tools/render/vk_guard.py script.
+# expect: race: start: Grand Prix (kind 1), Ruby Cup race 1, course 1
+# expect: captures: count 1
+# expect: scene: MD_MOVIE / SMD_MOVIE_MPEG (was MD_GAME / SMD_GAME_TOP)
+# expect: captures staff-roll: count 1
+# expect: script: end
+# Run: fzgx --headless --virtual-time --frames 14000 --input tests/scenarios/capture_staff_roll.txt (about 30 s
+# headless).
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select (cursor on GRAND PRIX) -> difficulty popup (cursor on NOVICE) -> cup (cursor on RUBY CUP)
+2100 START
+2110
+2400 A
+2410
+2650 A
+2660
+2900 A
+2910
+# machine select (cursor on Blue Falcon) -> cup intro -> course screen
+3200 A
+3210
+3950 A
+3960
+# machine settings (balance graph) -> course intro -> start grid, countdown (about frame 6000-6180): accelerate
+4650 A
+4660
+5900 A
+5910 !autopilot
+# FINISH (expected at frame 11032; the frames below count from it)
+11032 !wait-finish
+# the capture stored (expected at frame 11097): its slot printed and written
+11097 !wait-capture !captures
+# the staff roll from its staff names on (the movie mode starts at the end of the frame): CAP01 shown from about
+# frame 11325 (fading in) to 12200, the end
+11098 !staff-roll
+11099 !wait-scene=MD_MOVIE !captures=staff-roll
+12200 !end

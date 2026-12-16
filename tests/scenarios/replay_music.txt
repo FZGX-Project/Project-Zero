@@ -1,0 +1,148 @@
+# The replay's music choice (a hidden feature of the fan list: "during a replay, L and R change the music to the
+# character themes that are unlocked"; live_camera.c live_camera_bgm_init / live_camera_bgm_update, main.rel 0xDF74 /
+# 0xE174): replay.txt up to the playback of the saved replay in the REPLAY mode (about 8 s of the race's start,
+# driven by the development pilot; a fresh game data: the pilots
+# Dr. STEWART, SAMURAI GOROH, PICO and CAPTAIN FALCON are unlocked, no cover version bought). The list of the replay's
+# music is the unlocked pilots' themes, "Brain Cleaner" (the replay music, chosen at the start) and the bought covers;
+# R / L (analog triggers, with key repeat) move the cursor right / left (wrapping), the music changes 60 frames after
+# the last press (the list with the brackets around the choice at the top of the screen). Here: R -> Dr. STEWART
+# (char_bgm/stewart_t.adx), L -> Brain Cleaner (adx_bgm/replay.adx), L -> CAPTAIN FALCON (the last pilot of the
+# list: char_bgm/captainfalcon_t.adx). "!bgm=LABEL" prints the file of the game's music player.
+# The frames after a "!wait-..." line count from that event (src/app/input_script.h): GO and the finish of the race, the
+# replay's start and end, the mode select; the run ends with "!end".
+# Checks ("# expect:"): the music file at each step, the replay saved on memory card A, the replay's end and the
+# mode select, and that the script ran to its end.
+# Run: fzgx --headless --virtual-time --frames 19000 (ctest "scenario_replay_music", about 25 s headless).
+# expect: bgm start: /snd/adx_bgm/replay.adx
+# expect: bgm r: /snd/char_bgm/stewart_t.adx
+# expect: bgm l: /snd/adx_bgm/replay.adx
+# expect: bgm ll: /snd/char_bgm/captainfalcon_t.adx
+# expect: bgm after: /snd/adx_bgm/selector.adx
+# expect: card: create slot A fzr
+# expect: script: scene=SMD_REPLAY_MENU
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select -> TIME ATTACK (popup: TIME ATTACK) -> RUBY CUP -> course: RIGHT -> Split Oval
+2100 START
+2110
+2400 RIGHT
+2410
+2440 RIGHT
+2450
+2500 A
+2510
+2650 A
+2660
+2800 A
+2810
+2950 RIGHT
+2960
+3050 A
+3060
+# machine select, machine settings (the extra presses fall on screen transitions)
+3200 A
+3210
+3350 A
+3360
+3500 A
+3510
+3650 A
+3660
+# course intro, countdown (from about frame 3832, GO about 4194), race: accelerate
+3800 A
+# GO (expected at frame 4194): the development pilot ("!pilot", src/app/dev_pilot.c) drives player 1's machine for
+# 400 frames - the part of the race the replay keeps: the original records only frames in which a player drives -,
+# then "!autopilot" lets the computer drive and gives the machine back on the final straight, where the pilot steers it
+# over the line
+3810 !pilot
+4194 !wait-race
+4594 !autopilot
+# FINISH (expected at frame 9256; the frames below count from it); the pilot stops
+9256 !wait-finish !pilot-off
+# result ("time" screen from about frame 9660) -> name entry of the new record -> ranking -> result menu
+9800
+9900 A
+9910
+10100 START
+10110
+10200 A
+10210
+10400 A
+10410
+# result menu: Retry, Settings, Select Course, Replay, Save Replay, Save Ghost, Quit
+10560 DOWN
+10570
+10600 DOWN
+10610
+10640 DOWN
+10650
+10680 DOWN
+10690
+# (four times DOWN: Save Replay)
+10800 A
+10810
+# the memory cards are searched; file list on slot B -> LEFT: slot A, "Create a New File" -> saved -> A
+11600 LEFT
+11610
+11700 A
+11710
+11900 A
+11910
+12000 A
+12010
+# menu again (at Save Replay): DOWN DOWN to Quit -> YES -> mode select (cursor on TIME ATTACK)
+12150 DOWN
+12160
+12200 DOWN
+12210
+12300 A
+12310
+12450 LEFT
+12460
+12500 A
+12510
+# DOWN: REPLAY -> card list (slot B) -> LEFT: slot A -> A on the replay -> LOAD -> playback (race from about frame
+# 15800, ends at replay frame 494)
+13300 DOWN
+13310
+13350 A
+13360
+14550 LEFT
+14560
+14650 A
+14660
+14750 A
+14760
+14774 !wait-scene=SMD_REPLAY_WATCH
+# the replay plays (race from about frame 15800): R, L, L
+15880 !bgm=start
+15900 R
+15905
+15990 !bgm=r
+16050 L
+16055
+16140 !bgm=l
+16150 L
+16155
+16240 !bgm=ll
+# the replay's end: back in the card list (expected at frame 16417): B -> mode select (the menu music)
+16417 !wait-scene=SMD_REPLAY_MENU
+16900 B
+16910
+16942 !wait-scene=SMD_SEL_MODE
+17390 !bgm=after
+17400 !end

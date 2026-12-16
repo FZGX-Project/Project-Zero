@@ -1,0 +1,206 @@
+# Every pilot's ending movie, part 2 of 4: the pilots No. 11 to 20 of PILOT PROFILES (0.8.0: docs/STATUS.md "Checklist
+# (phase 6)" EN-01; written by tools/scenario/make_ending_sweep.py movies; ctest scenario_ending_movies_2, long, A/V
+# sync). boot_to_title.txt, then title -> START -> mode select, where "!unlock-all" unlocks every pilot and every
+# pilot's ending movie (normally a Master-class Grand Prix won with the pilot) -> DOWN DOWN RIGHT RIGHT: PILOT
+# PROFILES -> the character list (Dark Schneider's pilot first as No. 00, the cursor on No. 07; it wraps around) ->
+# for each pilot: LEFT / RIGHT to him -> A: his page -> Y: the profile module starts the movie mode with his picture
+# BMPnn (5 s) and movie/ending/<code>.sfd (the movie skips only on B, which is not pressed) -> back on his page -> B:
+# the character list. At the end B: mode select. The movies, in this order: No. 11 BLY, No. 12 KAL, No. 13 ZDA, No. 14
+# JLV, No. 15 BRX, No. 16 SKL, No. 17 AGS, No. 18 BST, No. 19 LEO, No. 20 SAR. Run with --null-audio --movie-sync:
+# every movie's picture must follow its sound at the speaker (docs/AUDIO.md "Checking movie A/V sync"). POST_CHECK
+# tests/scenarios/check_endings.py movies --sync: each movie started once, in this order, and played to its end (the
+# movie mode stops the player itself at the last frame: "stopped at frame N-1 of N"), no other movie, and each movie
+# in sync (run_scenario.cmake MOVIE_SYNC's rules and the sound's speed; the ctest runs MOVIE_SYNC as well).
+# expect-regex: Sofdec: movie movie/ending/BLY\.sfd started
+# expect-regex: Sofdec: movie movie/ending/KAL\.sfd started
+# expect-regex: Sofdec: movie movie/ending/ZDA\.sfd started
+# expect-regex: Sofdec: movie movie/ending/JLV\.sfd started
+# expect-regex: Sofdec: movie movie/ending/BRX\.sfd started
+# expect-regex: Sofdec: movie movie/ending/SKL\.sfd started
+# expect-regex: Sofdec: movie movie/ending/AGS\.sfd started
+# expect-regex: Sofdec: movie movie/ending/BST\.sfd started
+# expect-regex: Sofdec: movie movie/ending/LEO\.sfd started
+# expect-regex: Sofdec: movie movie/ending/SAR\.sfd started
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select (cursor on GRAND PRIX); everything unlocked; DOWN DOWN RIGHT RIGHT: PILOT PROFILES
+2100 START
+2110
+2300 !unlock-all
+2400 DOWN
+2410
+2440 DOWN
+2450
+2480 RIGHT
+2490
+2520 RIGHT
+2530
+2600 A
+2610
+2663 !wait-scene=SMD_PROFILE_MENU
+# No. 11 Mad Wolf (BLY): RIGHT x4 -> A: his page -> Y: the movie
+2863 RIGHT
+2873
+2903 RIGHT
+2913
+2943 RIGHT
+2953
+2983 RIGHT
+2993
+3083 A
+3093
+3101 !wait-scene=SMD_DRIVER_PROFILE
+3461 Y
+3471
+3481 !wait-scene=MD_MOVIE
+# after the movie: his page -> B: the character list
+5966 !wait-scene=SMD_DRIVER_PROFILE
+6266 B
+6276
+6284 !wait-scene=SMD_PROFILE_MENU
+# No. 12 Super Piranha (KAL): RIGHT x1 -> A: his page -> Y: the movie
+6484 RIGHT
+6494
+6584 A
+6594
+6602 !wait-scene=SMD_DRIVER_PROFILE
+6962 Y
+6972
+6982 !wait-scene=MD_MOVIE
+# after the movie: his page -> B: the character list
+9407 !wait-scene=SMD_DRIVER_PROFILE
+9707 B
+9717
+9725 !wait-scene=SMD_PROFILE_MENU
+# No. 13 Death Anchor (ZDA): RIGHT x1 -> A: his page -> Y: the movie
+9925 RIGHT
+9935
+10025 A
+10035
+10043 !wait-scene=SMD_DRIVER_PROFILE
+10403 Y
+10413
+10423 !wait-scene=MD_MOVIE
+# after the movie: his page -> B: the character list
+12847 !wait-scene=SMD_DRIVER_PROFILE
+13147 B
+13157
+13165 !wait-scene=SMD_PROFILE_MENU
+# No. 14 Astro Robin (JLV): RIGHT x1 -> A: his page -> Y: the movie
+13365 RIGHT
+13375
+13465 A
+13475
+13483 !wait-scene=SMD_DRIVER_PROFILE
+13843 Y
+13853
+13863 !wait-scene=MD_MOVIE
+# after the movie: his page -> B: the character list
+16288 !wait-scene=SMD_DRIVER_PROFILE
+16588 B
+16598
+16606 !wait-scene=SMD_PROFILE_MENU
+# No. 15 Big Fang (BRX): RIGHT x1 -> A: his page -> Y: the movie
+16806 RIGHT
+16816
+16906 A
+16916
+16924 !wait-scene=SMD_DRIVER_PROFILE
+17284 Y
+17294
+17304 !wait-scene=MD_MOVIE
+# after the movie: his page -> B: the character list
+19729 !wait-scene=SMD_DRIVER_PROFILE
+20029 B
+20039
+20047 !wait-scene=SMD_PROFILE_MENU
+# No. 16 Sonic Phantom (SKL): RIGHT x1 -> A: his page -> Y: the movie
+20247 RIGHT
+20257
+20347 A
+20357
+20365 !wait-scene=SMD_DRIVER_PROFILE
+20725 Y
+20735
+20745 !wait-scene=MD_MOVIE
+# after the movie: his page -> B: the character list
+23030 !wait-scene=SMD_DRIVER_PROFILE
+23330 B
+23340
+23348 !wait-scene=SMD_PROFILE_MENU
+# No. 17 Green Panther (AGS): RIGHT x1 -> A: his page -> Y: the movie
+23548 RIGHT
+23558
+23648 A
+23658
+23666 !wait-scene=SMD_DRIVER_PROFILE
+24026 Y
+24036
+24046 !wait-scene=MD_MOVIE
+# after the movie: his page -> B: the character list
+26231 !wait-scene=SMD_DRIVER_PROFILE
+26531 B
+26541
+26549 !wait-scene=SMD_PROFILE_MENU
+# No. 18 Hyper Speeder (BST): RIGHT x1 -> A: his page -> Y: the movie
+26749 RIGHT
+26759
+26849 A
+26859
+26867 !wait-scene=SMD_DRIVER_PROFILE
+27227 Y
+27237
+27247 !wait-scene=MD_MOVIE
+# after the movie: his page -> B: the character list
+29671 !wait-scene=SMD_DRIVER_PROFILE
+29971 B
+29981
+29989 !wait-scene=SMD_PROFILE_MENU
+# No. 19 Space Angler (LEO): RIGHT x1 -> A: his page -> Y: the movie
+30189 RIGHT
+30199
+30289 A
+30299
+30307 !wait-scene=SMD_DRIVER_PROFILE
+30667 Y
+30677
+30687 !wait-scene=MD_MOVIE
+# after the movie: his page -> B: the character list
+33112 !wait-scene=SMD_DRIVER_PROFILE
+33412 B
+33422
+33430 !wait-scene=SMD_PROFILE_MENU
+# No. 20 King Meteor (SAR): RIGHT x1 -> A: his page -> Y: the movie
+33630 RIGHT
+33640
+33730 A
+33740
+33748 !wait-scene=SMD_DRIVER_PROFILE
+34108 Y
+34118
+34128 !wait-scene=MD_MOVIE
+# after the movie: his page -> B: the character list
+36552 !wait-scene=SMD_DRIVER_PROFILE
+36852 B
+36862
+36870 !wait-scene=SMD_PROFILE_MENU
+# B: mode select; the end
+37070 B
+37080
+37090 !wait-scene=SMD_SEL_MODE
+37110 !end

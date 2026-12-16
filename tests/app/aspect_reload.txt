@@ -1,0 +1,47 @@
+# A memory card load is no choice of the player (docs/WIDESCREEN.md "The game's Wide
+# Screen option"; tests/app/run_launcher.cmake "aspect_reload"): a player's first start on a new memory card in which
+# the launcher chose 21:9 - the game switches its Wide Screen option on at the end of the card check (its game data,
+# saved before the switch, still says Normal) -, then boot_to_title.txt, title -> START -> mode select: DOWN DOWN RIGHT
+# to OPTIONS -> DOWN: Memory Card -> DOWN: Manage Game Data -> A: Load Game Data: the same card's game data (Normal, the
+# same save time) is loaded -> A: applied (the picture is 4:3 again). The request stays in settings.ini, so the next
+# start asks again. About 3900 frames.
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select (cursor on GRAND PRIX): DOWN, DOWN, RIGHT: OPTIONS -> DOWN: Memory Card
+2100 START
+2110
+2400 DOWN
+2410
+2440 DOWN
+2450
+2480 RIGHT
+2490
+2560 A
+2570
+2800 DOWN
+2810
+2900 A
+2910
+# the memory card menu: DOWN: Manage Game Data -> A; its menu on Load Game Data -> A: loaded ("The Game Data has been
+# loaded from the Memory Card in Slot A.") -> A: applied -> the memory card menu
+3100 DOWN
+3110
+3200 A
+3210
+3400 A
+3410
+3650 A
+3660

@@ -1,0 +1,19 @@
+address,name,evidence
+0x8002A744,__CARDGetFontEncode,returns the u16 encoding global (lhz sda21 + blr); CARDFormatAsync passes its result to __CARDFormatRegionAsync
+0x8002A74C,__CARDSetFontEncode,(u16 encode) stores encode if 0 <= encode < 2 and returns the previous value; game fn_1_B7FDC toggles it (x ^ 1)
+0x8002A7AC,CARDGetDiskID?,(chan) returns __CARDBlock[chan].diskID (control block stride 0x110; field 0x10C); name assumed
+0x8002A7C4,CARDSetDiskID?,(chan; diskID) under OSDisableInterrupts: BUSY (-1) while result == BUSY; else diskID = arg or 0x80000000 (boot disk ID); returns READY. Game sets company '8P' for both slots in main.rel _prolog; name assumed
+0x8002C0A0,CARDGetXferredBytes,(chan) returns __CARDBlock[chan].xferred (field 0xB8); game divides deltas by 40960 (format = 5 system blocks) and size+0x2000 (write + directory) for progress bars
+0x8002C0B8,__CARDGetFatBlock,returns card->currentFat (field 0x88)
+0x8002C4BC,__CARDGetDirBlock,returns card->currentDir (field 0x84)
+0x8002DFE0,CARDMount,CARDMountAsync(chan; workArea; detachCallback; __CARDSyncCallback) then __CARDSync(chan)
+0x8002EDA0,__CARDIsOpened,stub returning FALSE (called by CARDDeleteAsync / CARDFastDeleteAsync)
+0x8002F570,CARDRead,CARDReadAsync(...; __CARDSyncCallback) then __CARDSync(fileInfo->chan)
+0x8002F8EC,CARDWrite,CARDWriteAsync(...; __CARDSyncCallback) then __CARDSync(fileInfo->chan)
+0x8002FC14,CARDDelete,CARDDeleteAsync(chan; fileName; __CARDSyncCallback) then __CARDSync(chan)
+0x800300F4,CARDSetStatus,CARDSetStatusAsync(...; __CARDSyncCallback) then __CARDSync(chan)
+0x80030338,CARDRename,CARDRenameAsync(chan; old; new; __CARDSyncCallback) then __CARDSync(chan)
+0x80030380,__CARDGetStatusEx,copies a 64-byte directory entry (used by CARDSetAttributesAsync)
+0x8003043C,__CARDSetStatusExAsync,writes a 64-byte directory entry back and updates the directory
+0x80030754,CARDSetAttributesAsync,(chan; fileNo; u8 attr; callback): __CARDGetStatusEx into a stack CARDDir; dirent.permission (offset 0x34) = attr; __CARDSetStatusExAsync. Game passes 0x1C (PUBLIC|NO_COPY|NO_MOVE)
+0x8001C1F0,PADClamp,PAD correction (was listed as PADClampCircle): calls ClampStick(x; y; max; xy; min) with ClampRegion {30;180;15;72;40;15;59;31;56;44} = octagon clamp of the console's PADClamp

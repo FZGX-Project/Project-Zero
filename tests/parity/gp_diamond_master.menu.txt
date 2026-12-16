@@ -1,0 +1,48 @@
+# Parity sweep (tests/parity/sweep.json): the menus to the first race of the Grand Prix DIAMOND CUP on the Master
+# class (Trident, course 24) with Blue Falcon against 29 computer rivals: boot_to_title.txt's start, then
+# title -> START -> GRAND PRIX -> DOWN x3: MASTER -> DIAMOND CUP (RIGHT x3) -> Blue Falcon -> machine settings
+# -> course intro, A held from there on (the race input holds it from race frame 0; the menu part
+# of tests/scenarios/grand_prix.txt). The race input (race_sweep.txt) pins the Diamond cup, the Master class and
+# the AX courses open in both programs from the start (the cup cursor stops only on open cups, sel.c
+# sel_course_cup_menu).
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+2100 START
+2110
+2400 A
+2410
+2450 DOWN
+2460
+2490 DOWN
+2500
+2530 DOWN
+2540
+2650 A
+2660
+2900 RIGHT
+2910
+2940 RIGHT
+2950
+2980 RIGHT
+2990
+3050 A
+3060
+3350 A
+3360
+4100 A
+4110
+4800 A
+4810
+6050 A

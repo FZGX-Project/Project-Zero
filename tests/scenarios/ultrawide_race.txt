@@ -1,0 +1,43 @@
+# Ultrawide check (docs/WIDESCREEN.md, ctest "parity_ultrawide"): the start of grand_prix.txt with the game's Wide
+# Screen mode set at the title ("!wide-screen", src/app/dev_commands.c) - boot_to_title.txt, then title -> START ->
+# GRAND PRIX -> NOVICE -> RUBY CUP -> Blue Falcon -> cup intro -> MUTE CITY Twist Road -> machine settings -> course
+# intro -> the race against 29 computer rivals (GO about frame 6027; "!autopilot" lets the computer drive player 1)
+# -> "!end" about 3000 frames later, in the middle of lap 2. tests/parity/check_ultrawide.cmake plays it at the game's
+# 16:9 and widened to 32:9 (FZGX_ASPECT, the HUD at the edges) and compares the two state logs field by field: the
+# widening must not change anything of the game.
+# Run: FZGX_ASPECT=32:9 fzgx --headless --virtual-time --frames 9100 --state-log FILE (about 25 s headless).
+# expect: race: start: Grand Prix (kind 1), Ruby Cup race 1, course 1
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+2050 !wide-screen
+2100 START
+2110
+2400 A
+2410
+2650 A
+2660
+2900 A
+2910
+3200 A
+3210
+3950 A
+3960
+4650 A
+4660
+5900 A
+5910 !autopilot
+9000 !end

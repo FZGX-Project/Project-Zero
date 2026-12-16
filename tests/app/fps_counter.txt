@@ -1,0 +1,17 @@
+# The frame-rate counter (docs/SETTINGS.md "The frame-rate counter"; ctest app_fps_counter / app_fps_counter_gl,
+# tests/app/check_fps_counter.cmake): from the boot towards the title screen in a window that is never shown. With
+# FZGX_FPS_TEST=1 (a scripted run may show the counter then) it is off at first; its hotkey (F10, posted to the window
+# as Windows delivers F10: WM_SYSKEYDOWN) shows it in the top-right corner with the details; a problem report ("!report",
+# as F12) shows its small square in the picture's top-right corner, and the counter moves below it; the in-game menu
+# (fps_counter_menu.txt) chooses "FPS only" and the bottom-left corner; F10 hides it again. "!fps-check=LABEL" prints
+# where the counter is and writes its overlay alone as fps_counter_LABEL.png into the --dump folder.
+# Run: FZGX_FPS_TEST=1 FZGX_HIDDEN_WINDOW=1 fzgx --null-audio --virtual-time --frames 400 --input tests/app/fps_counter.txt
+120 !fps-check=off
+121 !fps-key
+240 !fps-check=on
+241 !report
+248 !fps-check=square
+250 !menu=fps_counter_menu.txt
+300 !fps-check=moved
+301 !fps-key
+360 !fps-check=off_again

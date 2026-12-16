@@ -1,0 +1,65 @@
+# Parity sweep (tests/parity/sweep.json): the menus to the mission of story chapter 9 "Finale: Enter the Creators" on
+# Hard with Blue Falcon: conquer the staff ghost: three laps of the course without guard rails (course 45) against the
+# story ghost of the difficulty. boot_to_title.txt's start, then title -> START -> STORY -> RIGHT x9: Chapter 9 -> A
+# -> the difficulty menu (cursor on NORMAL) -> RIGHT: HARD -> A -> the intro movie (movie/story09A.sfd) -> START:
+# skipped -> the mission screen -> A: machine settings -> A held from here on (the course intro; the race input holds
+# it from race frame 0). No "!unlock-all": the race input (race_story_chapter9_h.txt) pins the chapters playable on
+# the difficulties in both programs from the start (progress_story_n / _h / _vh). The frames after a "!wait-..." line
+# count from that event (src/app/input_script.h).
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select: DOWN, RIGHT: STORY -> the chapter select (cursor on the Prologue)
+2100 START
+2110
+2400 DOWN
+2410
+2450 RIGHT
+2460
+2500 A
+2510
+# RIGHT x9: Chapter 9 -> A
+2900 RIGHT
+2910
+2940 RIGHT
+2950
+2980 RIGHT
+2990
+3020 RIGHT
+3030
+3060 RIGHT
+3070
+3100 RIGHT
+3110
+3140 RIGHT
+3150
+3180 RIGHT
+3190
+3220 RIGHT
+3230
+3280 A
+3290
+# the difficulty menu: RIGHT x1 -> A
+3340 RIGHT
+3350
+3400 A
+3410
+# the intro movie -> START: skipped -> the mission screen -> A -> machine settings -> A held
+3550 !wait-scene=SMD_MOVIE_MPEG
+3650 START
+3660
+3800 !wait-scene=SMD_STORY_MISSION
+4250 A
+4260
+4950 A

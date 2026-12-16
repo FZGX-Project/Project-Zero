@@ -1,0 +1,23 @@
+# Race input of the parity sweep (tests/parity/sweep.json):
+# the computer drive (the seeds held until race frame 0, the frame counter and the effects' own seed set at race frame
+# 0, the measured model draw times held at 0; player 1 holds A, the original's debug keys hand his machine to the
+# computer at race frame 480), plus the Diamond cup, the Master class and every AX course (Sonic Oval included) held
+# open in both programs from the start, so that the menus offer them (GameProgressExtra.diamond_cup / master_class =
+# PROGRESS_UNLOCK_DONE, GameProgress.ax_courses bits 0x80000000 >> 0..5). Each scenario ends at its own race frame
+# (sweep.json "end": the computer rivals' finish and some frames after it; state_log.py input --end); this file's !end
+# is the longest race's limit.
+0 !pin progress_diamond 1
+0 !pin progress_master 1
+0 !pin progress_ax 0xFC000000
+0 !pin rand_seed 0x12345678
+0 !set frame_counter 0x100000
+0 !set effect_rand_seed 1
+0 !pin car_lod_cost 0
+0 !pin enemy_rand_seed 0x9ABCDEF0
+0 A
+0 P2:
+480 P2:X
+480 !poke car_debug_keys 1
+481 !poke car_debug_keys 0
+490 P2:
+20000 !end

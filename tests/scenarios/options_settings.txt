@@ -1,0 +1,137 @@
+# Every settings screen of OPTIONS (fze.option.rel), each changed and saved: boot_to_title.txt, then title -> START ->
+# mode select: DOWN DOWN RIGHT to OPTIONS -> Controller -> Calibration -> A on controller 1 -> the stick turned once
+# around the gate ("Before correction": the gate drawn), RIGHT RIGHT -> A: "Is this OK?" YES -> B: "Save changes?" YES
+# -> "Game Data was saved to the Memory Card in Slot A." -> Customize -> A on controller 1 -> DOWN x8: Boost (Y
+# Button) -> A, LEFT: X Button, A -> B: "Is this OK?" YES -> B: "Save changes?" YES -> saved -> Controller Rumble -> A:
+# Controller 1 -> RIGHT: OFF -> A -> B: "Save changes?" YES -> saved -> B -> Screen Mode -> RIGHT: Wide Screen -> A
+# (the game switches to the anamorphic 16:9 picture at once) -> B: "Save changes?" YES -> saved -> B -> mode select
+# (about frame 7700; the picture stays wide).
+# Run: fzgx --headless --virtual-time --frames 7900 (ctest "scenario_options_settings", about 12 s headless).
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select (cursor on GRAND PRIX): DOWN, DOWN, RIGHT: OPTIONS -> Controller -> Calibration -> controller 1
+2100 START
+2110
+2400 DOWN
+2410
+2440 DOWN
+2450
+2480 RIGHT
+2490
+2560 A
+2570
+2800 A
+2810
+3000 A
+3010
+3200 A
+3210
+# the stick once around the gate, RIGHT RIGHT, A: "Is this OK?" -> A: YES -> B: "Save changes?" -> A: YES -> saved
+3400 stick 127 0
+3410 stick 90 90
+3420 stick 0 127
+3430 stick -90 90
+3440 stick -127 0
+3450 stick -90 -90
+3460 stick 0 -127
+3470 stick 90 -90
+3480 stick 127 0
+3490
+3520 RIGHT
+3530
+3560 RIGHT
+3570
+3620 A
+3630
+3750 A
+3760
+3900 B
+3910
+4050 A
+4060
+# DOWN: Customize -> controller 1 -> DOWN x8: Boost -> A, LEFT (X Button), A -> B: "Is this OK?" YES -> B: save YES
+4300 DOWN
+4310
+4350 A
+4360
+4500 A
+4510
+4650 DOWN
+4660
+4680 DOWN
+4690
+4710 DOWN
+4720
+4740 DOWN
+4750
+4770 DOWN
+4780
+4800 DOWN
+4810
+4830 DOWN
+4840
+4860 DOWN
+4870
+4900 A
+4910
+4950 LEFT
+4960
+5000 A
+5010
+5100 B
+5110
+5200 A
+5210
+5350 B
+5360
+5450 A
+5460
+# DOWN: Controller Rumble -> A: controller 1 -> RIGHT: OFF -> A -> B: "Save changes?" YES -> saved -> B: options menu
+5650 DOWN
+5660
+5700 A
+5710
+5900 A
+5910
+5950 RIGHT
+5960
+6000 A
+6010
+6100 B
+6110
+6250 B
+6260
+6350 A
+6360
+6550 B
+6560
+# DOWN DOWN: Screen Mode -> RIGHT: Wide Screen -> A -> B: "Save changes?" YES -> saved -> B: mode select
+6700 DOWN
+6710
+6740 DOWN
+6750
+6800 A
+6810
+7000 RIGHT
+7010
+7050 A
+7060
+7200 B
+7210
+7300 A
+7310
+7600 B
+7610

@@ -1,0 +1,14 @@
+module,symbol,name
+main_rel,fn_1_9E608,ptclput_draw_point_list
+main_rel,fn_1_9EA94,ptclput_draw_point
+main_rel,fn_1_9EDE8,ptclput_draw_quad
+main_rel,fn_1_9F164,ptclput_batch_draw_quad
+main_rel,fn_1_9F4B4,ptclput_batch_draw_point
+main_rel,fn_1_9F7DC,ptclput_init
+main_rel,fn_1_9F870,ptclput_free
+main_rel,fn_1_9F8FC,ptclput_clear
+main_rel,fn_1_9F914,ptclput_put_quad
+main_rel,fn_1_9F9A4,ptclput_put_point
+main_rel,fn_1_9FA18,ptclput_draw
+main_rel,lbl_1_bss_6EA88,s_ptclput
+main_rel,lbl_1_bss_38458,g_efcmdl_gma

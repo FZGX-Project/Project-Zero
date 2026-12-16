@@ -1,0 +1,9 @@
+# Self-test of the known-problem markers of run_scenario.cmake (docs/PROBLEMS.md "Markers"; ctest
+# "scenario_known_problem_selftest_fixed", quick, about 2 s): the start-up to the memory card prompt, then "!end". The
+# made-up problem P-000 says the memory card prompt is missing, but the run shows it: the runner must fail with "P-000
+# looks fixed: make it an expect line and close the entry" (the ctest passes only on that message,
+# PASS_REGULAR_EXPRESSION in tests/cmake/v070_scaffold.cmake).
+# known-problem: P-000 expect: scene: MD_TITLE / SMD_TITLE_MEMCARD
+# known-problem: P-000 shows: scene: MD_TITLE / SMD_TITLE_LOGO
+# frame  buttons
+400 !end

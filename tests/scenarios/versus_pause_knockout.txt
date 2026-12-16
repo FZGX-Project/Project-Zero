@@ -1,0 +1,250 @@
+# VS mishaps with 2 players: both pause menus, Settings and Retry from the pause, spin and side attacks, a machine
+# knocked out (no restore), a player left behind alone, Retry from the result menu, Quit in the middle of a race.
+# boot_to_title.txt, then title -> START -> VS. BATTLE -> 2 PLAYERS -> RUBY CUP -> MUTE CITY Twist Road (as
+# versus_2p.txt without the course choice) -> machine select (player 1: Wild Goose, player 2 on controller 2: Golden
+# Fox) -> machine settings -> VS options: LAP(S) 1, Restore Off (a machine without energy explodes instead of being put
+# back on the course by the rescue UFO), Split Screen Horizontal -> course intro -> race 1 (GO about frame 6915).
+# - Race 1: both hold A from 300 frames after GO on; player 2 spin-attacks (Z with the stick out) and player 1
+#   side-attacks (L, L) as they set off. START on controller 2: the pause menu (Continue, Retry, Settings, Select
+#   Course, Quit; one menu in the middle of the screen) -> player 2's A: Continue. START on controller 1 -> DOWN DOWN:
+#   Settings -> "Entering Settings screen. Is this OK?" -> LEFT, A: YES -> the machine settings of both players -> A
+#   of player 1, A of player 2 -> race 2 from the grid (GO about frame 8925). Input scripts apply their lines in file
+#   order: a line of one controller with a lower frame after a line with a higher frame waits for that frame (two A
+#   presses written "8300 A, 8310, 8300 P2:A" are not simultaneous).
+# - Race 2: both drive without steering into the wall of the first bend; there player 1 spin-attacks player 2 every
+#   50 frames: player 2's energy is gone, his machine explodes ("RETIRED" in his half, about frame 9630; twice as fast
+#   as the wall alone). Then "!autopilot" (src/app/dev_commands.c) lets the computer drive player 1 over the line
+#   (FINISH about frame 11550) -> VS RESULTS (1 Wild Goose, 2 Golden Fox DISQUALIFIED) -> A -> VS TOTAL RANKING (10 and
+#   5 points: VS points go by the order at the goal, game.c) -> A -> menu at the bottom right (Retry, Settings, Select
+#   Course, Quit) -> A: Retry -> race 3.
+# - Race 3 (GO about frame 13650): player 2 stays on the grid, "!pilot" (src/app/dev_pilot.c, steers player 1 only;
+#   the debug keys of "!autopilot" would hand player 2's machine to the computer too) drives player 1 over the line
+#   (about frame 15500); 420 frames later the race ends for the player left alone (game.c game_car_is_out) -> VS
+#   RESULTS (Golden Fox DISQUALIFIED) -> VS TOTAL RANKING (20 and 10 points) -> menu -> Retry -> race 4.
+# - Race 4 (GO about frame 17330): START on controller 1 -> DOWN: Retry -> "Starting race over. Is this OK?" -> LEFT,
+#   A: YES -> race 5 (GO about frame 18170): START on controller 2 -> UP (the cursor wraps round to Quit) -> player 2's
+#   A -> "Quitting the race. Is this OK?" -> LEFT, A: YES -> the VS winner ceremony (winning module, about frame 18560:
+#   player 1 on the winner's podium) -> A -> mode select (about frame 19570). Music: course_view, mutecity(+_b),
+#   selector (machine settings), goal after races 2 and 3, winingrun (ceremony), selector.
+# The frames after a "!wait-..." line count from that event (src/app/input_script.h): each GO, player 2's machine
+# destroyed ("!wait-out=2"), player 1 over the line, the results, the ceremony, the mode select; the run ends with
+# "!end".
+# Checks ("# expect:"): the VS race on Twist Road with 2 players, the restart from the pause's Settings, player 2 out
+# of the race in race 2 and in race 3, player 1 1st of 2 in both, the VS results, the total rankings ("!standings": 10
+# and 5, then 20 and 10 points), the restarts from the result menu's Retry and from the pause's Retry, the ceremony,
+# the mode select and the script's end.
+# Run: fzgx --headless --virtual-time --frames 22000 (ctest "scenario_versus_pause_knockout").
+# expect-regex: race: start: Versus \(kind 0\), course 1 .Twist Road., Standard class, 1 laps, 2 player\(s\), 2 machines
+# expect: race: state SMD_GAME_CUSTOMIZE (was SMD_GAME_RACE)
+# expect: race: state SMD_GAME_RACE_START (was SMD_GAME_CUSTOMIZE)
+# expect-regex: race: P2 out of the race: Golden Fox \(machine 2\), lap 1.*race: P1 finished: Wild Goose \(machine 5\), place 1 of 2.*race: state SMD_GAME_RACE_RESULT \(was SMD_GAME_RACE\)
+# expect: standings race2: 1. P1 Wild Goose 10, 2. P2 Golden Fox 5
+# expect-regex: race: state SMD_GAME_RACE_START \(was SMD_GAME_RACE_RESULT\).*race: P1 finished: Wild Goose \(machine 5\), place 1 of 2.*race: P2 out of the race: Golden Fox \(machine 2\), lap 1.*race: state SMD_GAME_RACE_RESULT \(was SMD_GAME_RACE\)
+# expect: standings race3: 1. P1 Wild Goose 20, 2. P2 Golden Fox 10
+# expect: race: state SMD_GAME_RACE_START (was SMD_GAME_RACE)
+# expect: scene: MD_WINNING / SMD_WIN_WINNING (was MD_GAME / SMD_GAME_TOP)
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+# title -> mode select: RIGHT to VS. BATTLE -> 2 PLAYERS -> RUBY CUP -> MUTE CITY Twist Road
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+2100 START
+2110
+2400 RIGHT
+2410
+2450 A
+2460
+2650 A
+2660
+2900 A
+2910
+3300 A
+3310
+# machine select: player 1 RIGHT RIGHT to Wild Goose, A; player 2 takes Golden Fox (his cursor starts there)
+3800 RIGHT
+3810
+3840 RIGHT
+3850
+3900 A
+3910 P2:A
+3911
+3920 P2:stick 0 0
+# machine settings: both players A -> VS options (cursor on OK)
+4650 A
+4660 P2:A
+4661
+4670 P2:stick 0 0
+# VS options: five times UP to LAP(S), LEFT LEFT: 03 -> 01; DOWN DOWN to Restore, RIGHT: Off; DOWN DOWN to
+# Split Screen, RIGHT: Horizontal; DOWN to OK, A
+5100 UP
+5110
+5140 UP
+5150
+5180 UP
+5190
+5220 UP
+5230
+5260 UP
+5270
+5320 LEFT
+5330
+5360 LEFT
+5370
+5400 DOWN
+5410
+5440 DOWN
+5450
+5480 RIGHT
+5490
+5520 DOWN
+5530
+5560 DOWN
+5570
+5600 RIGHT
+5610
+5640 DOWN
+5650
+5690 A
+5700
+# race 1 (GO expected at frame 6915): both accelerate; a spin attack of player 2 and a side attack (L L) of player 1
+6915 !wait-race
+7215 A
+7215 P2:A
+7380 P2:A Z stick -100 0
+7390 P2:A
+7395 A L
+7400 A
+7405 A L
+7410 A
+# player 2 pauses -> Continue
+7515 P2:A START
+7525 P2:A
+7565 P2:stick 0 0
+7575 P2:A
+# player 1 pauses -> Settings -> YES -> machine settings: A of player 1, then of player 2 -> race 2
+7665 A START
+7675 A
+7715 A DOWN
+7725 A
+7765 A DOWN
+7775 A
+7815
+7865 A
+7875
+7925 LEFT
+7935
+7985 A
+7995
+8015 P2:stick 0 0
+8315 A
+8325
+8355 P2:A
+8365 P2:stick 0 0
+# race 2 (GO expected at frame 8924): both accelerate into the wall of the first bend; player 1 spin-attacks player 2
+# every 50 frames until he explodes
+8815 A
+8815 P2:A
+8924 !wait-race
+9114 A Z stick -100 0
+9124 A
+9164 A Z stick 100 0
+9174 A
+9214 A Z stick -100 0
+9224 A
+9264 A Z stick 100 0
+9274 A
+9314 A Z stick -100 0
+9324 A
+9364 A Z stick 100 0
+9374 A
+9414 A Z stick -100 0
+9424 A
+9464 A Z stick 100 0
+9474 A
+9514 A Z stick -100 0
+9524 A
+9564 A Z stick 100 0
+9574 A
+# player 2's machine is destroyed (RETIRED; expected at frame 9632): the computer drives player 1 over the line
+9632 !wait-out=2
+9702 A !autopilot
+# FINISH (expected at frame 11552) -> VS RESULTS (expected at frame 12034) -> A -> VS TOTAL RANKING -> A -> menu:
+# Retry
+11552 !wait-finish
+11852 !autopilot-off
+11852 P2:stick 0 0
+11862
+12034 !wait-scene=SMD_GAME_RACE_RESULT
+12474 A
+12484
+12874 A
+12884
+13174 !standings=race2
+13224 A
+13234
+# race 3 (GO expected at frame 13647): player 2 stays on the grid, the pilot drives player 1 over the line (expected
+# at frame 15499); player 2 is out 420 frames later
+13624 A
+13647 !wait-race
+13657 A !pilot
+15499 !wait-finish
+15639 !pilot-off
+15649
+# VS RESULTS (expected at frame 15981) -> A -> VS TOTAL RANKING -> A -> menu: Retry
+15981 !wait-scene=SMD_GAME_RACE_RESULT
+16161 A
+16171
+16561 A
+16571
+16861 !standings=race3
+16911 A
+16921
+# race 4 (GO expected at frame 17334): player 1 pauses -> Retry -> YES
+17311 A
+17334 !wait-race
+17484 A START
+17494 A
+17534 A DOWN
+17544 A
+17584
+17634 A
+17644
+17694 LEFT
+17704
+17744 A
+17754
+# race 5 (GO expected at frame 18167): player 2 pauses -> UP: Quit -> YES -> the VS winner ceremony -> A -> mode
+# select
+18134 A
+18134 P2:A
+18167 !wait-race
+18317 P2:A START
+18327 P2:A
+18367 P2:A UP
+18377 P2:A
+18417 P2:stick 0 0
+18427 P2:A
+18437 P2:stick 0 0
+18477 P2:LEFT
+18487 P2:stick 0 0
+18527 P2:A
+18537 P2:stick 0 0
+18561 !wait-scene=SMD_WIN_WINNING
+18581
+19541 A
+19551
+19573 !wait-scene=SMD_SEL_MODE
+19673 !end

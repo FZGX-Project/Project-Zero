@@ -1,0 +1,29 @@
+# The reference for options_twice.txt: the same input without the first visit of OPTIONS (the cursor waits on OPTIONS
+# in the mode select until frame 3500). Run: fzgx --headless --virtual-time --frames 3660.
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select (cursor on GRAND PRIX): DOWN, DOWN, RIGHT -> OPTIONS
+2100 START
+2110
+2400 DOWN
+2410
+2440 DOWN
+2450
+2480 RIGHT
+2490
+# the only visit
+3500 A
+3510

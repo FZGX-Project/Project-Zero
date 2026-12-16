@@ -1,0 +1,104 @@
+# Story mode, chapter 4 "Challenge of the Bloody Chain" cleared on Hard (0.8.0 story tests, docs/STATUS.md "Checklist
+# (phase 6)" ST-04 H). boot_to_title.txt on a new game data, then at the mode select the start state (no "!unlock-all",
+# so that the rewards show): !story-unlock=0-1 !story-unlock=0-2 !story-unlock=0-3 !story-unlock=0-4 !story-cleared=0-4
+# !story-unlock=1-4 !rivals-weak=1; STORY -> RIGHT x4: Chapter 4 -> A: the difficulty menu, the cursor on HARD (the
+# first difficulty not cleared) -> A -> the intro movie (movie/story04A.sfd; START skips it, scenario_story_chapter4
+# plays it) -> the mission screen (crush Michael Chain's machine and hit the checkpoint first) -> A: machine settings
+# (Blue Falcon) -> A: course intro -> the mission on course 40 (1 lap, 30 machines). The rivals are weak
+# ("!rivals-weak=1", src/app/dev_commands.c: a computer machine has at most 1 energy and drops out at its first hit; the
+# clear proves the reward path, not the race; the computer-driven player cannot win this mission against rivals at full
+# strength: docs/STATUS.md "Checklist (phase 6)"). The computer drives player 1's machine from GO ("!autopilot", the
+# original's debug keys) and gives it back on the final straight, where "!pilot" (src/app/dev_pilot.c) steers him over
+# the line. MISSION CLEAR -> the first-clear rewards (story_mode.c story_next_init, @orig story 0x1710; the rules of
+# tests/scenarios/check_rewards.py story-expect: 25 tickets, chapter 4 unlocked on Very Hard, part 35, part 2, part 59),
+# one notice after the other, 4 A -> the chapter's movie (movie/story04B.sfd), played to its end without a press (the
+# game's fade-out stops it at its last frame: "stopped at frame 556 of 557" or "ended", movie.c) -> the chapter select
+# (the game data is saved) -> the progress ("!unlocks=end") -> B -> mode select. The frames after a "!wait-..." line
+# count from that event (src/app/input_script.h).
+# Checks: the start state and the progress after the clear (exact lines; POST_CHECK check_rewards.py story-check also
+# derives the second from the first), the story race, player 1 first over the line, MISSION CLEAR and no MISSION FAILED,
+# the chapter's movie after the rewards played to its end, back in the chapter select, the mode select, the script's end
+# and the saved game data (EXPECT_FILE). Long group (tests/cmake/v080_story.cmake).
+# expect: unlocks before: cups 00 00 00 00 diamond 0 master 0 | story unlocked f800 0800 0000 cleared 0800 0000 0000 available 0000 new 0000 | movies 00000000000 | staff 000000000000000000000000000000000000000000000000000000000000 | parts avail 2022202500186200 0000000000000029 | pilots avail 000000003fffff8b | ax 00000000 ax_avail 00000000 | rewards 00000000 | tickets 0
+# expect-regex: race: start: Story \(kind 5\), course 40 .*, 1 laps, 1 player\(s\), 30 machines
+# expect: race: P1 finished: Blue Falcon (machine 6), place 1 of 30
+# expect: race: state SMD_GAME_RACE_RESULT (was SMD_GAME_RACE)
+# expect-not: race: state SMD_GAME_FAIL_RESULT
+# expect: scene: MD_MOVIE / SMD_MOVIE_MPEG (was MD_STORY / SMD_STORY_NEXT)
+# expect-regex: Sofdec: movie movie/story04B[.]sfd (ended [(]557 frames[)]|stopped at frame 556 of 557)
+# expect: unlocks end: cups 00 00 00 00 diamond 0 master 0 | story unlocked f800 0800 0800 cleared 0800 0800 0000 available 0000 new 0000 | movies 00000000000 | staff 000000000000000000000000000000000000000000000000000000000000 | parts avail 2822202d00186204 0000000000000029 | pilots avail 000000003fffff8b | ax 00000000 ax_avail 00000000 | rewards 00000000 | tickets 25
+# expect: scene: MD_STORY / SMD_STORY_SEL_SCN (was MD_MOVIE / SMD_MOVIE_MPEG)
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+# boot_to_title.txt: logo -> memory card: no game data, create it -> name entry "A" -> title
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> START -> mode select: the start state (only these commands change the game data), DOWN, RIGHT: STORY -> A
+2100 START
+2110
+2300 !story-unlock=0-1 !story-unlock=0-2 !story-unlock=0-3 !story-unlock=0-4 !story-cleared=0-4 !story-unlock=1-4 !rivals-weak=1 !unlocks=before
+2400 DOWN
+2410
+2450 RIGHT
+2460
+2500 A
+2510
+# the chapter select (Prologue): RIGHT x4: Chapter 4 -> A -> the difficulty menu (the cursor on HARD, the first one not cleared) -> A
+2900 RIGHT
+2910
+2940 RIGHT
+2950
+2980 RIGHT
+2990
+3020 RIGHT
+3030
+3120 A
+3130
+3180 A
+3190
+# the intro movie (movie/story04A.sfd) -> START skips it (story_chapter4.txt plays it) -> the mission screen
+3214 !wait-scene=SMD_MOVIE_MPEG
+3274 START
+3284
+# the mission screen -> A: machine settings (Blue Falcon) -> A: course intro -> A held
+3284 !wait-scene=SMD_STORY_MISSION
+3784 A
+3794
+4484 A
+4494
+5184 A
+# GO: weak rivals; the computer drives ("!autopilot"), the pilot takes over on the final straight
+5409 !wait-race !autopilot !pilot
+# MISSION CLEAR (the race state SMD_GAME_RACE_RESULT; the scene goes on to SMD_STORY_NEXT by itself): the rewards, one notice
+# after the other (game.c game_event_notice_update), each held until A: 4 A, 60 frames apart (one A more would skip the movie)
+13196 !wait-scene=SMD_GAME_RACE_RESULT !autopilot-off !pilot-off
+13197
+13296 A
+13306
+13356 A
+13366
+13416 A
+13426
+13476 A
+13486
+# the chapter's movie (movie/story04B.sfd), no press, then the chapter select: the progress, B -> mode select
+13495 !wait-scene=SMD_MOVIE_MPEG
+14613 !wait-scene=SMD_STORY_SEL_SCN
+14663 !unlocks=end
+14813 B
+14823
+14846 !wait-scene=SMD_SEL_MODE
+14946 !end

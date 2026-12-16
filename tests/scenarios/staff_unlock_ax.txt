@@ -1,0 +1,100 @@
+# Staff ghosts of the AX CUP put on sale by time attacks (0.8.0, docs/STATUS.md "Checklist (phase 6)" SG-01): Screw Drive (31, Blue Falcon).
+# A time attack less than 10 s slower than the course's staff ghost puts that staff ghost on sale in the F-ZERO shop
+# and gives 10 tickets (game.c game_record_time_attack, main_rel 0x31C3C; ghost.c ghost_is_near_staff_time 0xF2338;
+# the notices give them). A new game data (boot_to_title.txt) -> mode select: "!unlock-master-class" "!unlock-diamond-cup" "!ax-course=0..5" -> GRAND PRIX
+# -> the class popup: DOWN x3 (MASTER) -> B (the class stays chosen: the computer's level for player 1, as
+# unlock_staff_ghost.txt does) -> TIME ATTACK -> AX CUP -> the course -> the machine -> machine settings -> course
+# intro -> the computer drives player 1 from GO ("!autopilot") -> the finish within 10 s of the staff time -> result
+# -> name entry (START, A) -> ranking -> "You acquired 10 Tickets." -> "... Staff Ghosts have arrived. You can
+# purchase them at the shop." -> the result menu: UP: Quit -> LEFT: YES -> mode select.
+# The first race is the measuring run of the ghost tests (its menus), so its time is the one measured there.
+# Checks: each race finished, the progress after each race's notices ("!unlocks"): the course's staff ghost on sale
+# (flag 01) and 10 tickets more, by the rules (tests/scenarios/check_rewards.py ta-check, POST_CHECK: each print
+# against the one before it), the mode select at the end.
+# Run: ctest scenario_staff_unlock_ax (FRAMES 32951 is only the limit; the script ends at its "!end").
+# expect-regex: unlocks before: [^|]*\|[^|]*\|[^|]*\| staff 000000000000000000000000000000000000000000000000000000000000 \|[^|]*\|[^|]*\|[^|]*\|[^|]*\| tickets 0[^0-9]
+# expect-regex: unlocks end: [^|]*\|[^|]*\|[^|]*\| staff 000000000000000000000000000000000000000000000000010000000000 \|[^|]*\|[^|]*\|[^|]*\|[^|]*\| tickets 10[^0-9]
+# expect-regex: race: P1 finished: Blue Falcon \(machine 
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+2100 START
+2110
+2300 !unlock-master-class !unlock-diamond-cup !ax-course=0 !ax-course=1 !ax-course=2 !ax-course=3 !ax-course=4 !ax-course=5 !unlocks=before
+2400 A
+2410
+2450 DOWN
+2460
+2490 DOWN
+2500
+2530 DOWN
+2540
+2600 B
+2610
+2700 RIGHT
+2710
+2740 RIGHT
+2750
+2800 A
+2810
+2950 A
+2960
+3020 RIGHT
+3030
+3060 RIGHT
+3070
+3100 RIGHT
+3110
+3140 RIGHT
+3150
+3250 A
+3260
+3800 A
+3810
+4060 A
+4070
+4250 A
+4260
+4400 A
+4410
+4550 A
+4650 !autopilot
+9522 !wait-finish
+10162
+10262 A
+10272
+10462 START
+10472
+10562 A
+10572
+10762 A
+10772
+11062 A
+11072
+11362 A
+11372
+11512 !car=end !unlocks=end
+11662 UP
+11672
+11762 A
+11772
+11912 LEFT
+11922
+11962 A
+11972
+11995 !wait-scene=SMD_SEL_MODE
+12095 !end

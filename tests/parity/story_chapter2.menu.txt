@@ -1,0 +1,46 @@
+# Parity sweep (tests/parity/sweep.json): the menus to the mission of story chapter 2 "Goroh: The Vengeful Samurai" on
+# Normal with Blue Falcon: beat Samurai Goroh to the goal: one lap of the canyon road under construction (course 38)
+# with boulders, against Goroh's Fire Stingray. boot_to_title.txt's start, then title -> START -> STORY -> RIGHT x2:
+# Chapter 2 -> A (only NORMAL is playable: no difficulty menu) -> the intro movie (movie/story02A.sfd) -> START:
+# skipped -> the mission screen -> A: machine settings -> A held from here on (the course intro; the race input holds
+# it from race frame 0). No "!unlock-all": the race input (race_story_chapter2.txt) pins the chapters playable on the
+# difficulties in both programs from the start (progress_story_n / _h / _vh). The frames after a "!wait-..." line
+# count from that event (src/app/input_script.h).
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select: DOWN, RIGHT: STORY -> the chapter select (cursor on the Prologue)
+2100 START
+2110
+2400 DOWN
+2410
+2450 RIGHT
+2460
+2500 A
+2510
+# RIGHT x2: Chapter 2 -> A
+2900 RIGHT
+2910
+2940 RIGHT
+2950
+3000 A
+3010
+# the intro movie -> START: skipped -> the mission screen -> A -> machine settings -> A held
+3150 !wait-scene=SMD_MOVIE_MPEG
+3250 START
+3260
+3400 !wait-scene=SMD_STORY_MISSION
+3850 A
+3860
+4550 A

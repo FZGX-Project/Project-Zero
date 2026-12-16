@@ -1,0 +1,58 @@
+# Problem report (docs/DIAGNOSTICS.md): the race of practice_lateral_shift.txt (SAND OCEAN Lateral Shift, Free Run;
+# GO at about frame 5023, A held from 3800, steering right from 177 frames after GO: "!wait-race", src/app/
+# input_script.h, the frames after it count from GO), then "!report" 100 frames later makes the report F12 makes; the
+# run ends with "!end". ctest "scenario_problem_report" (run_scenario.cmake EXPECT_REPORT) checks its files: the
+# screenshot, the pictures of the last 30 s, the sound, the input script, the state summary with the race, the session
+# log, the settings and the memory card folders; the "# expect:" lines check that the race ran when the report was
+# asked for and that the script ran to its end. Run: fzgx --headless --virtual-time --frames 6000.
+# Line 5260 half-presses the analog R trigger without its button bit ("trig 0 120", src/app/input_script.h): the
+# report's input.txt must keep it as "5260 A trig 0 120" (the word read, injected and recorded again; 0.8.0).
+# expect: race: start: Practice (kind 3), course 25
+# expect: report: problem report asked for (!report)
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+2100 START
+2110
+2300 !unlock-all
+2400 DOWN
+2410
+2450 A
+2460
+2750 RIGHT
+2760
+2790 RIGHT
+2800
+2830 RIGHT
+2840
+2900 A
+2910
+3100 RIGHT
+3110
+3150 A
+3160
+3300 A
+3310
+3450 A
+3460
+3600 A
+3610
+3800 A
+5023 !wait-race
+5200 A stick 40 0
+5260 A trig 0 120
+5300 !report
+5400 !end

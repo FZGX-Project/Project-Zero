@@ -1,0 +1,141 @@
+# VS battle with 2 players: boot_to_title.txt, then title -> START -> VS. BATTLE -> 2 PLAYERS -> RUBY CUP ->
+# LIGHTNING Loop Cross -> machine select (player 1: Wild Goose, player 2 on controller 2: Golden Fox) -> machine
+# settings of both players (two balance graphs) -> VS options (LAP(S) 1; Handicap On, Restore On, CPU Without,
+# Split Screen Vertical) -> course intro -> a one-lap race on the vertically split screen (GO about frame 6875).
+# Both players hold A from GO on; 220 frames later the original's debug keys (X on controller 2, see title_to_race.txt)
+# hand both machines to the computer, which drives them over the line (about frame 9820). A machine the debug keys gave
+# to the computer does not count as a player at the goal (game.c: the player index Car.player is -1), so the result
+# never comes until "!debug-keys-return" (car.h CAR_DEBUG_KEYS_RETURN_ONLY) hands both back, 60 frames after both are
+# over the line ("!wait-finish-all"); then VS RESULTS (about frame 10300) -> A -> VS TOTAL RANKING (points) -> A ->
+# menu (Retry, Settings, Select Course, Quit): Quit -> YES -> the VS winner ceremony (winning module, about frame
+# 11690) -> A -> mode select (about frame 12720).
+# The frames after a "!wait-..." line count from that event (src/app/input_script.h): GO, both machines over the line,
+# the result, the ceremony, the mode select; the run ends with "!end".
+# Checks ("# expect:"): the VS race on Loop Cross with 2 players started, both players finished (any place of 2), the
+# VS result, the total ranking (10 and 5 points: "!standings", src/app/dev_commands.c), the ceremony, the mode select
+# and the script's end.
+# Run: fzgx --headless --virtual-time --frames 16000 (ctest "scenario_versus_2p").
+# expect-regex: race: start: Versus \(kind 0\), course 8 .Loop Cross., Standard class, 1 laps, 2 player\(s\), 2 machines
+# expect-regex: race: P1 finished: Wild Goose \(machine 5\), place [12] of 2
+# expect-regex: race: P2 finished: Golden Fox \(machine 2\), place [12] of 2
+# expect: race: state SMD_GAME_RACE_RESULT (was SMD_GAME_RACE)
+# expect-regex: standings: 1\. P[12] [A-Za-z ]+ 10, 2\. P[12] [A-Za-z ]+ 5
+# expect: scene: MD_WINNING / SMD_WIN_WINNING (was MD_GAME / SMD_GAME_TOP)
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select: RIGHT to VS. BATTLE -> 2 PLAYERS -> RUBY CUP -> course: three times RIGHT to LIGHTNING
+2100 START
+2110
+2400 RIGHT
+2410
+2450 A
+2460
+2650 A
+2660
+2900 A
+2910
+3150 RIGHT
+3160
+3190 RIGHT
+3200
+3230 RIGHT
+3240
+3300 A
+3310
+# machine select: player 1 RIGHT RIGHT to Wild Goose, A; player 2 takes Golden Fox (his cursor starts there)
+3800 RIGHT
+3810
+3840 RIGHT
+3850
+3900 A
+3910 P2:A
+3911
+3920 P2:stick 0 0
+# machine settings: both players A -> VS options (cursor on OK): five times UP to LAP(S), LEFT LEFT: 03 -> 01,
+# five times DOWN to OK, A
+4650 A
+4660 P2:A
+4661
+4670 P2:stick 0 0
+5100 UP
+5110
+5140 UP
+5150
+5180 UP
+5190
+5220 UP
+5230
+5260 UP
+5270
+5320 LEFT
+5330
+5360 LEFT
+5370
+5400 DOWN
+5410
+5440 DOWN
+5450
+5480 DOWN
+5490
+5520 DOWN
+5530
+5560 DOWN
+5570
+5650 A
+5660
+# course intro, the split screen with both machines on the grid, countdown: both players accelerate from GO (expected
+# at frame 6875) on; 220 frames later the computer drives both machines (player 2 keeps holding A on the X press)
+6875 !wait-race
+6876 A
+6876 P2:A
+7095 P2:A X !debug-keys
+7096 !debug-keys-off
+7105 P2:A
+# both machines are over the line (expected at frame 9819): the players take them back 60 frames later, the result
+# starts
+9819 !wait-finish-all
+9879 P2:A X !debug-keys-return
+9880 !debug-keys-off
+9889 P2:A
+# VS RESULTS (expected at frame 10301) -> A -> VS TOTAL RANKING -> A -> menu: Quit -> "Quitting the race." YES -> the
+# VS winner ceremony (winning module: both pilots on the podiums) -> A -> mode select
+10301 !wait-scene=SMD_GAME_RACE_RESULT
+10401
+10401 P2:stick 0 0
+10601 A
+10611
+11001 A
+11011
+11251 !standings
+11301 DOWN
+11311
+11341 DOWN
+11351
+11381 DOWN
+11391
+11451 A
+11461
+11601 LEFT
+11611
+11651 A
+11661
+11685 !wait-scene=SMD_WIN_WINNING
+12685 A
+12695
+12717 !wait-scene=SMD_SEL_MODE
+12817 !end

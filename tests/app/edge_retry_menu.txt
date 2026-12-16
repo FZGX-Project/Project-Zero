@@ -1,0 +1,6 @@
+# The in-game menu's part of tests/app/edge_retry.txt (the UI script of "!menu=FILE"): the Graphics page's internal
+# resolution becomes 3x (applied at once: the EFB is made again) and the menu closes.
+page graphics
+click graphics.internal_scale
+click graphics.internal_scale.3
+close

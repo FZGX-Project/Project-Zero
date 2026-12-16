@@ -1,0 +1,5 @@
+/* The program's version for its version information (ProjectZero.rc): written by src/app/CMakeLists.txt
+   (configure_file) from the project's version (CMake project VERSION) into the build folder; the text also has the
+   release candidate's suffix (FZGX_VERSION_SUFFIX: "1.0.0-rc1"), the numbers never. */
+#define FZGX_RC_VERSION_NUMBERS @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@,0
+#define FZGX_RC_VERSION_TEXT "@FZGX_VERSION_TEXT@"

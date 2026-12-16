@@ -1,0 +1,60 @@
+# Unlock conditions, Grand Prix (docs/STATUS.md "Unlock conditions"): a Novice cup won puts the next custom part on
+# sale (game.c game_cup_rewards, main_rel 0x2CBAC): the first of Rapid Barrel, Super Lynx, Titan -G4 not on sale yet,
+# here Rapid Barrel (part 18: "parts avail" bit 18), and 15 tickets for the first place in the Ruby cup.
+# boot_to_title.txt, then title -> START -> GRAND PRIX -> NOVICE -> RUBY CUP -> Fire Stingray -> five races. The
+# computer drives player 1 ("!autopilot"; on each final straight "!pilot-resume" steers him over the line) and the
+# rivals have at most 1 energy ("!rivals-weak=1", src/app/dev_commands.c: they drop out at the first hit), so player 1
+# wins the cup; the results, the rewards and the notices are the game's own. Winning ceremony, interview, "You acquired
+# 15 Tickets.", "New parts have just arrived! Rapid Barrel" -> mode select (about frame 61160). "!unlocks" / "!progress"
+# print the progress (src/app/dev_commands.c).
+# expect: unlocks before: cups 00 00 00 00 diamond 0 master 0 | story unlocked 8000 0000 0000 cleared 0000 0000 0000 available 0000 new 0000 | movies 00000000000 | staff 000000000000000000000000000000000000000000000000000000000000 | parts avail 2022202500186200 0000000000000029 | pilots avail 000000003fffff8b | ax 00000000 ax_avail 00000000 | rewards 00000000 | tickets 0
+# expect: unlocks end: cups 01 00 00 00 diamond 0 master 0 | story unlocked 8000 0000 0000 cleared 0000 0000 0000 available 0000 new 0000 | movies 00000000000 | staff 000000000000000000000000000000000000000000000000000000000000 | parts avail 20222025001c6200 0000000000000029 | pilots avail 000000003fffff8b | ax 00000000 ax_avail 00000000 | rewards 00000000 | tickets 15
+# expect: script: end
+# Run: ctest scenario_unlock_gp_novice (the long group, since 0.7.0; about 3-6 minutes alone, more at ctest -j 6; FRAMES
+# 81180 is only the limit, the script ends at its "!end"; POST_CHECK tests/scenarios/check_rewards.py check --won): fzgx
+# --data <data> --save <empty folder> --headless --virtual-time --frames 81180 --input
+# tests/scenarios/unlock_gp_novice.txt.
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+2100 START
+2110
+2300  !unlocks=before
+2400 A
+2410
+2650 A
+2660
+2900 A
+2910
+3110 RIGHT
+3120
+3150 RIGHT
+3160
+3190 RIGHT
+3200
+3230 A
+3240 !autopilot !pilot-resume !rivals-weak=1
+3950 A
+3960
+4650 A:20/300
+# the cup won: the winner ceremony (expected at frame 58983), then the interview, the notices and mode select
+# (expected at frame 61160): the progress, end. These two waits end the script whenever the cup ends: A stays
+# pulsed until then: one pulse line, "!pilot-resume" gives controller 1 back to it whenever the pilot stops steering
+# (before 2026-10-27 a pulse line every 600 frames took it back from "!pilot", and the progress was printed on a fixed
+# frame, which a race lost and started again in the cup could come before).
+58983 !wait-scene=MD_WINNING
+61160 !wait-scene=SMD_SEL_MODE
+61160 !unlocks=end !progress=end !results=end
+61180 !end

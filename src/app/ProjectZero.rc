@@ -1,0 +1,44 @@
+// Windows resources of ProjectZero.exe.
+#include "version_resource.h"
+
+// The program's icon: the project's artwork in the sizes Windows asks for (16 to 256 pixels), made by
+// tools/package/make_icon.ps1. Explorer shows a program's first icon, and SDL uses the same icon for the game's windows
+// and the taskbar when no other icon is given.
+1 ICON "ProjectZero.ico"
+
+// The application manifest (resource type 24 = RT_MANIFEST, id 1 = the one Windows reads when the program starts):
+// Common Controls version 6, so that the message boxes (SDL_ShowMessageBox) are task dialogs whose buttons are as wide
+// as their texts (without it SDL draws its own dialog with every button 88 pixels wide at 100 % scaling, which cuts
+// longer labels).
+1 24 "ProjectZero.manifest"
+
+// The version information Explorer shows in the program's Properties > Details: the project's version
+// (version_resource.h, from CMake's project VERSION; the commit and date are in the window title and the session log).
+1 VERSIONINFO
+FILEVERSION FZGX_RC_VERSION_NUMBERS
+PRODUCTVERSION FZGX_RC_VERSION_NUMBERS
+FILEFLAGSMASK 0x3F
+FILEFLAGS 0x0
+FILEOS 0x40004
+FILETYPE 0x1
+FILESUBTYPE 0x0
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "FileDescription", "Project Zero"
+      VALUE "FileVersion", FZGX_RC_VERSION_TEXT
+      VALUE "InternalName", "ProjectZero"
+      VALUE "LegalCopyright", "GNU General Public License, version 2 (GPL-2.0)"
+      VALUE "OriginalFilename", "ProjectZero.exe"
+      VALUE "ProductName", "Project Zero"
+      VALUE "ProductVersion", FZGX_RC_VERSION_TEXT
+      VALUE "Comments", "F-Zero GX is a trademark of Nintendo. This project is not affiliated with Nintendo or SEGA."
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END

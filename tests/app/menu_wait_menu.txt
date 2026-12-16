@@ -1,0 +1,9 @@
+# The in-game menu's part of tests/app/menu_wait.txt (the UI script of "!menu=FILE"): the Graphics page's edge
+# smoothing becomes supersampling 4x and the post-process smoothing SMAA (applied at once: the Vulkan worker starts on
+# their pipelines), and the menu closes (it waits for them).
+page graphics
+click graphics.edge_smoothing
+click graphics.edge_smoothing.5
+click graphics.post_smoothing
+click graphics.post_smoothing.2
+close

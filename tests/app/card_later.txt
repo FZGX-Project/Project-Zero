@@ -1,0 +1,19 @@
+# Another memory card for tests/app/run_launcher.cmake "aspect_other_card": tests/scenarios/boot_to_title.txt with the
+# name entry a minute later (3700 frames), so the new card's game data (Normal) has a save time one minute after that
+# of a card made by boot_to_title.txt. Logo -> memory card prompt (no save file) -> YES (create the save file), then
+# waiting -> name entry: "A", then END -> title. Run: fzgx --headless --virtual-time --frames 5300 (about 3 s).
+# frame  buttons
+700 A
+710
+4700 A
+4710
+4740 LEFT
+4750
+4780 A
+4790
+4850 LEFT
+4860
+4890 A
+4900
+5140 A
+5150

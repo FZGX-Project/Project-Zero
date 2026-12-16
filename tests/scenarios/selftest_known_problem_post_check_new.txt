@@ -1,0 +1,12 @@
+# Self-test of POST_CHECK and the known-problem markers of run_scenario.cmake (docs/PROBLEMS.md "Markers"; ctest
+# "scenario_known_problem_selftest_post_check_new", quick, about 2 s): the start-up to the memory card prompt, then
+# "!end"; the POST_CHECK selftest_post_check.py --wrong-two fails on purpose with two differences: the made-up problem
+# P-000's recorded one, "post-check: DIFF wrong value 15 (the rules say 20)", and a second, new one, "post-check: DIFF a
+# second wrong value 7 (the rules say 9)". The signature matches only the first, so the runner must fail ("with a
+# difference that no ... shows: signature of the script matches") and name the second: a recorded problem never hides
+# a new difference of the same check.
+# known-problem: P-000 shows: post-check: DIFF wrong value 15 \(the rules say 20\)
+# expect: scene: MD_TITLE / SMD_TITLE_MEMCARD
+# expect: script: end
+# frame  buttons
+400 !end

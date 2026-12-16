@@ -1,0 +1,8 @@
+# Fatal error path of the session log (docs/DIAGNOSTICS.md): boot to the memory card screen, then "!panic" (an
+# OSPanic of the development command) at frame 900. ctest "scenario_fatal_log" (check_fatal_log.cmake) expects the
+# program to abort and its session log to end with the panic message and the game's state (scene, the last scene
+# changes). Run: fzgx --headless --virtual-time --frames 1200.
+# frame  buttons
+700 A
+710
+900 !panic

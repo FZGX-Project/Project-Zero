@@ -1,0 +1,68 @@
+# The launcher with gamepads (tests/app/check_launcher_gamepad.cmake; ctest app_launcher_gamepad), in its hidden window
+# (FZGX_LAUNCHER_TEST=script:FILE): FZGX_TEST_VIRTUAL_PAD's two identical virtual gamepads; the first one's update in
+# SDL sleeps 500 ms every 0.3 s with SDL's joystick lock held (as a slow device detection).
+frames 5
+expect-page game
+# The UI's gamepad navigation (from the input thread's snapshot, src/app/ui/ui.cpp): with the first gamepad down to the
+# bottom bar, up into the page list, A enters it, down to Graphics, A opens it; then the second gamepad moves on to
+# Audio and opens it (every gamepad navigates, as ImGui's "all gamepads" mode: player 2 can use the menus too).
+pad dpdown
+pad dpup
+pad a
+pad dpdown
+pad a
+expect-page graphics
+pad dpdown 2
+pad a 2
+expect-page audio
+# The launcher keeps drawing while SDL's update of the gamepad is slow: it never waits for SDL's joystick lock.
+expect-smooth 150 250
+# "Older gamepads (DirectInput)" on: SDL's gamepads start again with it (the session log), both virtual gamepads come
+# back with their ids (the log) and work (Start: no navigation key), and the launcher still never waits for the
+# gamepads.
+page controls
+click controls.older_gamepads
+pad start
+pad start 2
+expect-smooth 60 250
+save
+expect-file settings.ini older_gamepads = 1
+# The controller picture as a button test: while the mouse pointer rests on it (the Controls page's right part), the
+# gamepads do not navigate, so pressing buttons to see them light up moves no focus and presses no widget. The focus
+# is first put on "Keyboard" (clicked twice: unchanged); without the rule, left would move it to "Plugged in" and A
+# would switch controller 1 off (or start a binding's capture elsewhere on the page). check_launcher_gamepad.cmake then
+# finds controller 1 plugged in with the keyboard in input.ini.
+click controls.keyboard
+click controls.keyboard
+hover controls.portview
+pad dpleft
+pad a
+pad dpdown
+pad dpdown
+pad a
+expect-capturing 0
+save
+expect-page controls
+# Off the picture the gamepads navigate again: with the pointer on the Reset button, left moves the focus from
+# "Keyboard" to "Plugged in" and A switches controller 1 off (input.ini), A again on.
+hover controls.reset
+pad dpleft
+pad a
+save
+expect-file input.ini enabled = 0
+pad a
+save
+# A pointer only parked where the picture shows up does not stop the gamepads (it did not move since their last move):
+# the pointer rests on the picture's spot, the script shows the Audio page, then a gamepad opens Controls (the picture
+# now under the resting pointer: down to the bottom bar, up into the page list, A, down, A) and goes on to Saves.
+hover controls.portview
+page audio
+pad dpdown
+pad dpup
+pad a
+pad dpdown
+pad a
+expect-page controls
+pad dpdown
+pad a
+expect-page saves

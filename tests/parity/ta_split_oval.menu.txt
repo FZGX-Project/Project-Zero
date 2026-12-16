@@ -1,0 +1,41 @@
+# Menus to a time attack race on CASINO PALACE Split Oval with Blue Falcon (the state log; the menu part of
+# tests/scenarios/title_to_race.txt): A held from the course intro on, the race input table takes over at race frame 0.
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+2100 START
+2110
+2400 RIGHT
+2410
+2440 RIGHT
+2450
+2500 A
+2510
+2650 A
+2660
+2800 A
+2810
+2950 RIGHT
+2960
+3050 A
+3060
+3200 A
+3210
+3350 A
+3360
+3500 A
+3510
+3650 A
+3660
+3800 A

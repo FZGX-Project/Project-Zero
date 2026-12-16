@@ -1,0 +1,73 @@
+# The shadow quality switched during a race (0.4.0; docs/RENDERER.md "Shadow pass"; ctests
+# scenario_shadow_quality_live*):
+# post_smoothing.txt with "!shadow-quality=" (src/app/main.cpp, as the in-game menu changes the setting): High from
+# frame 5045, Very high from 5075, Normal again from 5105. Each change asks the game to draw the machine's shadow
+# texture again (car_port_shadows_redraw; its own shadow prerender at the next frame), which "!expect-shadow" counts
+# ("shadows drawn again: N"). check_shadow_quality.cmake: the game state of every frame (--state-log) and the game's
+# files equal the run without the option; the race frames before the first switch are those of that run, the ones
+# after it are not; Normal again draws the very same shadow as at the race's start.
+# expect: race: start: Practice (kind 3), course 25
+# expect: race: state SMD_GAME_RACE (was SMD_GAME_RACE_START)
+# expect-regex: car running: speed [1-9][0-9]+\.[0-9] lap 0
+# expect: shadow quality in use: high
+# expect: shadows drawn again: 1
+# expect: shadows drawn again: 2
+# expect: shadows drawn again: 3
+# expect-regex: render: shadow pass \(a machine's shadow\) at 2x
+# expect-regex: render: shadow pass \(a machine's shadow\) at 4x
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select: unlock everything, DOWN to PRACTICE -> cup: three times RIGHT to DIAMOND CUP -> course
+2100 START
+2110
+2300 !unlock-all
+2400 DOWN
+2410
+2450 A
+2460
+2750 RIGHT
+2760
+2790 RIGHT
+2800
+2830 RIGHT
+2840
+2900 A
+2910
+# course select (cursor on COSMO TERMINAL Trident): RIGHT -> SAND OCEAN Lateral Shift
+3100 RIGHT
+3110
+3150 A
+3160
+# machine select (Blue Falcon) -> machine settings -> practice options (cursor on OK)
+3300 A
+3310
+3450 A
+3460
+3600 A
+3610
+# course intro -> countdown -> race: accelerate
+3800 A
+# GO (expected at frame 5023): the machine runs; the shadow quality switched three times
+5023 !wait-race
+5045 !shadow-quality=high
+5050 !expect-shadow=high
+5075 !shadow-quality=very_high
+5080 !expect-shadow=very_high
+5093 !car=running
+5105 !shadow-quality=normal
+5110 !expect-shadow=normal
+5130 !end

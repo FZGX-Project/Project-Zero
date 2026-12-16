@@ -1,0 +1,11 @@
+# The in-game menu waits for the graphics of a new anti-aliasing (docs/SETTINGS.md "Anti-aliasing"; ctest
+# app_aa_fallbacks, tests/app/check_aa_fallbacks.cmake): in a window that is never shown (FZGX_HIDDEN_WINDOW=1), with
+# FZGX_PIPELINE_DELAY_MS=40 (each pipeline the worker makes takes 40 ms more, as with a cold driver shader cache) and
+# FZGX_PIPELINES=wait, the menu at frame 200 of the boot (menu_wait_menu.txt) sets supersampling 4x and SMAA; closing
+# it must wait about a second for the worker, drawing "Preparing graphics..." over the menu, and the game thread must
+# make no pipeline afterwards ("[perf] pipelines created 0").
+# Run: FZGX_HIDDEN_WINDOW=1 FZGX_PIPELINES=wait FZGX_PIPELINE_DELAY_MS=40 fzgx --virtual-time --null-audio --frames 400
+#      --perf --input tests/app/menu_wait.txt
+# expect: script: end
+200 !menu=menu_wait_menu.txt
+390 !end

@@ -1,0 +1,22 @@
+# The session log's countdown line (docs/DIAGNOSTICS.md "race: countdown"; ctest "scenario_countdown_line",
+# tests/scenarios/check_countdown_line.cmake, quick, about 5 s): the inputs of boot_to_title.txt (memory card prompt
+# -> YES -> name entry -> title), then the title's demo race, whose countdown comes at about frame 1446; "!end" after
+# it. check_countdown_line.cmake runs this script, then the same inputs 40 frames later with a first line
+# "0 !boot-logo-hold=40" (as a problem report's input.txt holds the start-up logo): the line's presented frame must be
+# 40 more, the game's frame counter the same (the game met the countdown after as many frames of its own).
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+1600 !end

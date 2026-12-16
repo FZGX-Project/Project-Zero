@@ -1,0 +1,15 @@
+module,symbol,name
+main,fn_80007A44,screen_init_clear_color
+main,fn_80007AB4,screen_set_clear_color
+main,fn_80007B68,screen_set_clear_color_black
+main,fn_80007C2C,screen_apply_clear_color
+main,fn_80007C60,screen_reset_clear_color
+main,fn_80007F70,color_pulse
+main,fn_800081C8,color_pulse_now
+main,fn_80008204,screen_fill_far
+main,fn_800084E8,screen_draw_tex_rect
+main,fn_800087F4,screen_set_tex_rect_state
+main,fn_80008A4C,screen_set_rect_frame_state
+main,lbl_801A6408,s_clear_color
+main,lbl_801A6728,s_clear_color_custom
+main,lbl_801A66A0,g_frame_counter

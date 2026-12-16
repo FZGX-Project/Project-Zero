@@ -1,0 +1,325 @@
+{
+  "gp_sapphire_standard": {
+    "about": "Grand Prix SAPPHIRE CUP standard, first race Drift Highway (course 14), Blue Falcon against 29 computer rivals; the computer drives player 1",
+    "native_menu": "tests/parity/gp_sapphire_standard.menu.txt",
+    "race": "tests/parity/race_sweep.txt",
+    "course": 14,
+    "class": "Standard",
+    "machines": 30,
+    "end": 6300
+  },
+  "gp_emerald_expert": {
+    "about": "Grand Prix EMERALD CUP expert, first race Cylinder Knot (course 15), Blue Falcon against 29 computer rivals; the computer drives player 1",
+    "native_menu": "tests/parity/gp_emerald_expert.menu.txt",
+    "race": "tests/parity/race_sweep.txt",
+    "course": 15,
+    "class": "Expert",
+    "machines": 30,
+    "end": 12700,
+    "digest_ignore": "^(effect_)?rand_seed"
+  },
+  "gp_diamond_master": {
+    "about": "Grand Prix DIAMOND CUP master, first race Trident (course 24), Blue Falcon against 29 computer rivals; the computer drives player 1",
+    "native_menu": "tests/parity/gp_diamond_master.menu.txt",
+    "race": "tests/parity/race_sweep.txt",
+    "course": 24,
+    "class": "Master",
+    "machines": 30,
+    "end": 14300
+  },
+  "gp_ax_expert": {
+    "about": "Grand Prix AX CUP expert, first race Screw Drive (course 31), Blue Falcon against 29 computer rivals; the computer drives player 1",
+    "native_menu": "tests/parity/gp_ax_expert.menu.txt",
+    "race": "tests/parity/race_sweep.txt",
+    "course": 31,
+    "class": "Expert",
+    "machines": 30,
+    "end": 6700
+  },
+  "practice_loop_cross": {
+    "about": "practice, Loop Cross (course 8), Blue Falcon against 3 computer rivals of the Standard class, 3 laps; the computer drives player 1",
+    "native_menu": "tests/parity/practice_loop_cross.menu.txt",
+    "race": "tests/parity/race_sweep.txt",
+    "course": 8,
+    "class": "Standard",
+    "machines": 4,
+    "end": 9400,
+    "digest_ignore": "^(effect_)?rand_seed"
+  },
+  "practice_multiplex": {
+    "about": "practice, Multiplex (course 5), Blue Falcon against 3 computer rivals of the Expert class, 3 laps; the computer drives player 1",
+    "native_menu": "tests/parity/practice_multiplex.menu.txt",
+    "race": "tests/parity/race_sweep.txt",
+    "course": 5,
+    "class": "Expert",
+    "machines": 4,
+    "end": 10700
+  },
+  "practice_aero_dive": {
+    "about": "practice, Aero Dive (course 7), Blue Falcon against 3 computer rivals of the Master class, 3 laps; the computer drives player 1",
+    "native_menu": "tests/parity/practice_aero_dive.menu.txt",
+    "race": "tests/parity/race_sweep.txt",
+    "course": 7,
+    "class": "Master",
+    "machines": 4,
+    "end": 10700
+  },
+  "practice_mobius_ring": {
+    "about": "practice, Mobius Ring (course 11), Blue Falcon against 3 computer rivals of the Standard class, 3 laps; the computer drives player 1",
+    "native_menu": "tests/parity/practice_mobius_ring.menu.txt",
+    "race": "tests/parity/race_sweep.txt",
+    "course": 11,
+    "class": "Standard",
+    "machines": 4,
+    "end": 8200
+  },
+  "practice_long_pipe": {
+    "about": "practice, Long Pipe (course 13), Blue Falcon against 3 computer rivals of the Expert class, 3 laps; the computer drives player 1",
+    "native_menu": "tests/parity/practice_long_pipe.menu.txt",
+    "race": "tests/parity/race_sweep.txt",
+    "course": 13,
+    "class": "Expert",
+    "machines": 4,
+    "end": 11800
+  },
+  "practice_intersection": {
+    "about": "practice, Intersection (course 10), Blue Falcon against 3 computer rivals of the Master class, 3 laps; the computer drives player 1",
+    "native_menu": "tests/parity/practice_intersection.menu.txt",
+    "race": "tests/parity/race_sweep.txt",
+    "course": 10,
+    "class": "Master",
+    "machines": 4,
+    "end": 10300
+  },
+  "practice_double_branches": {
+    "about": "practice, Double Branches (course 29), Blue Falcon against 3 computer rivals of the Standard class, 3 laps; the computer drives player 1",
+    "native_menu": "tests/parity/practice_double_branches.menu.txt",
+    "race": "tests/parity/race_sweep.txt",
+    "course": 29,
+    "class": "Standard",
+    "machines": 4,
+    "end": 14500
+  },
+  "practice_half_pipe": {
+    "about": "practice, Half Pipe (course 9), Blue Falcon against 3 computer rivals of the Expert class, 3 laps; the computer drives player 1",
+    "native_menu": "tests/parity/practice_half_pipe.menu.txt",
+    "race": "tests/parity/race_sweep.txt",
+    "course": 9,
+    "class": "Expert",
+    "machines": 4,
+    "end": 12700,
+    "digest_ignore": "^(effect_)?rand_seed"
+  },
+  "practice_ordeal": {
+    "about": "practice, Ordeal (course 27), Blue Falcon against 3 computer rivals of the Master class, 3 laps; the computer drives player 1",
+    "native_menu": "tests/parity/practice_ordeal.menu.txt",
+    "race": "tests/parity/race_sweep.txt",
+    "course": 27,
+    "class": "Master",
+    "machines": 4,
+    "end": 12100
+  },
+  "practice_lateral_shift": {
+    "about": "practice, Lateral Shift (course 25), Blue Falcon against 3 computer rivals of the Standard class, 3 laps; the computer drives player 1",
+    "native_menu": "tests/parity/practice_lateral_shift.menu.txt",
+    "race": "tests/parity/race_sweep.txt",
+    "course": 25,
+    "class": "Standard",
+    "machines": 4,
+    "end": 11000,
+    "digest_ignore": "^(effect_)?rand_seed"
+  },
+  "practice_undulation": {
+    "about": "practice, Undulation (course 17), Blue Falcon against 3 computer rivals of the Expert class, 3 laps; the computer drives player 1",
+    "native_menu": "tests/parity/practice_undulation.menu.txt",
+    "race": "tests/parity/race_sweep.txt",
+    "course": 17,
+    "class": "Expert",
+    "machines": 4,
+    "end": 9900,
+    "digest_ignore": "^(effect_)?rand_seed"
+  },
+  "practice_dragon_slope": {
+    "about": "practice, Dragon Slope (course 21), Blue Falcon against 3 computer rivals of the Master class, 3 laps; the computer drives player 1",
+    "native_menu": "tests/parity/practice_dragon_slope.menu.txt",
+    "race": "tests/parity/race_sweep.txt",
+    "course": 21,
+    "class": "Master",
+    "machines": 4,
+    "end": 12600
+  },
+  "practice_slim_line_slits": {
+    "about": "practice, Slim-line Slits (course 28), Blue Falcon against 3 computer rivals of the Standard class, 3 laps; the computer drives player 1",
+    "native_menu": "tests/parity/practice_slim_line_slits.menu.txt",
+    "race": "tests/parity/race_sweep.txt",
+    "course": 28,
+    "class": "Standard",
+    "machines": 4,
+    "end": 9700
+  },
+  "practice_meteor_stream": {
+    "about": "practice, Meteor Stream (course 32), Blue Falcon against 3 computer rivals of the Expert class, 3 laps; the computer drives player 1",
+    "native_menu": "tests/parity/practice_meteor_stream.menu.txt",
+    "race": "tests/parity/race_sweep.txt",
+    "course": 32,
+    "class": "Expert",
+    "machines": 4,
+    "end": 8300,
+    "digest_ignore": "^(effect_)?rand_seed"
+  },
+  "practice_cylinder_wave": {
+    "about": "practice, Cylinder Wave (course 33), Blue Falcon against 3 computer rivals of the Master class, 3 laps; the computer drives player 1",
+    "native_menu": "tests/parity/practice_cylinder_wave.menu.txt",
+    "race": "tests/parity/race_sweep.txt",
+    "course": 33,
+    "class": "Master",
+    "machines": 4,
+    "end": 9100
+  },
+  "practice_thunder_road": {
+    "about": "practice, Thunder Road (course 34), Blue Falcon against 3 computer rivals of the Standard class, 3 laps; the computer drives player 1",
+    "native_menu": "tests/parity/practice_thunder_road.menu.txt",
+    "race": "tests/parity/race_sweep.txt",
+    "course": 34,
+    "class": "Standard",
+    "machines": 4,
+    "end": 16200,
+    "digest_ignore": "^(effect_)?rand_seed"
+  },
+  "practice_spiral": {
+    "about": "practice, Spiral (course 35), Blue Falcon against 3 computer rivals of the Expert class, 3 laps; the computer drives player 1",
+    "native_menu": "tests/parity/practice_spiral.menu.txt",
+    "race": "tests/parity/race_sweep.txt",
+    "course": 35,
+    "class": "Expert",
+    "machines": 4,
+    "end": 17000
+  },
+  "practice_sonic_oval": {
+    "about": "practice, Sonic Oval (course 36), Blue Falcon against 3 computer rivals of the Master class, 3 laps; the computer drives player 1",
+    "native_menu": "tests/parity/practice_sonic_oval.menu.txt",
+    "race": "tests/parity/race_sweep.txt",
+    "course": 36,
+    "class": "Master",
+    "machines": 4,
+    "end": 4400
+  },
+  "story_chapter2": {
+    "about": "story chapter 2 \"Goroh: The Vengeful Samurai\" on Normal: one lap of the canyon road under construction (course 38) with boulders against Goroh's Fire Stingray; the computer drives player 1",
+    "native_menu": "tests/parity/story_chapter2.menu.txt",
+    "race": "tests/parity/race_story_chapter2.txt",
+    "course": 38,
+    "difficulty": "Normal",
+    "machines": 2,
+    "end": 5600,
+    "digest_frames": 3600,
+    "digest_ignore": "^(effect_)?rand_seed"
+  },
+  "story_chapter3": {
+    "about": "story chapter 3 \"High Stakes in Mute City\" on Normal: three laps of Mute City's casino course (course 39) against 11 racers; the computer drives player 1",
+    "native_menu": "tests/parity/story_chapter3.menu.txt",
+    "race": "tests/parity/race_story_chapter3.txt",
+    "course": 39,
+    "difficulty": "Normal",
+    "machines": 12,
+    "end": 7400,
+    "digest_frames": 3600
+  },
+  "story_chapter4": {
+    "about": "story chapter 4 \"Challenge of the Bloody Chain\" on Normal: one lap at night (course 40) against 29 machines of the Bloody Chain gang; the computer drives player 1",
+    "native_menu": "tests/parity/story_chapter4.menu.txt",
+    "race": "tests/parity/race_story_chapter4.txt",
+    "course": 40,
+    "difficulty": "Normal",
+    "machines": 30,
+    "end": 11600,
+    "digest_frames": 3600,
+    "digest_from": 1
+  },
+  "story_chapter5": {
+    "about": "story chapter 5 \"Save Jody!\" on Normal: the power plant's tunnel (course 41), 50 seconds; the computer drives player 1 and gives the machine back when it is out of the race",
+    "native_menu": "tests/parity/story_chapter5.menu.txt",
+    "race": "tests/parity/race_story_chapter5.txt",
+    "course": 41,
+    "difficulty": "Normal",
+    "machines": 1,
+    "end": 3600,
+    "digest_frames": 2640,
+    "digest_ignore": "^(effect_)?rand_seed"
+  },
+  "story_chapter6": {
+    "about": "story chapter 6 \"Black Shadow's Trap\" on Normal: the rainy night course (course 42) at over 700 km/h among 29 other machines; the computer drives player 1",
+    "native_menu": "tests/parity/story_chapter6.menu.txt",
+    "race": "tests/parity/race_story_chapter6.txt",
+    "course": 42,
+    "difficulty": "Normal",
+    "machines": 30,
+    "end": 3600,
+    "digest_frames": 980,
+    "digest_from": 1,
+    "digest_ignore": "^(effect_)?rand_seed"
+  },
+  "story_chapter7": {
+    "about": "story chapter 7 \"The F-ZERO Grand Prix\" on Normal: three laps of Mute City (course 43) against 29 racers; the computer drives player 1",
+    "native_menu": "tests/parity/story_chapter7.menu.txt",
+    "race": "tests/parity/race_story_chapter7.txt",
+    "course": 43,
+    "difficulty": "Normal",
+    "machines": 30,
+    "end": 8100,
+    "digest_frames": 3600,
+    "digest_from": 1
+  },
+  "story_chapter8": {
+    "about": "story chapter 8 \"Secrets of the Champion Belt\" on Normal: three laps in the lava cave (course 44) against Deathborn; the computer drives player 1",
+    "native_menu": "tests/parity/story_chapter8.menu.txt",
+    "race": "tests/parity/race_story_chapter8.txt",
+    "course": 44,
+    "difficulty": "Normal",
+    "machines": 2,
+    "end": 9000,
+    "digest_frames": 3600,
+    "digest_ignore": "^(effect_)?rand_seed|^ember\\["
+  },
+  "story_chapter9": {
+    "about": "story chapter 9 \"Finale: Enter the Creators\" on Normal: three laps of the course without guard rails (course 45) against the story ghost ghost00.bin; the computer drives player 1 and gives the machine back on the final straight, where the pilot's recorded steering takes him over the line",
+    "native_menu": "tests/parity/story_chapter9.menu.txt",
+    "race": "tests/parity/race_story_chapter9.txt",
+    "course": 45,
+    "difficulty": "Normal",
+    "machines": 1,
+    "end": 9800,
+    "digest_frames": 3600
+  },
+  "story_chapter8_vh": {
+    "about": "story chapter 8 on Very Hard: five laps in the lava cave (course 44) against Deathborn; the computer drives player 1",
+    "native_menu": "tests/parity/story_chapter8_vh.menu.txt",
+    "race": "tests/parity/race_story_chapter8_vh.txt",
+    "course": 44,
+    "difficulty": "Very Hard",
+    "machines": 2,
+    "end": 13600,
+    "digest_frames": 3600,
+    "digest_ignore": "^(effect_)?rand_seed|^ember\\["
+  },
+  "story_chapter9_h": {
+    "about": "story chapter 9 on Hard: three laps of course 45 against the story ghost ghost01.bin; the computer drives player 1 and gives the machine back on the final straight, where the pilot's recorded steering takes him over the line",
+    "native_menu": "tests/parity/story_chapter9_h.menu.txt",
+    "race": "tests/parity/race_story_chapter9_h.txt",
+    "course": 45,
+    "difficulty": "Hard",
+    "machines": 1,
+    "end": 9900,
+    "digest_frames": 3600
+  },
+  "story_chapter9_vh": {
+    "about": "story chapter 9 on Very Hard: three laps of course 45 against the story ghost ghost02.bin; the computer drives player 1 and gives the machine back on the final straight, where the pilot's recorded steering takes him over the line",
+    "native_menu": "tests/parity/story_chapter9_vh.menu.txt",
+    "race": "tests/parity/race_story_chapter9_vh.txt",
+    "course": 45,
+    "difficulty": "Very Hard",
+    "machines": 1,
+    "end": 9800,
+    "digest_frames": 3600
+  }
+}

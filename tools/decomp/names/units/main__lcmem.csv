@@ -1,0 +1,8 @@
+module,symbol,name
+main,fn_800791A4,lcmem_init
+main,fn_800791E8,lcmem_copy
+main,fn_800793D4,lcmem_fill
+main,fn_800794F0,lcmem_copy_words
+main,lbl_801A6DB0,s_lcmem_buf
+main,lbl_801A6DB4,s_lcmem_kbytes
+main,lbl_801A6DB8,s_lcmem_enabled

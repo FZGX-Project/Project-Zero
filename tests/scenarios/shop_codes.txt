@@ -1,0 +1,921 @@
+# The button codes of the F-ZERO shop (fze.customize.rel customize_shop_check_codes / customize_shop_apply_code,
+# code tables s_shop_code_0..9 = the original's .data 0xF18..0x10F0; detector main.rel bg_win.c code_input_*) on a
+# fresh game data (boot_to_title.txt, no "!unlock-all"): the shop top -> ITEMS: "There is no item" -> three wrong
+# sequences (nothing changes) -> the ten codes, the game progress printed after each ("!progress=LABEL", checked by the
+# "# expect:" lines below) -> 500 tickets ("!tickets=500") -> one purchase of each kind: Dark Schneider and the AX
+# machine Bunny Flash, the gold parts Galaxy Falcon / Rush Cyclone / Hornet -FX, the AX course Sonic Oval and both
+# sound items -> B: the game data is saved -> customize menu -> mode select. docs/STATUS.md "Cheat codes".
+# Run: fzgx --headless --virtual-time --frames 14800 (ctest "scenario_shop_codes", about 30 s headless). When the
+# progress of a fresh game data changes on purpose, update the expected lines from the run's "progress" output.
+# expect: progress fresh: pilots avail 000000003fffff8b unlocked 0000000000000074 new 0000000000000000 | parts avail 2022202500186200 0000000000000029 unlocked 0020000400000200 0000000000000000 new 0000000000000000 0000000000000000 | ax 00000000 ax_avail 00000000 | rewards 00000000 bgm 00000000 | tickets 0
+# expect: progress after-wrong-codes: pilots avail 000000003fffff8b unlocked 0000000000000074 new 0000000000000000 | parts avail 2022202500186200 0000000000000029 unlocked 0020000400000200 0000000000000000 new 0000000000000000 0000000000000000 | ax 00000000 ax_avail 00000000 | rewards 00000000 bgm 00000000 | tickets 0
+# expect: progress after-ax-machines: pilots avail 000001ffbfffff8b unlocked 0000000000000074 new 000001ff80000000 | parts avail a9ae2d2fea39e6bd 00000000000001bd unlocked 0020000400000200 0000000000000000 new 898c0d0aea2184bd 0000000000000194 | ax 00000000 ax_avail 00000000 | rewards 00000000 bgm 00000000 | tickets 0
+# expect: progress after-dark-schneider: pilots avail 000001ffffffffff unlocked 0000000000000074 new 000001ffc0000000 | parts avail bdeeafbffbbdf6fd 00000000000005bf unlocked 0020000400000200 0000000000000000 new 9dcc8f9afba594fd 0000000000000596 | ax 00000000 ax_avail 00000000 | rewards 00000000 bgm 00000000 | tickets 0
+# expect: progress after-ax-courses: pilots avail 000001ffffffffff unlocked 0000000000000074 new 000001ffc0000000 | parts avail bdeeafbffbbdf6fd 00000000000005bf unlocked 0020000400000200 0000000000000000 new 9dcc8f9afba594fd 0000000000000596 | ax 0000fc00 ax_avail fc000000 | rewards 00000000 bgm 00000000 | tickets 0
+# expect: progress after-thunderstorm: pilots avail 000001ffffffffff unlocked 0000000000000074 new 000001ffc0000000 | parts avail bdfeaffffbbff6fd 00000000000005bf unlocked 0020000400000200 0000000000000000 new 9ddc8fdafba794fd 0000000000000596 | ax 0000fc00 ax_avail fc000000 | rewards 00000000 bgm 00000000 | tickets 0
+# expect: progress after-el-dorado: pilots avail 000001ffffffffff unlocked 0000000000000074 new 000001ffc0000000 | parts avail fdffaffffbfff6fd 00000000000005bf unlocked 0020000400000200 0000000000000000 new dddd8fdafbe794fd 0000000000000596 | ax 0000fc00 ax_avail fc000000 | rewards 00000000 bgm 00000000 | tickets 0
+# expect: progress after-chrono-symphony: pilots avail 000001ffffffffff unlocked 0000000000000074 new 000001ffc0000000 | parts avail fdffbffffbfff7fd 00000000000007bf unlocked 0020000400000200 0000000000000000 new dddd9fdafbe795fd 0000000000000796 | ax 0000fc00 ax_avail fc000000 | rewards 00000000 bgm 00000000 | tickets 0
+# expect: progress after-bahamut: pilots avail 000001ffffffffff unlocked 0000000000000074 new 000001ffc0000000 | parts avail fffffffffbfffffd 00000000000007bf unlocked 0020000400000200 0000000000000000 new dfdddfdafbe79dfd 0000000000000796 | ax 0000fc00 ax_avail fc000000 | rewards 00000000 bgm 00000000 | tickets 0
+# expect: progress after-gladiator: pilots avail 000001ffffffffff unlocked 0000000000000074 new 000001ffc0000000 | parts avail ffffffffffffffff 00000000000007ff unlocked 0020000400000200 0000000000000000 new dfdddfdaffe79dff 00000000000007d6 | ax 0000fc00 ax_avail fc000000 | rewards 00000000 bgm 00000000 | tickets 0
+# expect: progress after-sounds-of-big-blue: pilots avail 000001ffffffffff unlocked 0000000000000074 new 000001ffc0000000 | parts avail ffffffffffffffff 00000000000007ff unlocked 0020000400000200 0000000000000000 new dfdddfdaffe79dff 00000000000007d6 | ax 0000fc00 ax_avail fc000000 | rewards 0000000c bgm 00000000 | tickets 0
+# expect: progress after-sounds-of-mute-city: pilots avail 000001ffffffffff unlocked 0000000000000074 new 000001ffc0000000 | parts avail ffffffffffffffff 00000000000007ff unlocked 0020000400000200 0000000000000000 new dfdddfdaffe79dff 00000000000007d6 | ax 0000fc00 ax_avail fc000000 | rewards 0000000f bgm 00000000 | tickets 0
+# expect: progress bought: pilots avail 000001ffffffffff unlocked 0000002040000074 new 0000000000000000 | parts avail ffffffffffffffff 00000000000007ff unlocked 0020000404000202 0000000000000040 new 0000000000000000 0000000000000000 | ax 80000000 ax_avail fc000000 | rewards 00000005 bgm 00000003 | tickets 177
+# expect: progress saved: pilots avail 000001ffffffffff unlocked 0000002040000074 new 0000000000000000 | parts avail ffffffffffffffff 00000000000007ff unlocked 0020000404000202 0000000000000040 new 0000000000000000 0000000000000000 | ax 80000000 ax_avail fc000000 | rewards 00000005 bgm 00000003 | tickets 177
+# frame  buttons
+# boot_to_title.txt: logo -> memory card: no game data, create it -> name entry "A" -> title
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> START -> mode select: DOWN DOWN: CUSTOMIZE -> A -> customize menu: RIGHT RIGHT: F-ZERO SHOP -> A
+2100 START
+2110
+2400 DOWN
+2410
+2440 DOWN
+2450
+2500 A
+2510
+2900 RIGHT
+2910
+2950 RIGHT
+2960
+3000 A
+3010
+# controllers 2-4 plugged in (the gold-part codes need all four controllers)
+3100 P2:stick 0 0
+3100 P3:stick 0 0
+3100 P4:stick 0 0
+# the shop top of a fresh game data: the progress, ITEMS: "There is no item" -> B, UP UP: MACHINE
+3500 !progress=fresh
+3520 DOWN
+3530
+3560 DOWN
+3570
+3600 A
+3610
+3950 B
+3970
+4250 UP
+4260
+4290 UP
+4300
+# wrong sequences: the AX machines code with LEFT as its last press; the Thunderstorm code on controller 1 only, then on controllers 1-3 only
+4330 X
+4340
+4350 Y
+4360
+4370 LEFT
+4380
+4390 RIGHT
+4400
+4410 Z
+4420
+4430 Z
+4440
+4450 RIGHT
+4460
+4470 LEFT
+4480
+4490 Y
+4500
+4510 X
+4520
+4530 Z
+4540
+4550 Z
+4560
+4570 Y
+4580
+4590 Y
+4600
+4610 RIGHT
+4620
+4630 RIGHT
+4640
+4650 LEFT
+4660
+4670
+4820 X
+4830
+4840 Z
+4850
+4860 Y
+4870
+4880 Z
+4890
+4900 X
+4910
+4920 Z
+4930
+4940 Y
+4950
+4960 X
+4970
+4980
+5130 X
+5130 P2:X
+5130 P3:X
+5140
+5140 P2:stick 0 0
+5140 P3:stick 0 0
+5150 Z
+5150 P2:Z
+5150 P3:Z
+5160
+5160 P2:stick 0 0
+5160 P3:stick 0 0
+5170 Y
+5170 P2:Y
+5170 P3:Y
+5180
+5180 P2:stick 0 0
+5180 P3:stick 0 0
+5190 Z
+5190 P2:Z
+5190 P3:Z
+5200
+5200 P2:stick 0 0
+5200 P3:stick 0 0
+5210 X
+5210 P2:X
+5210 P3:X
+5220
+5220 P2:stick 0 0
+5220 P3:stick 0 0
+5230 Z
+5230 P2:Z
+5230 P3:Z
+5240
+5240 P2:stick 0 0
+5240 P3:stick 0 0
+5250 Y
+5250 P2:Y
+5250 P3:Y
+5260
+5260 P2:stick 0 0
+5260 P3:stick 0 0
+5270 X
+5270 P2:X
+5270 P3:X
+5280
+5280 P2:stick 0 0
+5280 P3:stick 0 0
+5290
+5290 P2:stick 0 0
+5290 P3:stick 0 0
+5440 !progress=after-wrong-codes
+# code 0 (ax-machines, controller 1): X Y LEFT RIGHT Z Z RIGHT LEFT Y X Z Z Y Y RIGHT RIGHT RIGHT
+5460 X
+5470
+5480 Y
+5490
+5500 LEFT
+5510
+5520 RIGHT
+5530
+5540 Z
+5550
+5560 Z
+5570
+5580 RIGHT
+5590
+5600 LEFT
+5610
+5620 Y
+5630
+5640 X
+5650
+5660 Z
+5670
+5680 Z
+5690
+5700 Y
+5710
+5720 Y
+5730
+5740 RIGHT
+5750
+5760 RIGHT
+5770
+5780 RIGHT
+5790
+5800
+5950 !progress=after-ax-machines
+# code 1 (dark-schneider, controller 1): Z Z Z X X X X Y Y LEFT LEFT RIGHT RIGHT RIGHT Y Y
+5970 Z
+5980
+5990 Z
+6000
+6010 Z
+6020
+6030 X
+6040
+6050 X
+6060
+6070 X
+6080
+6090 X
+6100
+6110 Y
+6120
+6130 Y
+6140
+6150 LEFT
+6160
+6170 LEFT
+6180
+6190 RIGHT
+6200
+6210 RIGHT
+6220
+6230 RIGHT
+6240
+6250 Y
+6260
+6270 Y
+6280
+6290
+6440 !progress=after-dark-schneider
+# code 2 (ax-courses, controller 1): X X LEFT RIGHT Y Z Z Y LEFT RIGHT X LEFT RIGHT Z X RIGHT LEFT Y Y
+6460 X
+6470
+6480 X
+6490
+6500 LEFT
+6510
+6520 RIGHT
+6530
+6540 Y
+6550
+6560 Z
+6570
+6580 Z
+6590
+6600 Y
+6610
+6620 LEFT
+6630
+6640 RIGHT
+6650
+6660 X
+6670
+6680 LEFT
+6690
+6700 RIGHT
+6710
+6720 Z
+6730
+6740 X
+6750
+6760 RIGHT
+6770
+6780 LEFT
+6790
+6800 Y
+6810
+6820 Y
+6830
+6840
+6990 !progress=after-ax-courses
+# code 3 (thunderstorm, all four controllers): X Z Y Z X Z Y X
+7010 X
+7010 P2:X
+7010 P3:X
+7010 P4:X
+7020
+7020 P2:stick 0 0
+7020 P3:stick 0 0
+7020 P4:stick 0 0
+7030 Z
+7030 P2:Z
+7030 P3:Z
+7030 P4:Z
+7040
+7040 P2:stick 0 0
+7040 P3:stick 0 0
+7040 P4:stick 0 0
+7050 Y
+7050 P2:Y
+7050 P3:Y
+7050 P4:Y
+7060
+7060 P2:stick 0 0
+7060 P3:stick 0 0
+7060 P4:stick 0 0
+7070 Z
+7070 P2:Z
+7070 P3:Z
+7070 P4:Z
+7080
+7080 P2:stick 0 0
+7080 P3:stick 0 0
+7080 P4:stick 0 0
+7090 X
+7090 P2:X
+7090 P3:X
+7090 P4:X
+7100
+7100 P2:stick 0 0
+7100 P3:stick 0 0
+7100 P4:stick 0 0
+7110 Z
+7110 P2:Z
+7110 P3:Z
+7110 P4:Z
+7120
+7120 P2:stick 0 0
+7120 P3:stick 0 0
+7120 P4:stick 0 0
+7130 Y
+7130 P2:Y
+7130 P3:Y
+7130 P4:Y
+7140
+7140 P2:stick 0 0
+7140 P3:stick 0 0
+7140 P4:stick 0 0
+7150 X
+7150 P2:X
+7150 P3:X
+7150 P4:X
+7160
+7160 P2:stick 0 0
+7160 P3:stick 0 0
+7160 P4:stick 0 0
+7170
+7170 P2:stick 0 0
+7170 P3:stick 0 0
+7170 P4:stick 0 0
+7320 !progress=after-thunderstorm
+# code 4 (el-dorado, all four controllers): X RIGHT X Z Y LEFT LEFT Z
+7340 X
+7340 P2:X
+7340 P3:X
+7340 P4:X
+7350
+7350 P2:stick 0 0
+7350 P3:stick 0 0
+7350 P4:stick 0 0
+7360 RIGHT
+7360 P2:RIGHT
+7360 P3:RIGHT
+7360 P4:RIGHT
+7370
+7370 P2:stick 0 0
+7370 P3:stick 0 0
+7370 P4:stick 0 0
+7380 X
+7380 P2:X
+7380 P3:X
+7380 P4:X
+7390
+7390 P2:stick 0 0
+7390 P3:stick 0 0
+7390 P4:stick 0 0
+7400 Z
+7400 P2:Z
+7400 P3:Z
+7400 P4:Z
+7410
+7410 P2:stick 0 0
+7410 P3:stick 0 0
+7410 P4:stick 0 0
+7420 Y
+7420 P2:Y
+7420 P3:Y
+7420 P4:Y
+7430
+7430 P2:stick 0 0
+7430 P3:stick 0 0
+7430 P4:stick 0 0
+7440 LEFT
+7440 P2:LEFT
+7440 P3:LEFT
+7440 P4:LEFT
+7450
+7450 P2:stick 0 0
+7450 P3:stick 0 0
+7450 P4:stick 0 0
+7460 LEFT
+7460 P2:LEFT
+7460 P3:LEFT
+7460 P4:LEFT
+7470
+7470 P2:stick 0 0
+7470 P3:stick 0 0
+7470 P4:stick 0 0
+7480 Z
+7480 P2:Z
+7480 P3:Z
+7480 P4:Z
+7490
+7490 P2:stick 0 0
+7490 P3:stick 0 0
+7490 P4:stick 0 0
+7500
+7500 P2:stick 0 0
+7500 P3:stick 0 0
+7500 P4:stick 0 0
+7650 !progress=after-el-dorado
+# code 5 (chrono-symphony, all four controllers): LEFT RIGHT Z RIGHT LEFT X RIGHT Z
+7670 LEFT
+7670 P2:LEFT
+7670 P3:LEFT
+7670 P4:LEFT
+7680
+7680 P2:stick 0 0
+7680 P3:stick 0 0
+7680 P4:stick 0 0
+7690 RIGHT
+7690 P2:RIGHT
+7690 P3:RIGHT
+7690 P4:RIGHT
+7700
+7700 P2:stick 0 0
+7700 P3:stick 0 0
+7700 P4:stick 0 0
+7710 Z
+7710 P2:Z
+7710 P3:Z
+7710 P4:Z
+7720
+7720 P2:stick 0 0
+7720 P3:stick 0 0
+7720 P4:stick 0 0
+7730 RIGHT
+7730 P2:RIGHT
+7730 P3:RIGHT
+7730 P4:RIGHT
+7740
+7740 P2:stick 0 0
+7740 P3:stick 0 0
+7740 P4:stick 0 0
+7750 LEFT
+7750 P2:LEFT
+7750 P3:LEFT
+7750 P4:LEFT
+7760
+7760 P2:stick 0 0
+7760 P3:stick 0 0
+7760 P4:stick 0 0
+7770 X
+7770 P2:X
+7770 P3:X
+7770 P4:X
+7780
+7780 P2:stick 0 0
+7780 P3:stick 0 0
+7780 P4:stick 0 0
+7790 RIGHT
+7790 P2:RIGHT
+7790 P3:RIGHT
+7790 P4:RIGHT
+7800
+7800 P2:stick 0 0
+7800 P3:stick 0 0
+7800 P4:stick 0 0
+7810 Z
+7810 P2:Z
+7810 P3:Z
+7810 P4:Z
+7820
+7820 P2:stick 0 0
+7820 P3:stick 0 0
+7820 P4:stick 0 0
+7830
+7830 P2:stick 0 0
+7830 P3:stick 0 0
+7830 P4:stick 0 0
+7980 !progress=after-chrono-symphony
+# code 6 (bahamut, all four controllers): Y Y Z RIGHT LEFT Z X Y
+8000 Y
+8000 P2:Y
+8000 P3:Y
+8000 P4:Y
+8010
+8010 P2:stick 0 0
+8010 P3:stick 0 0
+8010 P4:stick 0 0
+8020 Y
+8020 P2:Y
+8020 P3:Y
+8020 P4:Y
+8030
+8030 P2:stick 0 0
+8030 P3:stick 0 0
+8030 P4:stick 0 0
+8040 Z
+8040 P2:Z
+8040 P3:Z
+8040 P4:Z
+8050
+8050 P2:stick 0 0
+8050 P3:stick 0 0
+8050 P4:stick 0 0
+8060 RIGHT
+8060 P2:RIGHT
+8060 P3:RIGHT
+8060 P4:RIGHT
+8070
+8070 P2:stick 0 0
+8070 P3:stick 0 0
+8070 P4:stick 0 0
+8080 LEFT
+8080 P2:LEFT
+8080 P3:LEFT
+8080 P4:LEFT
+8090
+8090 P2:stick 0 0
+8090 P3:stick 0 0
+8090 P4:stick 0 0
+8100 Z
+8100 P2:Z
+8100 P3:Z
+8100 P4:Z
+8110
+8110 P2:stick 0 0
+8110 P3:stick 0 0
+8110 P4:stick 0 0
+8120 X
+8120 P2:X
+8120 P3:X
+8120 P4:X
+8130
+8130 P2:stick 0 0
+8130 P3:stick 0 0
+8130 P4:stick 0 0
+8140 Y
+8140 P2:Y
+8140 P3:Y
+8140 P4:Y
+8150
+8150 P2:stick 0 0
+8150 P3:stick 0 0
+8150 P4:stick 0 0
+8160
+8160 P2:stick 0 0
+8160 P3:stick 0 0
+8160 P4:stick 0 0
+8310 !progress=after-bahamut
+# code 7 (gladiator, all four controllers): RIGHT Z X LEFT LEFT RIGHT Z X
+8330 RIGHT
+8330 P2:RIGHT
+8330 P3:RIGHT
+8330 P4:RIGHT
+8340
+8340 P2:stick 0 0
+8340 P3:stick 0 0
+8340 P4:stick 0 0
+8350 Z
+8350 P2:Z
+8350 P3:Z
+8350 P4:Z
+8360
+8360 P2:stick 0 0
+8360 P3:stick 0 0
+8360 P4:stick 0 0
+8370 X
+8370 P2:X
+8370 P3:X
+8370 P4:X
+8380
+8380 P2:stick 0 0
+8380 P3:stick 0 0
+8380 P4:stick 0 0
+8390 LEFT
+8390 P2:LEFT
+8390 P3:LEFT
+8390 P4:LEFT
+8400
+8400 P2:stick 0 0
+8400 P3:stick 0 0
+8400 P4:stick 0 0
+8410 LEFT
+8410 P2:LEFT
+8410 P3:LEFT
+8410 P4:LEFT
+8420
+8420 P2:stick 0 0
+8420 P3:stick 0 0
+8420 P4:stick 0 0
+8430 RIGHT
+8430 P2:RIGHT
+8430 P3:RIGHT
+8430 P4:RIGHT
+8440
+8440 P2:stick 0 0
+8440 P3:stick 0 0
+8440 P4:stick 0 0
+8450 Z
+8450 P2:Z
+8450 P3:Z
+8450 P4:Z
+8460
+8460 P2:stick 0 0
+8460 P3:stick 0 0
+8460 P4:stick 0 0
+8470 X
+8470 P2:X
+8470 P3:X
+8470 P4:X
+8480
+8480 P2:stick 0 0
+8480 P3:stick 0 0
+8480 P4:stick 0 0
+8490
+8490 P2:stick 0 0
+8490 P3:stick 0 0
+8490 P4:stick 0 0
+8640 !progress=after-gladiator
+# code 8 (sounds-of-big-blue, controller 1): Z LEFT RIGHT LEFT Z Y X Z LEFT RIGHT LEFT RIGHT Z X Z X Z
+8660 Z
+8670
+8680 LEFT
+8690
+8700 RIGHT
+8710
+8720 LEFT
+8730
+8740 Z
+8750
+8760 Y
+8770
+8780 X
+8790
+8800 Z
+8810
+8820 LEFT
+8830
+8840 RIGHT
+8850
+8860 LEFT
+8870
+8880 RIGHT
+8890
+8900 Z
+8910
+8920 X
+8930
+8940 Z
+8950
+8960 X
+8970
+8980 Z
+8990
+9000
+9150 !progress=after-sounds-of-big-blue
+# code 9 (sounds-of-mute-city, controller 1): X X X Y X X X Y Z Z LEFT RIGHT LEFT RIGHT LEFT RIGHT
+9170 X
+9180
+9190 X
+9200
+9210 X
+9220
+9230 Y
+9240
+9250 X
+9260
+9270 X
+9280
+9290 X
+9300
+9310 Y
+9320
+9330 Z
+9340
+9350 Z
+9360
+9370 LEFT
+9380
+9390 RIGHT
+9400
+9410 LEFT
+9420
+9430 RIGHT
+9440
+9450 LEFT
+9460
+9470 RIGHT
+9480
+9490
+9640 !progress=after-sounds-of-mute-city
+# 500 tickets; MACHINE: DOWN x3, RIGHT x5: DARK SCHNEIDER -> A (bought), DOWN: BUNNY FLASH (AX) -> A
+9660 !tickets=500
+9680 A
+9690
+9980 DOWN
+9990
+10020 DOWN
+10030
+10060 DOWN
+10070
+10100 RIGHT
+10110
+10140 RIGHT
+10150
+10180 RIGHT
+10190
+10220 RIGHT
+10230
+10260 RIGHT
+10270
+10300 A
+10310
+10360 DOWN
+10370
+10420 A
+10430
+10480 B
+10490
+# CUSTOM PARTS: the gold parts of the Gladiator code: Galaxy Falcon (row 2), Rush Cyclone (row 26), Hornet -FX (row 68) -> A each
+10780 DOWN
+10790
+10820 A
+10830
+11170 DOWN
+11180
+11210 A
+11220
+11270 DOWN
+11280
+11286 DOWN
+11296
+11302 DOWN
+11312
+11318 DOWN
+11328
+11334 DOWN
+11344
+11350 DOWN
+11360
+11366 DOWN
+11376
+11382 DOWN
+11392
+11398 DOWN
+11408
+11414 DOWN
+11424
+11430 DOWN
+11440
+11446 DOWN
+11456
+11462 DOWN
+11472
+11478 DOWN
+11488
+11494 DOWN
+11504
+11510 DOWN
+11520
+11526 DOWN
+11536
+11542 DOWN
+11552
+11558 DOWN
+11568
+11574 DOWN
+11584
+11590 DOWN
+11600
+11606 DOWN
+11616
+11622 DOWN
+11632
+11638 DOWN
+11648
+11684 A
+11694
+11744 DOWN
+11754
+11760 DOWN
+11770
+11776 DOWN
+11786
+11792 DOWN
+11802
+11808 DOWN
+11818
+11824 DOWN
+11834
+11840 DOWN
+11850
+11856 DOWN
+11866
+11872 DOWN
+11882
+11888 DOWN
+11898
+11904 DOWN
+11914
+11920 DOWN
+11930
+11936 DOWN
+11946
+11952 DOWN
+11962
+11968 DOWN
+11978
+11984 DOWN
+11994
+12000 DOWN
+12010
+12016 DOWN
+12026
+12032 DOWN
+12042
+12048 DOWN
+12058
+12064 DOWN
+12074
+12080 DOWN
+12090
+12096 DOWN
+12106
+12112 DOWN
+12122
+12128 DOWN
+12138
+12144 DOWN
+12154
+12160 DOWN
+12170
+12176 DOWN
+12186
+12192 DOWN
+12202
+12208 DOWN
+12218
+12224 DOWN
+12234
+12240 DOWN
+12250
+12256 DOWN
+12266
+12272 DOWN
+12282
+12288 DOWN
+12298
+12304 DOWN
+12314
+12320 DOWN
+12330
+12336 DOWN
+12346
+12352 DOWN
+12362
+12368 DOWN
+12378
+12384 DOWN
+12394
+12400 DOWN
+12410
+12446 A
+12456
+12506 B
+12526
+# ITEMS: AX Course Sonic Oval -> A, DOWN x6: Sounds of MUTE CITY -> A, DOWN: Sounds of BIG BLUE -> A
+12806 DOWN
+12816
+12846 A
+12856
+13196 A
+13206
+13256 DOWN
+13266
+13286 DOWN
+13296
+13316 DOWN
+13326
+13346 DOWN
+13356
+13376 DOWN
+13386
+13406 DOWN
+13416
+13466 A
+13476
+13526 DOWN
+13536
+13586 A
+13596
+13646 B
+13666
+13946 !progress=bought
+# B: the game data is saved -> customize menu -> B: mode select
+13966 B
+13976
+14366 !progress=saved
+14386 B
+14396

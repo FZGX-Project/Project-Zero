@@ -1,0 +1,25 @@
+# In-game menu UI script (ctest app_ingame_menu_picture, run by "!menu=menu_picture.txt" of ingame_menu_picture.txt;
+# docs/RENDERER.md "The window's picture"): on the Graphics page the Sharpening slider is clicked in its middle (50 %)
+# and the Brightness slider is given +20 by its text input (keyboard: a click puts the navigation on it, Down / Up show
+# the navigation cursor, Enter opens the text input; both work on the window's picture, live over
+# the paused game); then the menu is drawn with the Sharpening slider held down (dragged), when it is mostly
+# see-through (see_through_on.png; check_see_through.py compares it with see_through_off.png and, let go again,
+# see_through_after.png); saved; closed. (Not in menu_scale.txt, ingame_menu_race.txt or ingame_menu_wide.txt:
+# tools/render/vk_guard.py plays those, and its pictures must stay as recorded.)
+page graphics
+click graphics.sharpening
+click graphics.brightness
+key Down
+key Up
+key Return
+text 20
+key Return
+dump see_through_off
+mouse-down graphics.sharpening
+dump see_through_on
+mouse-up
+dump see_through_after
+save
+expect-file settings.ini sharpening = 50
+expect-file settings.ini brightness = 20
+close

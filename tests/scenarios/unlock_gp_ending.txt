@@ -1,0 +1,68 @@
+# Unlock conditions, Grand Prix (docs/STATUS.md "Unlock conditions"): a Master class cup won unlocks the ending movie of
+# the winning machine's pilot (game.c game_cup_rewards: Fire Stingray, machine 4: "movies" bit 4), which the interview
+# then plays (movie/ending/SGR.sfd, Samurai Goroh, with its captions) before the game goes back to the title. With
+# Sapphire, Emerald and Diamond already won on Master ("!cup-cleared=3-1..3-3"; "!unlock-master-class": the class
+# itself) the Ruby cup completes the four cups on Master: the five AX courses Screw Drive .. Spiral ("ax_avail
+# 7c000000") and 'Sounds of BIG BLUE' (sound item 1: "rewards 00000004"; the fan list says 'Sounds of Mute City') go on
+# sale, and the other two cups won on Master give Speedy Dragon, Garnet Phantom and Thunderbolt -V2; 40 tickets.
+# GRAND PRIX -> DOWN x3: MASTER -> RUBY CUP -> Fire Stingray; the computer drives player 1 and the rivals have at most
+# 1 energy as in unlock_gp_novice.txt -> ceremony, interview, the ending movie (about frames 57000-68000), the notices
+# ("Big Blue sounds have arrived.", the parts, "Screw Drive arcade courses have arrived." ...) -> title (about frame
+# 70760).
+# expect: unlocks before: cups 00 00 00 0e diamond 0 master 1 | story unlocked 8000 0000 0000 cleared 0000 0000 0000 available 0000 new 0000 | movies 00000000000 | staff 000000000000000000000000000000000000000000000000000000000000 | parts avail 2022202500186200 0000000000000029 | pilots avail 000000003fffff8b | ax 00000000 ax_avail 00000000 | rewards 00000000 | tickets 0
+# expect: unlocks end: cups 00 00 00 0f diamond 1 master 1 | story unlocked 8000 0000 0000 cleared 0000 0000 0000 available 0000 new 0000 | movies 00000000010 | staff 000000000000000000000000000000000000000000000000000000000000 | parts avail 3022203500986200 0000000000000029 | pilots avail 000000003fffff8b | ax 00000000 ax_avail 7c000000 | rewards 00000004 | tickets 40
+# expect: script: end
+# Run: ctest scenario_unlock_gp_ending (the long group, since 0.7.0; about 4-7 minutes alone, more at ctest -j 6; FRAMES
+# 90780 is only the limit, the script ends at its "!end"; POST_CHECK tests/scenarios/check_rewards.py check --won): fzgx
+# --data <data> --save <empty folder> --headless --virtual-time --frames 90780 --input
+# tests/scenarios/unlock_gp_ending.txt.
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+2100 START
+2110
+2300 !unlock-master-class !cup-cleared=3-1 !cup-cleared=3-2 !cup-cleared=3-3 !unlocks=before
+2400 A
+2410
+2450 DOWN
+2460
+2490 DOWN
+2500
+2530 DOWN
+2540
+2650 A
+2660
+2900 A
+2910
+3110 RIGHT
+3120
+3150 RIGHT
+3160
+3190 RIGHT
+3200
+3230 A
+3240 !autopilot !pilot-resume !rivals-weak=1
+3950 A
+3960
+4650 A:20/300
+# the cup won: the winner ceremony (expected at frame 55383), then the interview, the notices and the title
+# (expected at frame 70760): the progress, end. These two waits end the script whenever the cup ends: A stays
+# pulsed until then: one pulse line, "!pilot-resume" gives controller 1 back to it whenever the pilot stops steering
+# (before 2026-10-27 a pulse line every 600 frames took it back from "!pilot", and the progress was printed on a fixed
+# frame, which a race lost and started again in the cup could come before).
+55383 !wait-scene=MD_WINNING
+70760 !wait-scene=MD_TITLE
+70760 !unlocks=end !progress=end !results=end
+70780 !end

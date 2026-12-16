@@ -1,0 +1,38 @@
+# A menu module entered twice starts like the first time (src/game/dol/modules.h: fresh module data on every load).
+# boot_to_title.txt, then title -> mode select -> OPTIONS (fze.option.rel) -> B back to the mode select (fze.sel.rel
+# loaded again) -> OPTIONS again at frame 3500. ctest "scenario_options_twice_same" compares the frames 3500..3660
+# with options_once.txt, which enters OPTIONS only once, at the same frame: the second visit must look exactly like a
+# first visit (e.g. the pulse of the menu cursor restarts: option.c s_menu_last_cursor/s_cursor_anim are statics of
+# the module). Run: fzgx --headless --virtual-time --frames 3660.
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select (cursor on GRAND PRIX): DOWN, DOWN, RIGHT -> OPTIONS
+2100 START
+2110
+2400 DOWN
+2410
+2440 DOWN
+2450
+2480 RIGHT
+2490
+# first visit, back to the mode select
+2560 A
+2570
+3100 B
+3110
+# second visit
+3500 A
+3510

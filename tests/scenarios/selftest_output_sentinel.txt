@@ -1,0 +1,5 @@
+# The scenario runner's check that the program's output reached the test (ctest scenario_output_sentinel_selftest,
+# tests/cmake/v090_window.cmake). The test runs this script with tests/app/silent.c, a program that prints nothing:
+# its "# expect-not:" line would pass on the missing output, so tests/scenarios/run_scenario.cmake must stop with "the
+# program's output did not reach the test" (every run of the real program prints its "command line:" line first).
+# expect-not: race: P1 out of the race

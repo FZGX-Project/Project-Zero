@@ -1,0 +1,13 @@
+module,symbol,name
+main,fn_8006060C,sasnd_se_stop_bank
+main,fn_80060724,sasnd_se_track_aux
+main,fn_80060950,sasnd_se_track_level
+main,fn_80060BDC,sasnd_se_voice_unlink
+main,fn_80060C54,sasnd_se_track_key_on
+main,fn_800622B0,sasnd_se_stop_all
+main,fn_80062360,sasnd_se_set_program
+main,fn_80062654,sasnd_se_execute_message
+main,fn_80063094,sasnd_se_command
+main,fn_800631EC,sasnd_se_init
+main,lbl_80192D68,s_se_slots
+main,lbl_80092B38,s_se_tables

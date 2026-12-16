@@ -1,0 +1,56 @@
+# ctest scenario_import_game_data (tests/app/check_import_game_data.cmake), run A: a new game data with more progress
+# than a new game, saved by the game itself. boot_to_title.txt (no game data: create it, name entry "A", the title) ->
+# START: mode select -> progress of hours of play put into memory by the development commands (src/app/dev_commands.c:
+# Grand Prix cups won, the Master class, story chapters, an AX course, a part on sale, a staff ghost, tickets), which the
+# game saves with its next save of the game data -> DOWN DOWN: CUSTOMIZE -> A -> RIGHT RIGHT: F-ZERO SHOP -> A -> DOWN:
+# CUSTOM PARTS -> A -> A: the first part bought (as parts_shop.txt; a purchase makes the shop save the game data when
+# it is left, customize.c) -> B (held): the shop -> B: the customize menu (the game data is saved) -> the progress
+# printed ("!unlocks=a") -> B: mode select -> "!end".
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+2100 START
+2110
+2250 !unlocks=fresh
+2300 !cup-cleared=0-0 !cup-cleared=1-2 !cup-cleared=3-1 !unlock-master-class !story-unlock=1-5 !story-unlock=2-2 !ax-course=2 !part-available=7 !staff-ghost=16 !tickets=4321
+2400 DOWN
+2410
+2440 DOWN
+2450
+2500 A
+2510
+2900 RIGHT
+2910
+2950 RIGHT
+2960
+3000 A
+3010
+3400 DOWN
+3410
+3450 A
+3460
+4400 A
+4410
+4600 !unlocks=bought
+4700 B
+4800
+6200 B
+6210
+6600 !unlocks=a
+6700 B
+6710
+7100 !wait-scene=SMD_SEL_MODE
+7100
+7200 !end

@@ -1,0 +1,8 @@
+# The session log's lines test (check_diag_lines.cmake): from the boot, the memory card prompt (no save file) answered
+# YES at frame 400 (create the save file; the name entry then loads its pictures: the game's own loading pause, about
+# frame 463, in which FZGX_TEST_STALL ":menu-in-loading" opens the in-game menu), and the in-game menu opened at frame
+# 500 as F1 opens it (FZGX_MENU_TEST=close:120 closes both visits).
+# frame  buttons
+400 A
+410
+500 !menu

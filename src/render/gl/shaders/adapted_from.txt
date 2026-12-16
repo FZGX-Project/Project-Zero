@@ -1,0 +1,15 @@
+# The Vulkan shaders (src/render/shaders) the OpenGL shaders of this folder are adapted copies of, with the SHA-256 of
+# each Vulkan file (LF line endings) when its GL counterpart was last brought up to date. ctest render_gl_shader_sync
+# fails when a Vulkan shader changes: make the same change in its GL copy (or in what replaces it), then write the new
+# hash here (the test prints it). docs/RENDERER.md "OpenGL backend".
+# sha256                                                          vulkan      opengl
+c6e8947ed2a1ea3d48992659cf57eac482685a771a80d2b1d501a0ed0e9c90b1  gx.vert     gx.vert
+978c71488fed5607d9a75643b46d4c01af1cd42b8b2f09177899e16a591c1a9c  gx.frag     gx.frag
+8ca325891a67517727a915e506b2a0998acbaa602c8f6c8ed42fdf9a1c9ebae9  copy.vert   copy.vert
+7b4b842da75d904ab30db2fe26047ad6c8b7f84d891f94f28e2c1dceea264a1a  copy.frag   copy.frag
+c87fb71f1f46243a8dc93ab1f66a8a53d9bdc0e0fd1061ce49dd896585262c42  clear.frag  gl_draw.cpp:clear_efb (GL clears with glClear)
+c4e52244dd31177d164222a9e4010deba125241ccf05e509db597268dbae25f7  post.vert   post.vert
+7601f34ac7a0726096f9aea6d31d3faa3423be3bce5730a767c127f51b691ae1  fxaa.frag   fxaa.frag
+08730895d44ea56781e8054cb29caee15b394b08ad95b8a52ec5efbb77964201  smaa.vert   smaa.vert
+0f6e9c5c4c9eab7ee6613cdae779f02b3be291e1665eac2c1a0187addb386295  smaa.frag   smaa.frag
+38f0fc0542a1bf6d919577cce21d2405d1b02f4da8d7d86e593d9c28663a28d6  present.frag present.frag

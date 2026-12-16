@@ -1,0 +1,1445 @@
+# Spaceflying (a glitch of the fan list: "a custom machine of Speedy Dragon + Garnet Phantom + Euros-01 set to full
+# acceleration falls off the course, and holding Right+R or Left+L in semicircles while falling keeps it aloft").
+# boot_to_title.txt, then "!unlock-all" at the mode select (the parts must be bought in the shop otherwise) -> CUSTOMIZE ->
+# GARAGE -> slot A -> create the Garage Data -> the empty first slot -> "Create and Register an Original Machine" ->
+# parts: 23 x DOWN: body Speedy Dragon, R, 11 x DOWN: cockpit Garnet Phantom, the booster Euros -01 is the first one
+# -> A: save -> YES -> overwrite: YES -> the garage shows PAPER CRAFT (the game's name of that combination) -> B, B ->
+# mode select -> PRACTICE -> SAPPHIRE CUP -> 4 x RIGHT: MUTE CITY Serial Gaps -> machine select: Y (Load Garage: slot
+# A loaded, "no Garage Data on Slot B" -> A, "cancelled" -> A) -> 3 x LEFT: PAPER CRAFT in the slot A column -> A ->
+# machine settings: LEFT held (full acceleration) -> A -> practice options (free run, no rivals) -> course intro ->
+# race (race frame 0, the start countdown, at frame 12232; GO at frame 12594). The drive was recorded from the
+# development pilot ("12500 !pilot" with FZGX_PILOT_MAXSPEED=300: it lets go of A above 300 km/h, so it touches no
+# wall, and "!pilot-off" at 13962; re-record it that way when the game's timing changes; re-recorded 2026-10-27 for the
+# final float physics): too slow for the gap after the dash plates, the machine falls into it (airborne from frame
+# 13954). Without more input it falls into the city and the practice mode's UFO puts it back (lowest about frame
+# 14135). Here from frame 13962 on: L and A held and the stick sweeping half circles on the left (15 frames per half
+# circle): the machine flies, its speed climbing from 300 to 1781 km/h, and comes back up near the course (frames
+# 14150-14175) instead of falling (R and half circles on the right: the same, 1727 km/h).
+# The original game's code (run by a development tool that is not published) plays this drive identically, every
+# compared field of every frame, with the garage machine built in its own menus (this drive from race frame 0 on;
+# docs/STATUS.md "Hidden features and techniques"). Fixed on the way: a race with a custom
+# machine crashed natively (car.c car_get_file_name).
+# "!car=LABEL" prints player 1's speed, lap, distance into the lap and height. The checks are exact: the port follows
+# the console's floats (docs/FLOATS.md), so a change of these numbers is a change of the game's behaviour (or of the
+# drive: re-record it and update them). Before the fall 299.9 km/h at the gap's edge, flying at 1542.3 and 1730.9 km/h
+# 166 and 152 units below the course height of about 15, back near the course (-40.4, wrong way) at frame 14152.
+# expect: car before: speed 299.9 lap 0 distance 1850.5 height 15.9 wrong way 0 energy 100.0
+# expect: car flying1: speed 1542.3 lap 0 distance 1851.1 height -166.2 wrong way 0 energy 100.0
+# expect: car flying2: speed 1730.9 lap 0 distance 2094.0 height -151.5 wrong way 0 energy 100.0
+# expect: car back: speed 819.4 lap 0 distance 1975.6 height -40.4 wrong way 1 energy 100.0
+# Run: fzgx --headless --virtual-time --frames 14250 (ctest "scenario_spaceflying", about 25 s headless).
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+2100 START
+2110
+2300 !unlock-all
+2400 DOWN
+2410
+2440 DOWN
+2450
+2500 A
+2510
+2900 A
+2910
+3200 A
+3210
+3500 A
+3510
+3750 A
+3760
+4000 A
+4010
+4250 A
+4260
+4500 DOWN
+4505
+4524 DOWN
+4529
+4548 DOWN
+4553
+4572 DOWN
+4577
+4596 DOWN
+4601
+4620 DOWN
+4625
+4644 DOWN
+4649
+4668 DOWN
+4673
+4692 DOWN
+4697
+4716 DOWN
+4721
+4740 DOWN
+4745
+4764 DOWN
+4769
+4788 DOWN
+4793
+4812 DOWN
+4817
+4836 DOWN
+4841
+4860 DOWN
+4865
+4884 DOWN
+4889
+4908 DOWN
+4913
+4932 DOWN
+4937
+4956 DOWN
+4961
+4980 DOWN
+4985
+5004 DOWN
+5009
+5028 DOWN
+5033
+5052 R
+5057
+5112 DOWN
+5117
+5136 DOWN
+5141
+5160 DOWN
+5165
+5184 DOWN
+5189
+5208 DOWN
+5213
+5232 DOWN
+5237
+5256 DOWN
+5261
+5280 DOWN
+5285
+5304 DOWN
+5309
+5328 DOWN
+5333
+5352 DOWN
+5357
+5416 A
+5426
+5556 LEFT
+5566
+5656 A
+5666
+5946 LEFT
+5956
+6046 A
+6056
+6386 A
+6396
+6726 B
+6736
+6966 B
+6976
+7306 UP
+7316
+7406 A
+7416
+7700 RIGHT
+7710
+7800 A
+7810
+8150 RIGHT
+8160
+8200 RIGHT
+8210
+8250 RIGHT
+8260
+8300 RIGHT
+8310
+8500 A
+8510
+9100 Y
+9110
+9300 A
+9310
+9850 A
+9860
+10250 LEFT
+10255
+10280 LEFT
+10285
+10310 LEFT
+10315
+10400 A
+10410
+10600 LEFT
+10900
+11000 A
+11010
+11400 A
+11410
+12200 A
+12594 A stick -12 0
+12602 stick -12 0
+12605 A stick -12 0
+12606 stick -12 0
+12612 A stick -12 0
+12613 stick -12 0
+12618 A stick -12 0
+12619 stick -12 0
+12624 A stick -12 0
+12625 stick -12 0
+12627 stick -8 0
+12631 A stick -8 0
+12632 stick -8 0
+12637 A stick -8 0
+12638 stick -8 0
+12643 A stick -8 0
+12644 stick -8 0
+12650 A stick -8 0
+12651 stick -8 0
+12656 A stick -8 0
+12657 stick -8 0
+12662 A stick -8 0
+12663 stick -8 0
+12668 A stick -8 0
+12669 stick -8 0
+12675 A stick -8 0
+12676 stick -8 0
+12681 A stick -8 0
+12682 stick -8 0
+12687 A stick -8 0
+12688 stick -8 0
+12694 A stick -8 0
+12695 stick -8 0
+12700 A stick -8 0
+12701 stick -8 0
+12706 A stick -8 0
+12707 stick -8 0
+12713 A stick -8 0
+12714 stick -8 0
+12719 A stick -8 0
+12720 stick -8 0
+12725 A stick -8 0
+12726 stick -8 0
+12732 A stick -8 0
+12733 stick -8 0
+12738 A stick -8 0
+12739 stick -8 0
+12744 A stick -8 0
+12745 stick -8 0
+12751 A stick -8 0
+12752 stick -8 0
+12757 A stick -8 0
+12758 stick -8 0
+12763 A stick -8 0
+12764 stick -8 0
+12769 A stick -8 0
+12770 stick -8 0
+12776 A stick -8 0
+12777 stick -8 0
+12782 A stick -8 0
+12783 stick -8 0
+12788 A stick -8 0
+12789 stick -8 0
+12795 A stick -8 0
+12796 stick -8 0
+12801 A stick -8 0
+12802 stick -8 0
+12807 A stick -8 0
+12808 stick -8 0
+12814 A stick -8 0
+12815 stick -8 0
+12820 A stick -8 0
+12821 stick -8 0
+12826 A stick -8 0
+12827 stick -8 0
+12829 stick -4 0
+12833 A stick -4 0
+12834 stick -4 0
+12839 A stick -4 0
+12840 stick -4 0
+12845 A stick -4 0
+12846 stick -4 0
+12852 A stick -4 0
+12853 stick -4 0
+12858 A stick -4 0
+12859 stick -4 0
+12864 A stick -4 0
+12865 stick -4 0
+12871 A stick -4 0
+12872 stick -4 0
+12877 A stick -4 0
+12878 stick -4 0
+12883 A stick -4 0
+12884 stick -4 0
+12889 A stick -4 0
+12890 stick -4 0
+12896 A stick -4 0
+12897 stick -4 0
+12902 A stick -4 0
+12903 stick -4 0
+12908 A stick -4 0
+12909 stick -4 0
+12915 A stick -4 0
+12916 stick -4 0
+12921 A stick -4 0
+12922 stick -4 0
+12927 A stick -4 0
+12928 stick -4 0
+12934 A stick -4 0
+12935 stick -4 0
+12940 A stick -4 0
+12941 stick -4 0
+12946 A stick -4 0
+12947 stick -4 0
+12953 A stick -4 0
+12954 stick -4 0
+12959 A stick -4 0
+12960 stick -4 0
+12965 A stick -8 0
+12966 stick -8 0
+12968 stick -12 0
+12972 A stick -16 0
+12973 stick -16 0
+12976 stick -20 0
+12978 A stick -20 0
+12979 stick -20 0
+12983 stick -24 0
+12984 A stick -24 0
+12985 stick -24 0
+12990 A stick -24 0
+12991 stick -24 0
+12997 A stick -24 0
+12998 stick -24 0
+13003 A stick -24 0
+13004 stick -24 0
+13009 A stick -24 0
+13010 stick -24 0
+13016 A stick -24 0
+13017 stick -24 0
+13022 A stick -24 0
+13023 stick -24 0
+13028 A stick -24 0
+13029 stick -24 0
+13035 A stick -24 0
+13036 stick -24 0
+13041 A stick -24 0
+13042 stick -24 0
+13047 A stick -24 0
+13048 stick -24 0
+13054 A stick -24 0
+13055 stick -20 0
+13056 stick -24 0
+13060 A stick -24 0
+13061 stick -24 0
+13062 stick -20 0
+13063 stick -24 0
+13066 A stick -24 0
+13067 stick -24 0
+13072 A stick -24 0
+13073 stick -24 0
+13074 stick -20 0
+13075 stick -24 0
+13079 A stick -24 0
+13080 stick -24 0
+13085 A stick -20 0
+13086 stick -24 0
+13091 A stick -24 0
+13092 stick -24 0
+13093 stick -20 0
+13094 stick -24 0
+13098 A stick -24 0
+13099 stick -24 0
+13100 stick -20 0
+13101 stick -24 0
+13104 A stick -24 0
+13105 stick -24 0
+13106 stick -20 0
+13107 stick -24 0
+13110 A stick -24 0
+13111 stick -24 0
+13112 stick -20 0
+13113 stick -24 0
+13117 A stick -24 0
+13118 stick -24 0
+13119 stick -20 0
+13120 stick -24 0
+13123 A stick -24 0
+13124 stick -24 0
+13125 stick -20 0
+13126 stick -24 0
+13129 A stick -24 0
+13130 stick -24 0
+13131 stick -20 0
+13132 stick -24 0
+13135 A stick -24 0
+13136 stick -24 0
+13137 stick -20 0
+13138 stick -24 0
+13142 A stick -24 0
+13143 stick -20 0
+13144 stick -24 0
+13148 A stick -24 0
+13149 stick -24 0
+13150 stick -20 0
+13151 stick -24 0
+13154 A stick -24 0
+13155 stick -24 0
+13156 stick -20 0
+13157 stick -24 0
+13161 A stick -24 0
+13162 stick -20 0
+13163 stick -24 0
+13167 A stick -24 0
+13168 stick -20 0
+13169 stick -24 0
+13173 A stick -24 0
+13174 stick -24 0
+13175 stick -20 0
+13176 stick -24 0
+13180 A stick -24 0
+13181 stick -24 0
+13182 stick -20 0
+13183 stick -24 0
+13186 A stick -24 0
+13187 stick -24 0
+13191 stick -20 0
+13192 A stick -24 0
+13193 stick -24 0
+13199 A stick -24 0
+13200 stick -20 0
+13201 stick -24 0
+13205 A stick -24 0
+13206 stick -24 0
+13207 stick -20 0
+13208 stick -24 0
+13211 A stick -24 0
+13212 stick -24 0
+13214 stick -20 0
+13215 stick -24 0
+13217 A stick -24 0
+13218 stick -24 0
+13224 A stick -24 0
+13225 stick -20 0
+13226 stick -24 0
+13230 A stick -24 0
+13231 stick -24 0
+13232 stick -20 0
+13233 stick -24 0
+13236 A stick -24 0
+13237 stick -24 0
+13238 stick -20 0
+13239 stick -24 0
+13243 A stick -24 0
+13244 stick -24 0
+13245 stick -20 0
+13246 stick -24 0
+13249 A stick -24 0
+13250 stick -24 0
+13255 A stick -20 0
+13256 stick -24 0
+13262 A stick -24 0
+13263 stick -20 0
+13264 stick -24 0
+13268 A stick -24 0
+13269 stick -20 0
+13270 stick -24 0
+13274 A stick -24 0
+13275 stick -20 0
+13276 stick -24 0
+13280 A stick -24 0
+13281 stick -20 0
+13282 stick -24 0
+13287 A stick -20 0
+13288 stick -24 0
+13292 stick -20 0
+13293 A stick -24 0
+13294 stick -24 0
+13298 stick -20 0
+13299 A stick -24 0
+13300 stick -24 0
+13303 stick -20 0
+13304 stick -24 0
+13306 A stick -24 0
+13307 stick -24 0
+13308 stick -20 0
+13309 stick -24 0
+13312 A stick -24 0
+13313 stick -24 0
+13314 stick -20 0
+13315 stick -24 0
+13318 A stick -20 0
+13319 stick -16 0
+13320 stick -12 0
+13322 stick -8 0
+13324 stick -4 0
+13325 A stick -4 0
+13326 stick 0 0
+13329 stick 4 0
+13331 A stick 8 0
+13332 stick 8 0
+13333 stick 12 0
+13335 stick 16 0
+13337 A stick 20 0
+13338 stick 20 0
+13339 stick 24 0
+13342 stick 28 0
+13344 A stick 28 0
+13345 stick 28 0
+13350 A stick 32 0
+13351 stick 32 0
+13352 stick 28 0
+13354 stick 32 0
+13356 A stick 28 0
+13357 stick 32 0
+13358 stick 28 0
+13359 stick 32 0
+13361 stick 28 0
+13362 A stick 32 0
+13363 stick 28 0
+13365 stick 32 0
+13367 stick 28 0
+13368 stick 32 0
+13369 A stick 32 0
+13370 stick 28 0
+13373 stick 32 0
+13375 A stick 28 0
+13376 stick 28 0
+13378 stick 32 0
+13380 stick 28 0
+13381 A stick 32 0
+13382 stick 28 0
+13385 stick 32 0
+13387 stick 28 0
+13388 A stick 32 0
+13389 stick 28 0
+13392 stick 32 0
+13393 stick 28 0
+13394 A stick 32 0
+13395 stick 28 0
+13398 stick 32 0
+13400 A stick 28 0
+13401 stick 28 0
+13404 stick 32 0
+13405 stick 28 0
+13406 A stick 32 0
+13407 stick 28 0
+13411 stick 32 0
+13412 stick 28 0
+13413 A stick 28 0
+13414 stick 28 0
+13417 stick 32 0
+13418 stick 28 0
+13419 A stick 28 0
+13420 stick 28 0
+13425 A stick 28 0
+13426 stick 28 0
+13432 A stick 28 0
+13433 stick 28 0
+13438 A stick 28 0
+13439 stick 28 0
+13444 A stick 28 0
+13445 stick 28 0
+13451 A stick 28 0
+13452 stick 28 0
+13456 stick 24 0
+13457 A stick 24 0
+13458 stick 28 0
+13459 stick 24 0
+13461 stick 28 0
+13463 A stick 24 0
+13464 stick 24 0
+13467 stick 28 0
+13468 stick 24 0
+13469 A stick 24 0
+13470 stick 24 0
+13472 stick 28 0
+13473 stick 24 0
+13476 A stick 24 0
+13477 stick 24 0
+13481 stick 28 0
+13482 A stick 24 0
+13483 stick 24 0
+13488 A stick 24 0
+13489 stick 24 0
+13495 A stick 24 0
+13496 stick 24 0
+13501 A stick 24 0
+13502 stick 24 0
+13507 A stick 24 0
+13508 stick 24 0
+13514 A stick 20 0
+13515 stick 24 0
+13516 stick 20 0
+13517 stick 24 0
+13519 stick 20 0
+13520 A stick 24 0
+13521 stick 20 0
+13522 stick 24 0
+13523 stick 20 0
+13524 stick 24 0
+13526 A stick 24 0
+13527 stick 20 0
+13529 stick 24 0
+13531 stick 20 0
+13532 stick 24 0
+13533 A stick 24 0
+13534 stick 20 0
+13535 stick 24 0
+13537 stick 20 0
+13538 stick 24 0
+13539 A stick 24 0
+13540 stick 20 0
+13542 stick 24 0
+13545 A stick 24 0
+13546 stick 20 0
+13548 stick 24 0
+13551 A stick 24 0
+13552 stick 20 0
+13553 stick 24 0
+13555 stick 20 0
+13556 stick 24 0
+13558 A stick 24 0
+13559 stick 24 0
+13560 stick 20 0
+13561 stick 24 0
+13564 A stick 24 0
+13565 stick 24 0
+13566 stick 20 0
+13567 stick 24 0
+13570 A stick 24 0
+13571 stick 24 0
+13577 A stick 24 0
+13578 stick 24 0
+13583 A stick 24 0
+13584 stick 24 0
+13589 A stick 24 0
+13590 stick 24 0
+13596 A stick 24 0
+13597 stick 24 0
+13602 A stick 28 0
+13603 stick 24 0
+13605 stick 28 0
+13607 stick 24 0
+13608 A stick 28 0
+13609 stick 24 0
+13611 stick 28 0
+13614 A stick 24 0
+13615 stick 28 0
+13616 stick 24 0
+13617 stick 28 0
+13620 stick 24 0
+13621 A stick 28 0
+13622 stick 28 0
+13623 stick 24 0
+13624 stick 28 0
+13627 A stick 28 0
+13628 stick 28 0
+13629 stick 24 0
+13630 stick 28 0
+13633 A stick 28 0
+13634 stick 28 0
+13635 stick 24 0
+13636 stick 28 0
+13640 A stick 28 0
+13641 stick 28 0
+13642 stick 24 0
+13643 stick 28 0
+13646 A stick 28 0
+13647 stick 28 0
+13652 A stick 28 0
+13653 stick 28 0
+13654 stick 24 0
+13655 stick 28 0
+13659 A stick 28 0
+13660 stick 28 0
+13665 A stick 28 0
+13666 stick 28 0
+13671 A stick 28 0
+13672 stick 28 0
+13677 A stick 28 0
+13678 stick 28 0
+13684 A stick 28 0
+13685 stick 28 0
+13690 A stick 28 0
+13691 stick 28 0
+13696 A stick 28 0
+13697 stick 28 0
+13703 A stick 28 0
+13704 stick 28 0
+13709 A stick 28 0
+13710 stick 28 0
+13715 A stick 28 0
+13716 stick 28 0
+13721 A stick 28 0
+13722 stick 28 0
+13728 A stick 28 0
+13729 stick 24 0
+13730 stick 28 0
+13734 A stick 28 0
+13735 stick 24 0
+13736 stick 28 0
+13739 stick 24 0
+13740 A stick 28 0
+13741 stick 28 0
+13742 stick 24 0
+13743 stick 28 0
+13747 A stick 28 0
+13748 stick 24 0
+13750 stick 28 0
+13753 A stick 28 0
+13754 stick 24 0
+13756 stick 28 0
+13759 A stick 28 0
+13760 stick 24 0
+13762 stick 28 0
+13766 A stick 24 0
+13767 stick 28 0
+13768 stick 24 0
+13769 stick 28 0
+13772 A stick 24 0
+13773 stick 28 0
+13774 stick 24 0
+13775 stick 28 0
+13776 stick 24 0
+13778 A stick 24 0
+13779 stick 20 0
+13783 stick 16 0
+13784 A stick 16 0
+13785 stick 16 0
+13791 A stick 16 0
+13792 stick 12 0
+13797 A stick 12 0
+13798 stick 12 0
+13803 A stick 12 0
+13804 stick 12 0
+13810 A stick 8 0
+13811 stick 8 0
+13816 A stick 8 0
+13817 stick 8 0
+13822 A stick 8 0
+13823 stick 8 0
+13829 A stick 8 0
+13830 stick 8 0
+13835 A stick 8 0
+13836 stick 8 0
+13841 A stick 8 0
+13842 stick 8 0
+13848 A stick 8 0
+13849 stick 8 0
+13855 A stick 8 0
+13856 stick 8 0
+13862 A stick 4 0
+13863 stick 4 0
+13868 A stick 4 0
+13869 stick 4 0
+13875 A stick 4 0
+13876 stick 4 0
+13882 A stick 4 0
+13883 stick 4 0
+13889 A stick 4 0
+13890 stick 4 0
+13895 A stick 4 0
+13896 stick 4 0
+13902 A stick 4 0
+13903 stick 4 0
+13908 A stick 4 0
+13909 stick 4 0
+13914 A stick 4 0
+13915 stick 0 0
+13921 A stick 0 0
+13922 stick 0 0
+13927 A stick 0 0
+13928 stick 0 0
+13933 A stick 0 0
+13934 stick 0 0
+13940 A stick 0 0
+13941 stick 0 0
+13946 A stick 0 0
+13947 stick 0 0
+13952 A stick 0 0
+13952 !car=before
+13953 stick 0 0
+13962 A L stick 0 -127
+13963 A L stick -26 -124
+13964 A L stick -52 -116
+13965 A L stick -75 -103
+13966 A L stick -94 -85
+13967 A L stick -110 -63
+13968 A L stick -121 -39
+13969 A L stick -126 -13
+13970 A L stick -126 13
+13971 A L stick -121 39
+13972 A L stick -110 63
+13973 A L stick -94 85
+13974 A L stick -75 103
+13975 A L stick -52 116
+13976 A L stick -26 124
+13977 A L stick 0 127
+13978 A L stick -26 124
+13979 A L stick -52 116
+13980 A L stick -75 103
+13981 A L stick -94 85
+13982 A L stick -110 63
+13983 A L stick -121 39
+13984 A L stick -126 13
+13985 A L stick -126 -13
+13986 A L stick -121 -39
+13987 A L stick -110 -63
+13988 A L stick -94 -85
+13989 A L stick -75 -103
+13990 A L stick -52 -116
+13991 A L stick -26 -124
+13992 A L stick 0 -127
+13993 A L stick -26 -124
+13994 A L stick -52 -116
+13995 A L stick -75 -103
+13996 A L stick -94 -85
+13997 A L stick -110 -63
+13998 A L stick -121 -39
+13999 A L stick -126 -13
+14000 A L stick -126 13
+14001 A L stick -121 39
+14002 A L stick -110 63
+14003 A L stick -94 85
+14004 A L stick -75 103
+14005 A L stick -52 116
+14006 A L stick -26 124
+14007 A L stick 0 127
+14008 A L stick -26 124
+14009 A L stick -52 116
+14010 A L stick -75 103
+14011 A L stick -94 85
+14012 A L stick -110 63
+14013 A L stick -121 39
+14014 A L stick -126 13
+14015 A L stick -126 -13
+14016 A L stick -121 -39
+14017 A L stick -110 -63
+14018 A L stick -94 -85
+14019 A L stick -75 -103
+14020 A L stick -52 -116
+14021 A L stick -26 -124
+14022 A L stick 0 -127
+14023 A L stick -26 -124
+14024 A L stick -52 -116
+14025 A L stick -75 -103
+14026 A L stick -94 -85
+14027 A L stick -110 -63
+14028 A L stick -121 -39
+14029 A L stick -126 -13
+14030 A L stick -126 13
+14031 A L stick -121 39
+14032 A L stick -110 63
+14033 A L stick -94 85
+14034 A L stick -75 103
+14035 A L stick -52 116
+14036 A L stick -26 124
+14037 A L stick 0 127
+14038 A L stick -26 124
+14039 A L stick -52 116
+14040 A L stick -75 103
+14041 A L stick -94 85
+14042 A L stick -110 63
+14043 A L stick -121 39
+14044 A L stick -126 13
+14045 A L stick -126 -13
+14046 A L stick -121 -39
+14047 A L stick -110 -63
+14048 A L stick -94 -85
+14049 A L stick -75 -103
+14050 A L stick -52 -116
+14051 A L stick -26 -124
+14052 A L stick 0 -127
+14053 A L stick -26 -124
+14054 A L stick -52 -116
+14055 A L stick -75 -103
+14056 A L stick -94 -85
+14057 A L stick -110 -63
+14058 A L stick -121 -39
+14059 A L stick -126 -13
+14060 A L stick -126 13
+14061 A L stick -121 39
+14062 A L stick -110 63
+14063 A L stick -94 85
+14064 A L stick -75 103
+14065 A L stick -52 116
+14066 A L stick -26 124
+14067 A L stick 0 127
+14068 A L stick -26 124
+14069 A L stick -52 116
+14070 A L stick -75 103
+14071 A L stick -94 85
+14072 A L stick -110 63
+14072 !car=flying1
+14073 A L stick -121 39
+14074 A L stick -126 13
+14075 A L stick -126 -13
+14076 A L stick -121 -39
+14077 A L stick -110 -63
+14078 A L stick -94 -85
+14079 A L stick -75 -103
+14080 A L stick -52 -116
+14081 A L stick -26 -124
+14082 A L stick 0 -127
+14083 A L stick -26 -124
+14084 A L stick -52 -116
+14085 A L stick -75 -103
+14086 A L stick -94 -85
+14087 A L stick -110 -63
+14088 A L stick -121 -39
+14089 A L stick -126 -13
+14090 A L stick -126 13
+14091 A L stick -121 39
+14092 A L stick -110 63
+14093 A L stick -94 85
+14094 A L stick -75 103
+14095 A L stick -52 116
+14096 A L stick -26 124
+14097 A L stick 0 127
+14098 A L stick -26 124
+14099 A L stick -52 116
+14100 A L stick -75 103
+14101 A L stick -94 85
+14102 A L stick -110 63
+14103 A L stick -121 39
+14104 A L stick -126 13
+14105 A L stick -126 -13
+14106 A L stick -121 -39
+14107 A L stick -110 -63
+14108 A L stick -94 -85
+14109 A L stick -75 -103
+14110 A L stick -52 -116
+14111 A L stick -26 -124
+14112 A L stick 0 -127
+14112 !car=flying2
+14113 A L stick -26 -124
+14114 A L stick -52 -116
+14115 A L stick -75 -103
+14116 A L stick -94 -85
+14117 A L stick -110 -63
+14118 A L stick -121 -39
+14119 A L stick -126 -13
+14120 A L stick -126 13
+14121 A L stick -121 39
+14122 A L stick -110 63
+14123 A L stick -94 85
+14124 A L stick -75 103
+14125 A L stick -52 116
+14126 A L stick -26 124
+14127 A L stick 0 127
+14128 A L stick -26 124
+14129 A L stick -52 116
+14130 A L stick -75 103
+14131 A L stick -94 85
+14132 A L stick -110 63
+14133 A L stick -121 39
+14134 A L stick -126 13
+14135 A L stick -126 -13
+14136 A L stick -121 -39
+14137 A L stick -110 -63
+14138 A L stick -94 -85
+14139 A L stick -75 -103
+14140 A L stick -52 -116
+14141 A L stick -26 -124
+14142 A L stick 0 -127
+14143 A L stick -26 -124
+14144 A L stick -52 -116
+14145 A L stick -75 -103
+14146 A L stick -94 -85
+14147 A L stick -110 -63
+14148 A L stick -121 -39
+14149 A L stick -126 -13
+14150 A L stick -126 13
+14151 A L stick -121 39
+14152 A L stick -110 63
+14152 !car=back
+14153 A L stick -94 85
+14154 A L stick -75 103
+14155 A L stick -52 116
+14156 A L stick -26 124
+14157 A L stick 0 127
+14158 A L stick -26 124
+14159 A L stick -52 116
+14160 A L stick -75 103
+14161 A L stick -94 85
+14162 A L stick -110 63
+14163 A L stick -121 39
+14164 A L stick -126 13
+14165 A L stick -126 -13
+14166 A L stick -121 -39
+14167 A L stick -110 -63
+14168 A L stick -94 -85
+14169 A L stick -75 -103
+14170 A L stick -52 -116
+14171 A L stick -26 -124
+14172 A L stick 0 -127
+14173 A L stick -26 -124
+14174 A L stick -52 -116
+14175 A L stick -75 -103
+14176 A L stick -94 -85
+14177 A L stick -110 -63
+14178 A L stick -121 -39
+14179 A L stick -126 -13
+14180 A L stick -126 13
+14181 A L stick -121 39
+14182 A L stick -110 63
+14183 A L stick -94 85
+14184 A L stick -75 103
+14185 A L stick -52 116
+14186 A L stick -26 124
+14187 A L stick 0 127
+14188 A L stick -26 124
+14189 A L stick -52 116
+14190 A L stick -75 103
+14191 A L stick -94 85
+14192 A L stick -110 63
+14193 A L stick -121 39
+14194 A L stick -126 13
+14195 A L stick -126 -13
+14196 A L stick -121 -39
+14197 A L stick -110 -63
+14198 A L stick -94 -85
+14199 A L stick -75 -103
+14200 A L stick -52 -116
+14201 A L stick -26 -124
+14202 A L stick 0 -127
+14203 A L stick -26 -124
+14204 A L stick -52 -116
+14205 A L stick -75 -103
+14206 A L stick -94 -85
+14207 A L stick -110 -63
+14208 A L stick -121 -39
+14209 A L stick -126 -13
+14210 A L stick -126 13
+14211 A L stick -121 39
+14212 A L stick -110 63
+14213 A L stick -94 85
+14214 A L stick -75 103
+14215 A L stick -52 116
+14216 A L stick -26 124
+14217 A L stick 0 127
+14218 A L stick -26 124
+14219 A L stick -52 116
+14220 A L stick -75 103
+14221 A L stick -94 85
+14222 A L stick -110 63
+14223 A L stick -121 39
+14224 A L stick -126 13
+14225 A L stick -126 -13
+14226 A L stick -121 -39
+14227 A L stick -110 -63
+14228 A L stick -94 -85
+14229 A L stick -75 -103
+14230 A L stick -52 -116
+14231 A L stick -26 -124
+14232 A L stick 0 -127
+14233 A L stick -26 -124
+14234 A L stick -52 -116
+14235 A L stick -75 -103
+14236 A L stick -94 -85
+14237 A L stick -110 -63
+14238 A L stick -121 -39
+14239 A L stick -126 -13
+14240 A L stick -126 13
+14241 A L stick -121 39
+14242 A L stick -110 63
+14243 A L stick -94 85
+14244 A L stick -75 103
+14245 A L stick -52 116
+14246 A L stick -26 124
+14247 A L stick 0 127
+14248 A L stick -26 124
+14249 A L stick -52 116
+14250 A L stick -75 103
+14251 A L stick -94 85
+14252 A L stick -110 63
+14253 A L stick -121 39
+14254 A L stick -126 13
+14255 A L stick -126 -13
+14256 A L stick -121 -39
+14257 A L stick -110 -63
+14258 A L stick -94 -85
+14259 A L stick -75 -103
+14260 A L stick -52 -116
+14261 A L stick -26 -124
+14262 A L stick 0 -127
+14263 A L stick -26 -124
+14264 A L stick -52 -116
+14265 A L stick -75 -103
+14266 A L stick -94 -85
+14267 A L stick -110 -63
+14268 A L stick -121 -39
+14269 A L stick -126 -13
+14270 A L stick -126 13
+14271 A L stick -121 39
+14272 A L stick -110 63
+14273 A L stick -94 85
+14274 A L stick -75 103
+14275 A L stick -52 116
+14276 A L stick -26 124
+14277 A L stick 0 127
+14278 A L stick -26 124
+14279 A L stick -52 116
+14280 A L stick -75 103
+14281 A L stick -94 85
+14282 A L stick -110 63
+14283 A L stick -121 39
+14284 A L stick -126 13
+14285 A L stick -126 -13
+14286 A L stick -121 -39
+14287 A L stick -110 -63
+14288 A L stick -94 -85
+14289 A L stick -75 -103
+14290 A L stick -52 -116
+14291 A L stick -26 -124
+14292 A L stick 0 -127
+14293 A L stick -26 -124
+14294 A L stick -52 -116
+14295 A L stick -75 -103
+14296 A L stick -94 -85
+14297 A L stick -110 -63
+14298 A L stick -121 -39
+14299 A L stick -126 -13
+14300 A L stick -126 13
+14301 A L stick -121 39
+14302 A L stick -110 63
+14303 A L stick -94 85
+14304 A L stick -75 103
+14305 A L stick -52 116
+14306 A L stick -26 124
+14307 A L stick 0 127
+14308 A L stick -26 124
+14309 A L stick -52 116
+14310 A L stick -75 103
+14311 A L stick -94 85
+14312 A L stick -110 63
+14313 A L stick -121 39
+14314 A L stick -126 13
+14315 A L stick -126 -13
+14316 A L stick -121 -39
+14317 A L stick -110 -63
+14318 A L stick -94 -85
+14319 A L stick -75 -103
+14320 A L stick -52 -116
+14321 A L stick -26 -124
+14322 A L stick 0 -127
+14323 A L stick -26 -124
+14324 A L stick -52 -116
+14325 A L stick -75 -103
+14326 A L stick -94 -85
+14327 A L stick -110 -63
+14328 A L stick -121 -39
+14329 A L stick -126 -13
+14330 A L stick -126 13
+14331 A L stick -121 39
+14332 A L stick -110 63
+14333 A L stick -94 85
+14334 A L stick -75 103
+14335 A L stick -52 116
+14336 A L stick -26 124
+14337 A L stick 0 127
+14338 A L stick -26 124
+14339 A L stick -52 116
+14340 A L stick -75 103
+14341 A L stick -94 85
+14342 A L stick -110 63
+14343 A L stick -121 39
+14344 A L stick -126 13
+14345 A L stick -126 -13
+14346 A L stick -121 -39
+14347 A L stick -110 -63
+14348 A L stick -94 -85
+14349 A L stick -75 -103
+14350 A L stick -52 -116
+14351 A L stick -26 -124
+14352 A L stick 0 -127
+14353 A L stick -26 -124
+14354 A L stick -52 -116
+14355 A L stick -75 -103
+14356 A L stick -94 -85
+14357 A L stick -110 -63
+14358 A L stick -121 -39
+14359 A L stick -126 -13
+14360 A L stick -126 13
+14361 A L stick -121 39
+14362 A L stick -110 63
+14363 A L stick -94 85
+14364 A L stick -75 103
+14365 A L stick -52 116
+14366 A L stick -26 124
+14367 A L stick 0 127
+14368 A L stick -26 124
+14369 A L stick -52 116
+14370 A L stick -75 103
+14371 A L stick -94 85
+14372 A L stick -110 63
+14373 A L stick -121 39
+14374 A L stick -126 13
+14375 A L stick -126 -13
+14376 A L stick -121 -39
+14377 A L stick -110 -63
+14378 A L stick -94 -85
+14379 A L stick -75 -103
+14380 A L stick -52 -116
+14381 A L stick -26 -124
+14382 A L stick 0 -127
+14383 A L stick -26 -124
+14384 A L stick -52 -116
+14385 A L stick -75 -103
+14386 A L stick -94 -85
+14387 A L stick -110 -63
+14388 A L stick -121 -39
+14389 A L stick -126 -13
+14390 A L stick -126 13
+14391 A L stick -121 39
+14392 A L stick -110 63
+14393 A L stick -94 85
+14394 A L stick -75 103
+14395 A L stick -52 116
+14396 A L stick -26 124
+14397 A L stick 0 127
+14398 A L stick -26 124
+14399 A L stick -52 116
+14400 A L stick -75 103
+14401 A L stick -94 85
+14402 A L stick -110 63
+14403 A L stick -121 39
+14404 A L stick -126 13
+14405 A L stick -126 -13
+14406 A L stick -121 -39
+14407 A L stick -110 -63
+14408 A L stick -94 -85
+14409 A L stick -75 -103
+14410 A L stick -52 -116
+14411 A L stick -26 -124
+14412 A L stick 0 -127
+14413 A L stick -26 -124
+14414 A L stick -52 -116
+14415 A L stick -75 -103
+14416 A L stick -94 -85
+14417 A L stick -110 -63
+14418 A L stick -121 -39
+14419 A L stick -126 -13
+14420 A L stick -126 13
+14421 A L stick -121 39
+14422 A L stick -110 63
+14423 A L stick -94 85
+14424 A L stick -75 103
+14425 A L stick -52 116
+14426 A L stick -26 124
+14427 A L stick 0 127
+14428 A L stick -26 124
+14429 A L stick -52 116
+14430 A L stick -75 103
+14431 A L stick -94 85
+14432 A L stick -110 63
+14433 A L stick -121 39
+14434 A L stick -126 13
+14435 A L stick -126 -13
+14436 A L stick -121 -39
+14437 A L stick -110 -63
+14438 A L stick -94 -85
+14439 A L stick -75 -103
+14440 A L stick -52 -116
+14441 A L stick -26 -124
+14442 A L stick 0 -127
+14443 A L stick -26 -124
+14444 A L stick -52 -116
+14445 A L stick -75 -103
+14446 A L stick -94 -85
+14447 A L stick -110 -63
+14448 A L stick -121 -39
+14449 A L stick -126 -13
+14450 A L stick -126 13
+14451 A L stick -121 39
+14452 A L stick -110 63
+14453 A L stick -94 85
+14454 A L stick -75 103
+14455 A L stick -52 116
+14456 A L stick -26 124
+14457 A L stick 0 127
+14458 A L stick -26 124
+14459 A L stick -52 116
+14460 A L stick -75 103
+14461 A L stick -94 85
+14462 A L stick -110 63
+14463 A L stick -121 39
+14464 A L stick -126 13
+14465 A L stick -126 -13
+14466 A L stick -121 -39
+14467 A L stick -110 -63
+14468 A L stick -94 -85
+14469 A L stick -75 -103
+14470 A L stick -52 -116
+14471 A L stick -26 -124
+14472 A L stick 0 -127
+14473 A L stick -26 -124
+14474 A L stick -52 -116
+14475 A L stick -75 -103
+14476 A L stick -94 -85
+14477 A L stick -110 -63
+14478 A L stick -121 -39
+14479 A L stick -126 -13
+14480 A L stick -126 13
+14481 A L stick -121 39
+14482 A L stick -110 63
+14483 A L stick -94 85
+14484 A L stick -75 103
+14485 A L stick -52 116
+14486 A L stick -26 124
+14487 A L stick 0 127
+14488 A L stick -26 124
+14489 A L stick -52 116
+14490 A L stick -75 103
+14491 A L stick -94 85
+14492 A L stick -110 63
+14493 A L stick -121 39
+14494 A L stick -126 13
+14495 A L stick -126 -13
+14496 A L stick -121 -39
+14497 A L stick -110 -63
+14498 A L stick -94 -85
+14499 A L stick -75 -103
+14500 A L stick -52 -116
+14501 A L stick -26 -124
+14502 A L stick 0 -127
+14503 A L stick -26 -124
+14504 A L stick -52 -116
+14505 A L stick -75 -103
+14506 A L stick -94 -85
+14507 A L stick -110 -63
+14508 A L stick -121 -39
+14509 A L stick -126 -13
+14510 A L stick -126 13
+14511 A L stick -121 39
+14512 A L stick -110 63
+14513 A L stick -94 85
+14514 A L stick -75 103
+14515 A L stick -52 116
+14516 A L stick -26 124
+14517 A L stick 0 127
+14518 A L stick -26 124
+14519 A L stick -52 116
+14520 A L stick -75 103
+14521 A L stick -94 85
+14522 A L stick -110 63
+14523 A L stick -121 39
+14524 A L stick -126 13
+14525 A L stick -126 -13
+14526 A L stick -121 -39
+14527 A L stick -110 -63
+14528 A L stick -94 -85
+14529 A L stick -75 -103
+14530 A L stick -52 -116
+14531 A L stick -26 -124
+14532 A L stick 0 -127
+14533 A L stick -26 -124
+14534 A L stick -52 -116
+14535 A L stick -75 -103
+14536 A L stick -94 -85
+14537 A L stick -110 -63
+14538 A L stick -121 -39
+14539 A L stick -126 -13
+14540 A L stick -126 13
+14541 A L stick -121 39
+14542 A L stick -110 63
+14543 A L stick -94 85
+14544 A L stick -75 103
+14545 A L stick -52 116
+14546 A L stick -26 124
+14547 A L stick 0 127
+14548 A L stick -26 124
+14549 A L stick -52 116
+14550 A L stick -75 103
+14551 A L stick -94 85
+14552 A L stick -110 63
+14553 A L stick -121 39
+14554 A L stick -126 13
+14555 A L stick -126 -13
+14556 A L stick -121 -39
+14557 A L stick -110 -63
+14558 A L stick -94 -85
+14559 A L stick -75 -103
+14560 A L stick -52 -116
+14561 A L stick -26 -124
+14562 A L stick 0 -127
+14563 A L stick -26 -124
+14564 A L stick -52 -116
+14565 A L stick -75 -103
+14566 A L stick -94 -85
+14567 A L stick -110 -63
+14568 A L stick -121 -39
+14569 A L stick -126 -13
+14570 A L stick -126 13
+14571 A L stick -121 39
+14572 A L stick -110 63
+14573 A L stick -94 85
+14574 A L stick -75 103
+14575 A L stick -52 116
+14576 A L stick -26 124
+14577 A L stick 0 127
+14578 A L stick -26 124
+14579 A L stick -52 116
+14580 A L stick -75 103
+14581 A L stick -94 85
+14582 A L stick -110 63
+14583 A L stick -121 39
+14584 A L stick -126 13
+14585 A L stick -126 -13
+14586 A L stick -121 -39
+14587 A L stick -110 -63
+14588 A L stick -94 -85
+14589 A L stick -75 -103
+14590 A L stick -52 -116
+14591 A L stick -26 -124
+14592 A L stick 0 -127
+14593 A L stick -26 -124
+14594 A L stick -52 -116
+14595 A L stick -75 -103
+14596 A L stick -94 -85
+14597 A L stick -110 -63
+14598 A L stick -121 -39
+14599 A L stick -126 -13
+14600 A L stick -126 13
+14601 A L stick -121 39
+14602 A L stick -110 63
+14603 A L stick -94 85
+14604 A L stick -75 103
+14605 A L stick -52 116
+14606 A L stick -26 124
+14607 A L stick 0 127
+14608 A L stick -26 124
+14609 A L stick -52 116
+14610 A L stick -75 103
+14611 A L stick -94 85
+14612 A L stick -110 63
+14613 A L stick -121 39
+14614 A L stick -126 13
+14615 A L stick -126 -13
+14616 A L stick -121 -39
+14617 A L stick -110 -63
+14618 A L stick -94 -85
+14619 A L stick -75 -103
+14620 A L stick -52 -116
+14621 A L stick -26 -124
+14622 A L stick 0 -127
+14623 A L stick -26 -124
+14624 A L stick -52 -116
+14625 A L stick -75 -103
+14626 A L stick -94 -85
+14627 A L stick -110 -63
+14628 A L stick -121 -39
+14629 A L stick -126 -13
+14630 A L stick -126 13
+14631 A L stick -121 39

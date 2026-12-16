@@ -1,0 +1,14 @@
+module,symbol,name
+main,fn_8006CCC8,screen2d_init
+main,fn_8006CD20,screen2d_set_size
+main,fn_8006CD2C,screen2d_get_size
+main,fn_8006CD40,screen2d_set_height
+main,fn_8006CD50,screen2d_set_projection
+main,fn_8006CDA8,screen2d_draw
+main,fn_8006CDFC,screen2d_set_fade_color
+main,fn_8006CE1C,screen2d_set_fade_alpha
+main,fn_8006CE44,screen2d_draw_fade
+main,lbl_801A6CA0,s_screen2d_height
+main,lbl_801A6CA4,s_screen2d_width
+main,lbl_801A6CA8,s_screen2d_fade_color
+main,lbl_801A6CAC,s_screen2d_draw_callback

@@ -1,0 +1,157 @@
+# Staff ghost beaten (0.8.0, docs/STATUS.md "Checklist (phase 6)" SG-03): the template of tools/scenario/report_drive.py
+# for a recorded human drive that beats the staff time of MUTE CITY Twist Road (0'59"964) in time attack. Make the test:
+#   python -I tools/scenario/report_drive.py make <report folder> --template tools/scenario/staff_ghost_beaten_template.txt
+#          --out tests/scenarios/staff_ghost_beaten.txt --race-input tests/scenarios/staff_ghost_beaten.race.txt
+# and register it with -DARGS=--race-input;<that file> and POST_CHECK check_rewards.py ta-check.
+# The template chooses Blue Falcon; its "#@balance" line sets the balance slider the report names (a report of a drive
+# build before 0.8.0 has none: the middle, 50, as the drive was asked) at frame 2300: after the boot's game data step,
+# which would replace an earlier value with the saved one, and before the menus leave the machine settings (a menu
+# path that puts the slider back to 50 makes the balance expect line fail; docs/SETTINGS.md). A drive recorded on
+# another controller than 1 needs a template of its own; a drive recorded with another machine needs
+# those menu presses changed first (report_drive.py info names the race's start line). A new game data: "!tickets=25 !staff-ghost=1" (the staff ghost on sale, the price at hand) -> the F-ZERO shop ->
+# ITEMS -> the Twist Road staff ghost bought (flags 07) -> TIME ATTACK -> RUBY CUP -> Twist Road: Y "Load Ghost" ->
+# slot A -> the SELECT GHOST list (the staff ghost first) -> X -> A -> machine select -> the race against the staff
+# ghost with the recorded drive (the race input pins its seeds and frame counter) -> the finish below the staff time:
+# result -> name entry (START, A) -> ranking -> "You acquired 25 Tickets." (the staff ghost beaten: flags 0F) -> the
+# result menu: Retry -> the same race again with the same drive (not pinned: other seeds) -> no notice (the 25 tickets
+# are paid once) -> Quit -> YES -> mode select. Checks: the replayed finish = the recorded one (report_drive.py adds the
+# expect line), "staff result 1" after the first race ("!ghosts"; after Retry the run before is ghost G1 too), the
+# progress (flags 0F and 25 tickets after race 1, the same after race 2), check_rewards.py ta-check over the "!unlocks"
+# prints (the shop: 25 tickets taken; race 1: +25 tickets, flag 08; race 2: nothing). Checked 0.8.0 with a drive that
+# does not beat the staff time (the development pilot's 1'29"993, the notice line left out): both replays finished as
+# recorded, the second one with other seeds too.
+# For a drive that does not beat the staff time leave out the line marked "beaten only".
+# expect-regex: unlocks bought: [^|]*\|[^|]*\|[^|]*\| staff 070000000000000000000000000000000000000000000000000000000000 \|[^|]*\|[^|]*\|[^|]*\|[^|]*\| tickets 0[^0-9]
+# expect-regex: ghosts goal1: count 1 visible 1 plates STAFF \| result 1 \| staff result 1 \| course 1 staff
+# expect-regex: unlocks race1: [^|]*\|[^|]*\|[^|]*\| staff 0f0000000000000000000000000000000000000000000000000000000000 \|[^|]*\|[^|]*\|[^|]*\|[^|]*\| tickets 25[^0-9]
+# expect-regex: ghosts goal2: count 2 visible 1 plates STAFF G1 \| result [0-9] \| staff result [0-9] \| course 1 staff
+# expect-regex: unlocks end: [^|]*\|[^|]*\|[^|]*\| staff 0f0000000000000000000000000000000000000000000000000000000000 \|[^|]*\|[^|]*\|[^|]*\|[^|]*\| tickets 25[^0-9]
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+2100 START
+2110
+2300 !unlock-master-class !tickets=25 !staff-ghost=1 !unlocks=before
+#@balance 2300
+2400 A
+2410
+2450 DOWN
+2460
+2490 DOWN
+2500
+2530 DOWN
+2540
+2600 B
+2610
+2700 DOWN
+2710
+2740 DOWN
+2750
+2800 A
+2810
+3200 RIGHT
+3210
+3250 RIGHT
+3260
+3300 A
+3310
+3820 DOWN
+3830
+3860 DOWN
+3870
+3900 A
+3910
+4250 A
+4260
+4450 B
+4470
+4750 !unlocks=bought
+4770 B
+4780
+5190 B
+5200
+5650 UP
+5660
+5690 UP
+5700
+5730 RIGHT
+5740
+5770 RIGHT
+5780
+5850 A
+5860
+6200 A
+6210
+6450 A
+6460
+6700 Y
+6710
+7350 A
+7360
+7800 X
+7810
+7850 A
+7860
+8000 A
+8010
+8150 A
+8160
+8300 A
+8310
+8450 A
+8460
+8600 A
+#@drive 8800
+F+0 !wait-finish|out
+F+1 !ghosts=goal1
+F+740 A
+F+750
+F+940 START
+F+950
+F+1040 A
+F+1050
+F+1240 A
+F+1250
+F+1540 A  # the 25-ticket notice (beaten only)
+F+1550
+F+1690 !unlocks=race1
+# the result menu (Retry first): A -> the same race again
+F+1840 A
+F+1850
+#@drive F+2100
+F+0 !wait-finish|out
+F+1 !ghosts=goal2
+F+740 A
+F+750
+F+940 START
+F+950
+F+1040 A
+F+1050
+F+1240 A
+F+1250
+# the result menu: UP: Quit -> A -> LEFT: YES -> A -> mode select
+F+1390 UP
+F+1400
+F+1490 A
+F+1500
+F+1640 LEFT
+F+1650
+F+1690 A
+F+1700
+F+1860 !wait-scene=SMD_SEL_MODE
+F+1920 !unlocks=end
+F+2000 !end

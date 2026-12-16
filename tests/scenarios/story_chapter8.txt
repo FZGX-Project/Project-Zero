@@ -1,0 +1,103 @@
+# Story mode, chapter 8 "Secrets of the Champion Belt" (Normal), after boot_to_title.txt, "!unlock-all" and
+# "!tickets=0" (so that the reward shows): STORY -> RIGHT x8: Chapter 8 -> A: the difficulty (NORMAL) -> A: its intro
+# movie (movie/story08A.sfd, about frames 3500-7200) -> "MISSION 8: Win the battle with Deathborn! Reach the goal
+# first to win!" -> A: machine settings -> A: course intro -> the mission (GO about frame 9525): three laps in the lava
+# cave (course 44, the Fire Field background) against Deathborn (RIVAL marker), land mines on the road. The computer
+# drives player 1's machine from GO ("!autopilot": the original's debug keys) and leads; on the final straight it gives
+# the machine back and "!pilot" steers him over the line, first (about frame 17200) -> MISSION CLEAR, clear time -> "You
+# acquired 30 Tickets." -> A -> "Chapter 9 Finale: Enter the Creators has arrived. You can purchase it at the shop." ->
+# A -> the chapter's movie (movie/story08B.sfd, from about frame 18930) -> the chapter select (Chapter 8, about frame
+# 20950; the game data is saved: best time, tickets, chapter 9 for sale) -> B -> mode select (about frame 21180).
+# (Before 2026-10-27 the debug keys gave the machine back on a fixed frame: after the float changes of the day that
+# frame came in the middle of the third lap, the machine stopped without energy and the mission never ended - the test
+# still passed.)
+# The frames after a "!wait-..." line count from that event (src/app/input_script.h): GO, the finish, the movie, the
+# chapter select, the mode select; the run ends with "!end".
+# Checks ("# expect:"): the intro movie and the mission screen, the story race on course 44 against Deathborn, player
+# 1 first over the line, the result of a cleared mission, the chapter's movie after it, the progress ("!unlocks":
+# chapter 8 cleared on Normal, chapter 9 for sale and new, 30 tickets), back in the chapter select, the mode select
+# and the script's end.
+# Run: fzgx --headless --virtual-time --frames 23000 (ctest "scenario_story_chapter8", about 50 s headless).
+# expect: scene: MD_MOVIE / SMD_MOVIE_MPEG (was MD_STORY / SMD_STORY_SEL_SCN)
+# expect: scene: MD_STORY / SMD_STORY_MISSION (was MD_MOVIE / SMD_MOVIE_MPEG)
+# expect-regex: race: start: Story \(kind 5\), course 44 .*, 3 laps, 1 player\(s\), 2 machines
+# expect: race: P1 finished: Blue Falcon (machine 6), place 1 of 2
+# expect: race: state SMD_GAME_RACE_RESULT (was SMD_GAME_RACE)
+# expect: scene: MD_MOVIE / SMD_MOVIE_MPEG (was MD_STORY / SMD_STORY_NEXT)
+# expect-regex: unlocks end: .*cleared 0080 0000 0000 available 0040 new 0040 .*tickets 30
+# expect: scene: MD_STORY / SMD_STORY_SEL_SCN (was MD_MOVIE / SMD_MOVIE_MPEG)
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select: "!unlock-all" (every story chapter on every difficulty, dev_commands.c) -> DOWN, RIGHT: STORY ->
+# the chapter select (Prologue)
+2100 START
+2110
+2300 !unlock-all !tickets=0
+2400 DOWN
+2410
+2450 RIGHT
+2460
+2500 A
+2510
+# RIGHT x8: Chapter 8 -> A: the difficulty (cursor on NORMAL) -> A: the intro movie
+2900 RIGHT
+2910
+2940 RIGHT
+2950
+2980 RIGHT
+2990
+3020 RIGHT
+3030
+3060 RIGHT
+3070
+3100 RIGHT
+3110
+3140 RIGHT
+3150
+3180 RIGHT
+3190
+3240 A
+3250
+3300 A
+3310
+# the mission screen -> machine settings -> course intro: A held from here on
+7950 A
+7960
+8650 A
+8660
+9350 A
+# GO (expected at frame 9525): the computer drives player 1 ("!autopilot", src/app/dev_commands.c: the original's
+# debug keys) and gives the machine back on the final straight, where "!pilot" (src/app/dev_pilot.c) steers him over the
+# line (expected at frame 17195)
+9525 !wait-race !autopilot !pilot
+17195 !wait-finish !autopilot-off !pilot-off
+# MISSION CLEAR -> "You acquired 30 Tickets." (A held since the race: release, then A) -> the chapter 9 notice -> A
+18175
+18275 A
+18285
+18915 A
+18925
+# the chapter's movie (expected at frame 18934), then the chapter select (Chapter 8; expected at frame 20950): the
+# progress, then B -> mode select
+18934 !wait-scene=SMD_MOVIE_MPEG
+20950 !wait-scene=SMD_STORY_SEL_SCN
+21000 !unlocks=end
+21150 B
+21160
+21183 !wait-scene=SMD_SEL_MODE
+21283 !end

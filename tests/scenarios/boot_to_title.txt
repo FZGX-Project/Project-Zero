@@ -1,0 +1,17 @@
+# Boot scenario: logo -> memory card prompt (no save file) -> YES (create the save file)
+# -> name entry: "A", then END -> title
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450

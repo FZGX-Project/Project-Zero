@@ -1,0 +1,6 @@
+# In-game menu UI script (tests/app/check_audio_device.cmake, "!menu=audio_notice_gone.txt" in the middle of a race,
+# after "!audio-device=gone"): the chosen sound card is not connected, so the Audio page says that the default device
+# plays instead (the stream moved to it at the game's last event pump); the menu closes.
+page audio
+expect-audio-notice Not connected now: the default device plays instead.
+close

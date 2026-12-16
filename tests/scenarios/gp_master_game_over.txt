@@ -1,0 +1,104 @@
+# Grand Prix, Ruby Cup, Master class, lost: GAME OVER in race 5 (0.7.0 mega testing: docs/STATUS.md "Checklist (phase
+# 6)" GP-28; ctest scenario_gp_master_game_over, long). boot_to_title.txt, then title -> START -> mode select, where
+# the start state is set -> GRAND PRIX -> DOWN x3: MASTER -> RUBY CUP -> machine Fire Stingray (RIGHT x3) -> cup
+# intro -> the five races (Twist Road, Split Oval, Surface Slide, Loop Cross, Multiplex) -> the cup's results -> GAME
+# OVER -> mode select.
+# The rule this run proves: a GAME OVER gives nothing: the four cups won on Master before (so game_cup_rewards would
+# give AX courses 1-5 and Sounds of BIG BLUE even to a cup not won), races 1-4 won with weak rivals, then in race 5
+# player 1 drives without steering (A held, the computer and the pilot off) until he is out of the race, again after
+# each Retry until the spare machines are used up (the class's one and the bonus ones the weak rivals' knock-outs
+# gave in races 1-4): GAME OVER; the progress after it equals the progress before.
+# How player 1 races: races 1-4 as the won cells ("!autopilot !pilot-resume !rivals-weak=1"); at race 5's countdown
+# "!autopilot-off !pilot-off" and A held 290 frames of every 300 without steering: he falls off the course (or the
+# walls take his energy) -> out of the race -> the failed result's menu: A = Retry (a spare machine used) -> the same
+# until none is left -> no menu: A -> GAME OVER -> A -> mode select.
+# Start (development commands at the mode select): !unlock-master-class !cup-cleared=3-0 !cup-cleared=3-1
+# !cup-cleared=3-2 !cup-cleared=3-3.
+# Checks: the progress before the cup and after the GAME OVER (exact: the same; POST_CHECK check_rewards.py check
+# --game-over), the five race starts (the original's courses, the class), races 1-4's results at their result
+# screens, player 1 out of the race twice in race 5, the restart, GAME OVER, the mode select, the script's end.
+# expect: unlocks before: cups 00 00 00 0f diamond 0 master 1 | story unlocked 8000 0000 0000 cleared 0000 0000 0000 available 0000 new 0000 | movies 00000000000 | staff 000000000000000000000000000000000000000000000000000000000000 | parts avail 2022202500186200 0000000000000029 | pilots avail 000000003fffff8b | ax 00000000 ax_avail 00000000 | rewards 00000000 | tickets 0
+# expect: unlocks end: cups 00 00 00 0f diamond 0 master 1 | story unlocked 8000 0000 0000 cleared 0000 0000 0000 available 0000 new 0000 | movies 00000000000 | staff 000000000000000000000000000000000000000000000000000000000000 | parts avail 2022202500186200 0000000000000029 | pilots avail 000000003fffff8b | ax 00000000 ax_avail 00000000 | rewards 00000000 | tickets 0
+# expect-regex: race: state SMD_GAME_RACE_START \(was [A-Z_]+\): Grand Prix \(kind 1\), Ruby Cup race 1, course 1 .Twist Road., Master class
+# expect-regex: race: state SMD_GAME_RACE_START \(was [A-Z_]+\): Grand Prix \(kind 1\), Ruby Cup race 2, course 16 .Split Oval., Master class
+# expect-regex: race: state SMD_GAME_RACE_START \(was [A-Z_]+\): Grand Prix \(kind 1\), Ruby Cup race 3, course 26 .Surface Slide., Master class
+# expect-regex: race: state SMD_GAME_RACE_START \(was [A-Z_]+\): Grand Prix \(kind 1\), Ruby Cup race 4, course 8 .Loop Cross., Master class
+# expect-regex: race: state SMD_GAME_RACE_START \(was [A-Z_]+\): Grand Prix \(kind 1\), Ruby Cup race 5, course 5 .Multiplex., Master class
+# expect-regex: race: state SMD_GAME_RACE_START \(was SMD_GAME_COURSE_VIEW\): Grand Prix \(kind 1\), Ruby Cup race 5.*spares race5: [1-9][0-9]* ko.*race: P1 out of the race: .*race: state SMD_GAME_RACE_START \(was SMD_GAME_FAIL_RESULT\): Grand Prix \(kind 1\), Ruby Cup race 5.*race: P1 out of the race: .*race: state SMD_GAME_OVER \(was SMD_GAME_FAIL_RESULT\)
+# expect: spares game-over: 0 ko
+# expect: spares start: 1 ko
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select (cursor on GRAND PRIX): the start state, the progress before
+2100 START
+2110
+2300 !unlock-master-class !cup-cleared=3-0 !cup-cleared=3-1 !cup-cleared=3-2 !cup-cleared=3-3 !unlocks=before
+# GRAND PRIX -> the class popup (cursor on NOVICE): 3 x DOWN -> the cup (cursor on RUBY CUP)
+2400 A
+2410
+2450 DOWN
+2460
+2490 DOWN
+2500
+2530 DOWN
+2540
+2650 A
+2660
+3050 A
+3060
+# machine select (cursor on Blue Falcon): 3 x RIGHT to Fire Stingray -> cup intro -> course screen -> machine settings
+3260 RIGHT
+3270
+3300 RIGHT
+3310
+3340 RIGHT
+3350
+3380 A
+3390 !autopilot !pilot-resume !rivals-weak=1
+4100 A
+4110
+# from the first course intro on: A pressed 20 frames out of every 300 (menus, results, "Proceed to Next", the failed
+# result's Retry; ignored in the races)
+4800 A:20/300
+5732 !wait-countdown
+5832 !spares=start
+11172 !wait-scene=SMD_GAME_RACE_RESULT
+11172 !results=race1
+13532 !wait-countdown
+19048 !wait-scene=SMD_GAME_RACE_RESULT
+19048 !results=race2
+21332 !wait-countdown
+29839 !wait-scene=SMD_GAME_RACE_RESULT
+29839 !results=race3
+32132 !wait-countdown
+40982 !wait-scene=SMD_GAME_RACE_RESULT
+40982 !results=race4
+# race 5: the computer and the pilot off, A held 290 frames of every 300 without steering (a press every 300
+# frames for the menus): from GO into the walls or off the course until out of the race; the failed result's
+# menu (Retry, Settings, Quit): A = Retry, a spare machine used; again until no spare machine is left (the
+# weak rivals' knock-outs in races 1-4 gave bonus spare machines: game.c gives one for five knock-outs in a
+# race, so their count is the race's, not fixed here); then no menu: A -> GAME OVER -> A -> mode select
+43232 !wait-countdown
+43233 !autopilot-off !pilot-off !spares=race5
+43233 A:290/300
+56765 !wait-scene=SMD_GAME_OVER
+56765 !spares=game-over
+56766 A:20/300
+57099 !wait-scene=SMD_SEL_MODE
+57109 !unlocks=end !progress=end
+57119 !end

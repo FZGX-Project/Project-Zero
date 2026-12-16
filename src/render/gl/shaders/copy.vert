@@ -1,0 +1,12 @@
+// OpenGL 4.1 core version of src/render/shaders/copy.vert (the Vulkan backend's): the same code with GL declarations
+// (docs/RENDERER.md "OpenGL backend"). A change to src/render/shaders/copy.vert needs the same change here; then record
+// the new SHA-256 of the Vulkan file in adapted_from.txt (ctest render_gl_shader_sync).
+// Full-target triangle for EFB copies; v_uv covers [0, 1] over the target. (GL clears the EFB with glClear: no depth
+// from push constants here.)
+#version 410 core
+out vec2 v_uv;
+void main() {
+  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+  v_uv = p;
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}

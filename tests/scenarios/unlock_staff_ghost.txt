@@ -1,0 +1,91 @@
+# Staff ghost unlocked in time attack (docs/STATUS.md "Unlock conditions"): a time attack race finished less than 10 s
+# slower than the course's staff ghost puts that staff ghost on sale in the F-ZERO shop and gives 10 tickets (game.c
+# game_record_time_attack, main_rel 0x31C3C; ghost.c ghost_is_near_staff_time, 0xF2338). boot_to_title.txt, then title
+# -> START -> mode select: "!unlock-master-class" (src/app/dev_commands.c; normally three Expert cups) -> GRAND PRIX ->
+# the class popup: DOWN x3 to MASTER -> B (the popup closes; the class stays chosen, g_race_setup.race_class) -> RIGHT x2:
+# TIME ATTACK -> A, A (time attack) -> RUBY CUP -> MUTE CITY Twist Road -> machine: RIGHT x3 Fire Stingray (Samurai
+# Goroh) -> machine settings -> course intro -> race. The computer drives player 1 ("!autopilot", the original's debug
+# keys) at the level of the class chosen last (enemy_ctrl.c: the computer's level is RaceSetup.race_class, here 3: master,
+# which also boosts) and gives the machine back on the final straight: FINISH 1'08"934 (laps 26"706, 21"849,
+# 20"379), the staff ghost's time is 0'59"964, so anything below 1'09"964 counts. Result screen -> A -> name entry
+# START, A -> ranking A -> "You acquired 10 Tickets." -> A -> "Twist Road Staff Ghosts have arrived. You can purchase
+# them at the shop." -> A -> the result menu (about frame 11300).
+# "!unlocks=LABEL" prints the progress: GameProgress.staff_ghost_flags (two hexadecimal digits per course, Twist Road
+# first) 00 -> 01 (GHOST_STAFF_FLAG_AVAILABLE), tickets 0 -> 10.
+# expect: unlocks before: cups 00 00 00 00 diamond 0 master 1 | story unlocked 8000 0000 0000 cleared 0000 0000 0000 available 0000 new 0000 | movies 00000000000 | staff 000000000000000000000000000000000000000000000000000000000000 |
+# expect: unlocks after: cups 00 00 00 00 diamond 0 master 1 | story unlocked 8000 0000 0000 cleared 0000 0000 0000 available 0000 new 0000 | movies 00000000000 | staff 010000000000000000000000000000000000000000000000000000000000 |
+# expect-regex: unlocks before: .* tickets 0
+# expect-regex: unlocks after: .* tickets 10
+# Run: fzgx --headless --virtual-time --frames 11300 (ctest "scenario_unlock_staff_ghost", about 30 s headless).
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+2100 START
+2110
+# mode select: the Master class (a precondition only), GRAND PRIX -> class popup: DOWN x3 (MASTER) -> B
+2300 !unlock-master-class !unlocks=before
+2400 A
+2410
+2450 DOWN
+2460
+2490 DOWN
+2500
+2530 DOWN
+2540
+2600 B
+2610
+# RIGHT x2: TIME ATTACK -> A -> A (time attack) -> A: RUBY CUP -> A: Twist Road -> RIGHT x3: Fire Stingray -> A
+2700 RIGHT
+2710
+2740 RIGHT
+2750
+2800 A
+2810
+2950 A
+2960
+3100 A
+3110
+3350 A
+3360
+3450 RIGHT
+3460
+3490 RIGHT
+3500
+3530 RIGHT
+3540
+3570 A
+3580
+# machine settings -> course intro (A held from here) -> the computer drives
+3800 A
+3810
+3950 A
+3960
+4100 A
+4200 !autopilot
+# FINISH (about frame 9260) -> result -> name entry (START, A) -> ranking -> the notices
+9900
+10000 A
+10010
+10200 START
+10210
+10300 A
+10310
+10500 A
+10510
+10800 A
+10810
+11100 A
+11110
+11250 !unlocks=after

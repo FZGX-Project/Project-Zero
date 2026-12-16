@@ -1,0 +1,69 @@
+# Another memory card's game data is no choice of the player, the player's Normal after it is
+# (docs/WIDESCREEN.md "The game's Wide Screen option"; tests/app/run_launcher.cmake "aspect_other_card"): a
+# player's first start on a new memory card (slot A: the folder card_x) in which the launcher chose 21:9 - the game
+# switches its Wide Screen option on at the end of the card check -, then boot_to_title.txt, title -> START -> mode
+# select: the in-game menu (menu_card_a.txt) puts another card into slot A (the folder card_a, game data in Normal)
+# -> DOWN DOWN RIGHT to OPTIONS -> DOWN: Memory Card -> DOWN: Manage Game Data -> A: Load Game Data: the other card's
+# game data (Normal) is loaded -> A: applied (the picture is 4:3 again); the request stays -> B: the options -> DOWN:
+# Screen Mode, which shows Normal (the game data's mode) -> RIGHT A (Wide Screen set) LEFT A (Normal set) -> B: no
+# "Save changes?" (the game data says Normal): the page is left with Normal, the player's choice, so the request is
+# dropped and the next start stays 4:3. About 4900 frames.
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select (cursor on GRAND PRIX): the in-game menu puts the other card into slot A
+2100 START
+2110
+2350 !menu=menu_card_a.txt
+# DOWN, DOWN, RIGHT: OPTIONS -> DOWN: Memory Card
+2400 DOWN
+2410
+2440 DOWN
+2450
+2480 RIGHT
+2490
+2560 A
+2570
+2800 DOWN
+2810
+2900 A
+2910
+# the memory card menu: DOWN: Manage Game Data -> A; its menu on Load Game Data -> A: loaded -> A: applied
+3100 DOWN
+3110
+3200 A
+3210
+3400 A
+3410
+3650 A
+3660
+# the memory card menu -> B: the options (cursor on Memory Card) -> DOWN: Screen Mode -> A
+3850 B
+3860
+4050 DOWN
+4060
+4100 A
+4110
+# Screen Mode (Normal): RIGHT A (Wide Screen set), LEFT A (Normal set), B: left without a question
+4300 RIGHT
+4310
+4350 A
+4360
+4450 LEFT
+4460
+4500 A
+4510
+4650 B
+4660

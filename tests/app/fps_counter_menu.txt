@@ -1,0 +1,7 @@
+# The in-game menu's part of tests/app/fps_counter.txt (the UI script of "!menu=FILE"): the Graphics page's frame-rate
+# counter gets the detail "FPS only" and the bottom-left corner (applied at once, saved when the menu closes).
+page graphics
+click graphics.fps_counter.fps
+click graphics.fps_counter.corner
+click graphics.fps_counter.corner.2
+close

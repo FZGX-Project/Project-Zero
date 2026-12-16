@@ -1,0 +1,119 @@
+# Grand Prix, AX Cup, Expert class, won (0.7.0 mega testing: docs/STATUS.md "Checklist (phase 6)" GP-20; ctest
+# scenario_gp_ax_expert, long). boot_to_title.txt, then title -> START -> mode select, where the start state is set
+# -> GRAND PRIX -> DOWN x2: EXPERT -> RIGHT x4: AX CUP -> machine Fire Stingray (RIGHT x3) -> cup intro -> the five
+# races (Screw Drive, Meteor Stream, Cylinder Wave, Thunder Road, Spiral) -> the winner ceremony (MD_WINNING) -> the
+# interview (MD_INTERVIEW) -> the notices -> mode select.
+# How player 1 wins: "!autopilot" (the computer drives his machine at the class's level, src/app/dev_commands.c),
+# "!pilot-resume" (the pilot steers him over the line, then gives controller 1 back to the A pulse), "!rivals-weak=1"
+# (the rivals have at most 1 energy and drop out at the first hit; the ranking, the points and the rewards stay the
+# game's own: game.c game_calc_total_ranking, game_cup_rewards); A pulsed 20 frames of every 300 through the menus.
+# The frames after a "!wait-..." line count from that event (src/app/input_script.h).
+# The rule this cell proves: the AX cup on Expert with Ruby, Sapphire and Emerald marked won on Expert: the reward
+# level 5 (23, 36, 60 at once), Sonic Oval, and the Master class (an Expert win with the three Expert cups); 42
+# tickets.
+# Start (development commands at the mode select): !unlock-diamond-cup !ax-course=1 !ax-course=2 !ax-course=3
+# !ax-course=4 !ax-course=5 !cup-cleared=2-0 !cup-cleared=2-1 !cup-cleared=2-2. The exact progress lines below were
+# computed by tests/scenarios/check_rewards.py expect from the rules before the first run (given: the Master class,
+# 42 tickets, part 23, part 36, part 60, AX course 0).
+# Checks: the progress before and after the cup (exact), the five race starts (the original's courses in order, the
+# class), player 1 over the line five times, the spare machines of the class, each race's results at its result
+# screen ("!results=raceN") and after the cup ("!results=end": POST_CHECK check_rewards.py check --won: the race
+# points, totals, total ranking and the rewards), the ceremony, the interview, the mode select, no GAME OVER, the
+# script's end.
+# expect: unlocks before: cups 00 00 07 00 diamond 1 master 0 | story unlocked 8000 0000 0000 cleared 0000 0000 0000 available 0000 new 0000 | movies 00000000000 | staff 000000000000000000000000000000000000000000000000000000000000 | parts avail 2022202500186200 0000000000000029 | pilots avail 000000003fffff8b | ax 7c000000 ax_avail 00000000 | rewards 00000000 | tickets 0
+# expect: unlocks end: cups 00 00 17 00 diamond 1 master 1 | story unlocked 8000 0000 0000 cleared 0000 0000 0000 available 0000 new 0000 | movies 00000000000 | staff 000000000000000000000000000000000000000000000000000000000000 | parts avail 3022203500986200 0000000000000029 | pilots avail 000000003fffff8b | ax 7c000000 ax_avail 80000000 | rewards 00000000 | tickets 42
+# expect-regex: race: state SMD_GAME_RACE_START \(was [A-Z_]+\): Grand Prix \(kind 1\), AX Cup race 1, course 31 .Screw Drive., Expert class
+# expect-regex: race: state SMD_GAME_RACE_START \(was [A-Z_]+\): Grand Prix \(kind 1\), AX Cup race 2, course 32 .Meteor Stream., Expert class
+# expect-regex: race: state SMD_GAME_RACE_START \(was [A-Z_]+\): Grand Prix \(kind 1\), AX Cup race 3, course 33 .Cylinder Wave., Expert class
+# expect-regex: race: state SMD_GAME_RACE_START \(was [A-Z_]+\): Grand Prix \(kind 1\), AX Cup race 4, course 34 .Thunder Road., Expert class
+# expect-regex: race: state SMD_GAME_RACE_START \(was [A-Z_]+\): Grand Prix \(kind 1\), AX Cup race 5, course 35 .Spiral., Expert class
+# expect-regex: race: P1 finished: Fire Stingray \(machine 4\), place [0-9]+ of 30.*race: P1 finished: Fire Stingray \(machine 4\), place [0-9]+ of 30.*race: P1 finished: Fire Stingray \(machine 4\), place [0-9]+ of 30.*race: P1 finished: Fire Stingray \(machine 4\), place [0-9]+ of 30.*race: P1 finished: Fire Stingray \(machine 4\), place [0-9]+ of 30
+# expect: spares start: 3 ko
+# expect: script: scene=MD_WINNING
+# expect: script: scene=MD_INTERVIEW
+# expect: script: scene=SMD_SEL_MODE
+# expect-not: race: state SMD_GAME_OVER
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select (cursor on GRAND PRIX): the start state, the progress before
+2100 START
+2110
+2300 !unlock-diamond-cup !ax-course=1 !ax-course=2 !ax-course=3 !ax-course=4 !ax-course=5 !cup-cleared=2-0
+2300 !cup-cleared=2-1 !cup-cleared=2-2 !unlocks=before
+# GRAND PRIX -> the class popup (cursor on NOVICE): 2 x DOWN -> the cup (cursor on RUBY CUP): 4 x RIGHT
+2400 A
+2410
+2450 DOWN
+2460
+2490 DOWN
+2500
+2650 A
+2660
+2900 RIGHT
+2910
+2940 RIGHT
+2950
+2980 RIGHT
+2990
+3020 RIGHT
+3030
+3050 A
+3060
+# machine select (cursor on Blue Falcon): 3 x RIGHT to Fire Stingray -> the computer drives player 1 in every race,
+# the pilot steers him
+# over the line, the rivals have at most 1 energy -> cup intro -> course screen -> machine settings
+3260 RIGHT
+3270
+3300 RIGHT
+3310
+3340 RIGHT
+3350
+3380 A
+3390 !autopilot !pilot-resume !rivals-weak=1
+4100 A
+4110
+# from the first course intro on: A pressed 20 frames out of every 300 (course intros, the results and standings
+# after each race, "Proceed to Next", the next course screen and machine settings, the ceremony, the interview,
+# the notices; ignored in the races and given back by "!pilot-resume" after each)
+4800 A:20/300
+# each race: its countdown (the spare machines at the first), then its result screen (SMD_GAME_RACE_RESULT: the
+# results as stored at the race's end, before the next course overwrites the placings; a race lost and raced
+# again counts once, its result is the one after the restart)
+5728 !wait-countdown
+5828 !spares=start
+11401 !wait-scene=SMD_GAME_RACE_RESULT
+11401 !results=race1
+13828 !wait-countdown
+22341 !wait-scene=SMD_GAME_RACE_RESULT
+22341 !results=race2
+24628 !wait-countdown
+33700 !wait-scene=SMD_GAME_RACE_RESULT
+33700 !results=race3
+36028 !wait-countdown
+51489 !wait-scene=SMD_GAME_RACE_RESULT
+51489 !results=race4
+53728 !wait-countdown
+71039 !wait-scene=SMD_GAME_RACE_RESULT
+71039 !results=race5
+# the cup won: the winner ceremony, the cup results as the rewards ranked them, the interview
+72033 !wait-scene=MD_WINNING
+72033 !results=end
+72332 !wait-scene=MD_INTERVIEW
+# the notices -> mode select: the progress, end
+75410 !wait-scene=SMD_SEL_MODE
+75420 !unlocks=end !progress=end
+75430 !end

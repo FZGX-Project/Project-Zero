@@ -1,0 +1,11 @@
+# The window passes in a real window (ctest app_window_passes, + _gl; docs/RENDERER.md "The window's picture"): the
+# boot in a window that is never shown (FZGX_HIDDEN_WINDOW=1), started with --scaling area --sharpening 50
+# --brightness 20, so that every present draws the picture with the window passes into the swapchain image (Vulkan:
+# their pipelines made by the pipeline worker for the swapchain's format and for the sharpening's intermediate image)
+# or into the presenter's image (OpenGL: their program made on the game thread's context); the picture of the window is
+# written at frame 300 ("!window-dump=boot", render.h read_window_rgba).
+# Run: FZGX_HIDDEN_WINDOW=1 fzgx --virtual-time --null-audio --frames 400 --scaling area --sharpening 50
+#      --brightness 20 --input tests/app/window_passes.txt
+# expect: script: end
+300 !window-dump=boot
+390 !window-dump=last !end

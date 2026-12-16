@@ -1,0 +1,104 @@
+# Staff ghosts of the EMERALD CUP put on sale by time attacks (0.8.0, docs/STATUS.md "Checklist (phase 6)" SG-01): Intersection (10, Fire Stingray).
+# A time attack less than 10 s slower than the course's staff ghost puts that staff ghost on sale in the F-ZERO shop
+# and gives 10 tickets (game.c game_record_time_attack, main_rel 0x31C3C; ghost.c ghost_is_near_staff_time 0xF2338;
+# the notices give them). A new game data (boot_to_title.txt) -> mode select: "!unlock-master-class" -> GRAND PRIX
+# -> the class popup: DOWN x3 (MASTER) -> B (the class stays chosen: the computer's level for player 1, as
+# unlock_staff_ghost.txt does) -> TIME ATTACK -> EMERALD CUP -> the course -> the machine -> machine settings -> course
+# intro -> the computer drives player 1 from GO ("!autopilot") -> the finish within 10 s of the staff time -> result
+# -> name entry (START, A) -> ranking -> "You acquired 10 Tickets." -> "... Staff Ghosts have arrived. You can
+# purchase them at the shop." -> the result menu: UP: Quit -> LEFT: YES -> mode select.
+# The first race is the measuring run of the ghost tests (its menus moved 23 frames later), so its time is the one measured there.
+# Checks: each race finished, the progress after each race's notices ("!unlocks"): the course's staff ghost on sale
+# (flag 01) and 10 tickets more, by the rules (tests/scenarios/check_rewards.py ta-check, POST_CHECK: each print
+# against the one before it), the mode select at the end.
+# Run: ctest scenario_staff_unlock_emerald (FRAMES 38840 is only the limit; the script ends at its "!end").
+# expect-regex: unlocks before: [^|]*\|[^|]*\|[^|]*\| staff 000000000000000000000000000000000000000000000000000000000000 \|[^|]*\|[^|]*\|[^|]*\|[^|]*\| tickets 0[^0-9]
+# expect-regex: unlocks end: [^|]*\|[^|]*\|[^|]*\| staff 000000000000000000000000000100000000000000000000000000000000 \|[^|]*\|[^|]*\|[^|]*\|[^|]*\| tickets 10[^0-9]
+# expect-regex: race: P1 finished: Fire Stingray \(machine 
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+2100 START
+2110
+2323 !unlock-master-class !unlocks=before
+2423 A
+2433
+2473 DOWN
+2483
+2513 DOWN
+2523
+2553 DOWN
+2563
+2623 B
+2633
+2723 RIGHT
+2733
+2763 RIGHT
+2773
+2823 A
+2833
+2973 A
+2983
+3043 RIGHT
+3053
+3083 RIGHT
+3093
+3273 A
+3283
+3473 RIGHT
+3483
+3823 A
+3833
+3923 RIGHT
+3933
+3963 RIGHT
+3973
+4003 RIGHT
+4013
+4083 A
+4093
+4273 A
+4283
+4423 A
+4433
+4573 A
+4673 !autopilot
+14812 !wait-finish
+15452
+15552 A
+15562
+15752 START
+15762
+15852 A
+15862
+16052 A
+16062
+16352 A
+16362
+16652 A
+16662
+16802 !car=end !unlocks=end
+16952 UP
+16962
+17052 A
+17062
+17202 LEFT
+17212
+17252 A
+17262
+17285 !wait-scene=SMD_SEL_MODE
+17385 !end

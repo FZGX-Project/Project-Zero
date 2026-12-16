@@ -1,0 +1,71 @@
+# The texture options switched during a race (0.4.0; docs/RENDERER.md "Texture options"; ctests
+# scenario_texture_options_live*): post_smoothing.txt with "!texture-filter=", "!anisotropic=" and
+# "!texture-sharpness=" (src/app/main.cpp, as the in-game menu changes the settings): Nearest from frame 5045, 16x
+# anisotropic filtering (the game's filters) from 5075, sharpness +4 (the game's anisotropic filtering) from 5105, each
+# 5 frames away from the dumped frames. check_texture_options.cmake: the race frames dumped between the switches equal
+# the frames of the runs with the same option for the whole run, and the game (sound, memory card) is that of the run
+# without options. The "!expect-..." lines print what the renderer runs (the anisotropic count limited by the GPU).
+# expect: race: start: Practice (kind 3), course 25
+# expect: race: state SMD_GAME_RACE (was SMD_GAME_RACE_START)
+# expect-regex: car running: speed [1-9][0-9]+\.[0-9] lap 0
+# expect: texture filter in use: nearest
+# expect: texture filter in use: game
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select: unlock everything, DOWN to PRACTICE -> cup: three times RIGHT to DIAMOND CUP -> course
+2100 START
+2110
+2300 !unlock-all
+2400 DOWN
+2410
+2450 A
+2460
+2750 RIGHT
+2760
+2790 RIGHT
+2800
+2830 RIGHT
+2840
+2900 A
+2910
+# course select (cursor on COSMO TERMINAL Trident): RIGHT -> SAND OCEAN Lateral Shift
+3100 RIGHT
+3110
+3150 A
+3160
+# machine select (Blue Falcon) -> machine settings -> practice options (cursor on OK)
+3300 A
+3310
+3450 A
+3460
+3600 A
+3610
+# course intro -> countdown -> race: accelerate
+3800 A
+# GO (expected at frame 5023): the machine runs; the texture options switched three times
+5023 !wait-race
+5045 !texture-filter=nearest
+5046 !expect-texture-filter=nearest
+5075 !texture-filter=game
+5075 !anisotropic=16x
+5076 !expect-texture-filter=game
+5077 !expect-anisotropic
+5093 !car=running
+5105 !anisotropic=game
+5105 !texture-sharpness=4
+5106 !expect-anisotropic=game
+5130 !end

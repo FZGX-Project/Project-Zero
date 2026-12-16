@@ -1,0 +1,52 @@
+# The game's own Normal (4:3) wins over a pending Wide Screen request
+# (docs/WIDESCREEN.md "The game's Wide Screen option"; tests/app/run_launcher.cmake "aspect_normal"): a player's first
+# start on a new memory card in which the launcher chose 21:9 - the game switches its Wide Screen option on at the end
+# of the card check (its game data, saved before the switch, still says Normal) -, then boot_to_title.txt, title ->
+# START -> mode select: DOWN DOWN RIGHT to OPTIONS -> DOWN DOWN: Screen Mode, which shows Wide Screen (the game
+# data's mode) -> LEFT (Normal) A (set: the picture is 4:3 at once) -> B: "Save changes?" YES -> saved -> B -> mode
+# select. The request is dropped from settings.ini when the game data goes back to Normal, so the next start stays
+# 4:3. About 3900 frames.
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select (cursor on GRAND PRIX): DOWN, DOWN, RIGHT: OPTIONS -> DOWN DOWN: Screen Mode
+2100 START
+2110
+2400 DOWN
+2410
+2440 DOWN
+2450
+2480 RIGHT
+2490
+2560 A
+2570
+2800 DOWN
+2810
+2840 DOWN
+2850
+2900 A
+2910
+# Screen Mode (Wide Screen): LEFT (Normal), A (set), B ("Save changes?"), A (YES: saved)
+3100 LEFT
+3110
+3150 A
+3160
+3300 B
+3310
+3400 A
+3410
+# the options' menu -> B: mode select
+3700 B
+3710

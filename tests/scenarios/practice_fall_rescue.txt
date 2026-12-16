@@ -1,0 +1,154 @@
+# Practice mishaps: spin and side attacks, falling off the course (the practice mode's rescue), Retry from the result
+# menu, Quit in the middle of a race. boot_to_title.txt, then title -> START -> PRACTICE -> SAPPHIRE CUP -> four times
+# RIGHT: MUTE CITY Serial Gaps -> machine Fire Stingray -> machine settings -> practice options (CPU 03, LAP(S) 01, as
+# practice_big_blue.txt) -> course intro -> a one-lap race against three computer rivals (GO about frame 5823).
+# - Player 1 holds A; right after GO: Z with the stick out = spin attack (the machine turns round once), then L, L and
+#   R, R (two taps of the same side within the tap window) = side attacks (the machine jumps sideways).
+# - "!autopilot" (src/app/dev_commands.c: the original's debug keys) lets the computer drive; before the big jump over
+#   the city (6150 units into the lap: "!wait-at=0-6150", src/app/input_script.h) the machine comes back to player 1
+#   ("!debug-keys-return") with the stick full left: the machine misses the landing and falls into the city ("!car=
+#   falling": far below the course). Practice races keep every machine in the race (no "RETIRED"): a UFO comes down
+#   with blue arcs and puts the machine back on the course (about 380 frames after the hand-back; with at least half of
+#   its energy). The computer drives again ("!autopilot" 450 frames after the hand-back) and gives the machine back on
+#   the final straight, where player 1 crosses the line holding A (FINISH expected at frame 8968).
+# - The "time" result -> A -> practice ranking -> A -> menu (Retry, Settings, Select Course, Quit) -> A: Retry (no
+#   question) -> the race again (GO about frame 11323).
+# - START -> UP (Quit) -> A -> "Quitting the race. Is this OK?" -> LEFT, A: YES -> mode select (about frame 11773) ->
+#   "!end".
+# The frames after a "!wait-..." line count from that event (input_script.h): GO, the point before the jump, the
+# finish, the mode select.
+# Checks ("# expect:"): the practice race on Serial Gaps, the fall (the machine far below the course), no retirement,
+# player 1 finished (any place of 4), the result, the restart from the result menu, the mode select and the script's
+# end.
+# Run: fzgx --headless --virtual-time --frames 13500 (ctest "scenario_practice_fall_rescue").
+# expect: race: start: no records (attract race, replay, practice) (kind 6), course 3
+# expect-regex: car falling: speed [0-9.]+ lap 0 distance [0-9.]+ height -[1-9][0-9][0-9]
+# expect-not: race: P1 out of the race
+# expect-regex: race: P1 finished: Fire Stingray \(machine 4\), place [1-4] of 4
+# expect: race: state SMD_GAME_RACE_RESULT (was SMD_GAME_RACE)
+# expect: race: state SMD_GAME_RACE_START (was SMD_GAME_RACE_RESULT)
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select: DOWN to PRACTICE -> cup: RIGHT to SAPPHIRE CUP -> course: four times RIGHT to Serial Gaps
+2100 START
+2110
+2400 DOWN
+2410
+2450 A
+2460
+2750 RIGHT
+2760
+2800 A
+2810
+2900 RIGHT
+2910
+2930 RIGHT
+2940
+2960 RIGHT
+2970
+2990 RIGHT
+3000
+3100 A
+3110
+# machine select: three times RIGHT to Fire Stingray -> machine settings -> A: practice options
+3350 RIGHT
+3360
+3390 RIGHT
+3400
+3430 RIGHT
+3440
+3550 A
+3560
+3800 A
+3810
+# practice options: CPU 03, LAP(S) 01, OK (see practice_big_blue.txt)
+4150 UP
+4160
+4200 RIGHT
+4210
+4240 RIGHT
+4250
+4280 RIGHT
+4290
+4320 UP
+4330
+4360 UP
+4370
+4400 RIGHT
+4410
+4440 DOWN
+4450
+4480 DOWN
+4490
+4520 DOWN
+4530
+4560 DOWN
+4570
+4600 A
+4610
+# course intro, countdown, race: accelerate; spin attack (Z, stick out), side attacks (L L, R R)
+5600 A
+# GO (expected at frame 5823)
+5823 !wait-race
+5840 A Z stick -100 0
+5850 A
+5870 A L
+5875 A
+5880 A L
+5885 A
+5900 A R
+5905 A
+5910 A R
+5915 A
+# the computer drives; before the jump over the city (expected at frame 7528) player 1 drives again, stick full left:
+# falls, UFO rescue
+5960 !autopilot
+6500 !car=serial-gaps
+7528 !wait-at=0-6150 !autopilot-off
+7530 P2:X !debug-keys-return
+7531 !debug-keys-off
+7532 A stick -128 0
+7540 P2:stick 0 0
+7700 A !car=falling
+# back on the course: the computer drives again; final straight: player 1 crosses the line holding A
+7980 !autopilot
+# FINISH (expected at frame 8968; the frames below count from it)
+8968 !wait-finish !autopilot-off
+9000
+# time result -> practice ranking -> menu: Retry -> the race again
+9800 A
+9810
+10200 A
+10210
+10900 A
+10910
+11200 A
+# pause -> UP: Quit -> "Quitting the race. Is this OK?" -> YES -> mode select
+11500 START
+11510
+11560 UP
+11570
+11620 A
+11630
+11680 LEFT
+11690
+11740 A
+11750
+# mode select (about frame 11773); the end
+11773 !wait-scene=SMD_SEL_MODE
+11900 !end

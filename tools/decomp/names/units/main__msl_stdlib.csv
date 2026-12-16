@@ -1,0 +1,4 @@
+module,symbol,name
+main,fn_80082908,msl_rand
+main,lbl_801A6638,g_msl_rand_next
+main,fn_8008279C,msl_qsort

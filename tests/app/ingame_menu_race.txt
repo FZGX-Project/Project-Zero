@@ -1,0 +1,60 @@
+# The in-game menu's checks (docs/SETTINGS.md "Tests"; ctest app_ingame_menu, tests/app/check_ingame_menu.cmake): the
+# first part of tests/scenarios/title_to_race.txt - boot_to_title.txt, then title -> TIME ATTACK -> RUBY CUP -> CASINO
+# PALACE Split Oval -> Blue Falcon -> the race, the computer driving player 1 ("!autopilot") - and "!end" in the
+# middle of the first lap. The lines marked "# MENU-n" only print the controllers ("!pad"): check_ingame_menu.cmake
+# makes its runs' scripts from this one by adding commands there (the in-game menu with a UI script: "!menu=FILE",
+# the host's keyboard: "!host=1", "!keys=..."), so every run plays the same frames.
+# Run: fzgx --headless --virtual-time --frames 5100 --input tests/app/ingame_menu_race.txt (about 15 s).
+# expect: race: start: Time Attack (kind 2), course 16
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select -> TIME ATTACK (popup: TIME ATTACK) -> RUBY CUP -> course: RIGHT -> Split Oval
+2100 START
+2110
+2400 RIGHT
+2410
+2440 RIGHT
+2450
+2500 A
+2510
+2650 A
+2660
+2800 A
+2810
+2950 RIGHT
+2960
+3050 A
+3060
+# machine select, machine settings (the extra presses fall on screen transitions)
+3200 A
+3210
+3350 A
+3360
+3500 A
+3510
+3650 A
+3660
+# course intro, countdown (about frame 3960-4140), race: accelerate; the computer drives player 1's machine
+3800 A
+3810 !autopilot
+# the race runs: the in-game menu's runs add their commands to these lines
+4400 !pad=m1 # MENU-1
+4410 !pad=m2 # MENU-2
+4440 !pad=m3 # MENU-3
+4450 !pad=m4 # MENU-4
+4480 !pad=m5 # MENU-5
+5000 !end

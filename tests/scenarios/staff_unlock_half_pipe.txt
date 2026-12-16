@@ -1,0 +1,108 @@
+# Staff ghost of Half Pipe put on sale by a time attack (0.8.0, docs/STATUS.md "Checklist (phase 6)" SG-01): Half Pipe (9, Fat Shark).
+# A time attack less than 10 s slower than the course's staff ghost puts that staff ghost on sale in the F-ZERO shop
+# and gives 10 tickets (game.c game_record_time_attack, main_rel 0x31C3C; ghost.c ghost_is_near_staff_time 0xF2338;
+# the notices give them). None of the four starter machines gets there with the computer driving; Fat Shark does
+# (2'57"383). A new game data (boot_to_title.txt) -> mode select: "!unlock-all"
+# (every machine; the staff ghost flags stay as they are) "!tickets=0" -> GRAND PRIX -> the class popup:
+# DOWN x3 (MASTER) -> B (the class stays chosen: the computer's level for player 1, as unlock_staff_ghost.txt does)
+# -> TIME ATTACK -> EMERALD CUP -> Half Pipe -> the machine select's cursor from Blue Falcon to Fat Shark (LEFT LEFT) -> machine settings
+# -> course intro -> the computer drives player 1 from GO ("!autopilot") -> the finish within 10 s of the staff
+# time -> result -> name entry (START, A) -> ranking -> "You acquired 10 Tickets." -> "... Staff Ghosts have
+# arrived. ..." -> the result menu: UP: Quit -> LEFT: YES -> mode select. The menus are those of the measuring run, so
+# the race meets the seeds it met there (run as ctest writes the sound).
+# Checks: the race finished with Fat Shark, the progress after the notices ("!unlocks"): the course's staff ghost on
+# sale (flag 01) and 10 tickets, by the rules (tests/scenarios/check_rewards.py ta-check, POST_CHECK), the mode
+# select at the end.
+# Run: ctest scenario_staff_unlock_half_pipe (FRAMES 38840 is only the limit; the script ends at its "!end").
+# expect-regex: unlocks before: [^|]*\|[^|]*\|[^|]*\| staff 000000000000000000000000000000000000000000000000000000000000 \|[^|]*\|[^|]*\|[^|]*\|[^|]*\| tickets 0[^0-9]
+# expect-regex: unlocks end: [^|]*\|[^|]*\|[^|]*\| staff 000000000000000000000000000000010000000000000000000000000000 \|[^|]*\|[^|]*\|[^|]*\|[^|]*\| tickets 10[^0-9]
+# expect-regex: race: P1 finished: Fat Shark \(machine 31\)
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+2100 START
+2110
+2300 !unlock-all !tickets=0 !unlocks=before
+2400 A
+2410
+2450 DOWN
+2460
+2490 DOWN
+2500
+2530 DOWN
+2540
+2600 B
+2610
+2700 RIGHT
+2710
+2740 RIGHT
+2750
+2800 A
+2810
+2950 A
+2960
+3020 RIGHT
+3030
+3060 RIGHT
+3070
+3250 A
+3260
+3450 RIGHT
+3460
+3490 RIGHT
+3500
+3530 RIGHT
+3540
+3800 A
+3810
+3900 LEFT
+3910
+3940 LEFT
+3950
+4060 A
+4070
+4250 A
+4260
+4400 A
+4410
+4550 A
+4650 !autopilot
+16267 !wait-finish
+16907
+17007 A
+17017
+17207 START
+17217
+17307 A
+17317
+17507 A
+17517
+17807 A
+17817
+18107 A
+18117
+18257 !car=end !unlocks=end
+18407 UP
+18417
+18507 A
+18517
+18657 LEFT
+18667
+18707 A
+18717
+18740 !wait-scene=SMD_SEL_MODE
+18840 !end

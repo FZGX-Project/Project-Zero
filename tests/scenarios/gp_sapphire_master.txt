@@ -1,0 +1,116 @@
+# Grand Prix, Sapphire Cup, Master class, won (0.7.0 mega testing: docs/STATUS.md "Checklist (phase 6)" GP-09; ctest
+# scenario_gp_sapphire_master, long). boot_to_title.txt, then title -> START -> mode select, where the start state is
+# set -> GRAND PRIX -> DOWN x3: MASTER -> RIGHT x1: SAPPHIRE CUP -> machine Golden Fox (RIGHT x1) -> cup intro -> the
+# five races (Drift Highway, Aero Dive, Mobius Ring, Long Pipe, Serial Gaps) -> the winner ceremony (MD_WINNING) ->
+# the interview (MD_INTERVIEW) -> Dr. Stewart's ending movie (movie/ending/DSW.sfd), its CAP screens and the staff
+# roll -> the notices -> the title (MD_TITLE).
+# How player 1 wins: "!autopilot" (the computer drives his machine at the class's level, src/app/dev_commands.c),
+# "!pilot-resume" (the pilot steers him over the line, then gives controller 1 back to the A pulse), "!rivals-weak=1"
+# (the rivals have at most 1 energy and drop out at the first hit; the ranking, the points and the rewards stay the
+# game's own: game.c game_calc_total_ranking, game_cup_rewards); A pulsed 20 frames of every 300 through the menus.
+# The frames after a "!wait-..." line count from that event (src/app/input_script.h).
+# The rule this cell proves: a Master win unlocks the winning machine's ending movie (Golden Fox, machine 2: "movies"
+# bit 2, movie/ending/DSW.sfd, Dr. Stewart), which the interview plays to its end with the staff roll before the title;
+# the part of reward level 4 (level 5 needs the other two of the first three cups won on Expert or Master, and the
+# Emerald cup is not; the start marks Ruby won on Master): Liberty Manta (24); 40 tickets. (Golden Fox here and Blue
+# Falcon on the Emerald cup: driven by the computer at the master level, Golden Fox fell off Double Branches, the
+# Emerald cup's third course, seven times in a row - GAME OVER; this way the four Master cells still show four machines'
+# movies).
+# Start (development commands at the mode select): !unlock-master-class !cup-cleared=3-0. The exact progress lines
+# below were computed by tests/scenarios/check_rewards.py expect from the rules before the first run (given: the
+# ending movie of machine 2, 40 tickets, part 24).
+# Checks: the progress before and after the cup (exact), the five race starts (the original's courses in order, the
+# class), player 1 over the line five times, the spare machines of the class, each race's results at its result
+# screen ("!results=raceN") and after the cup ("!results=end": POST_CHECK check_rewards.py check --won: the race
+# points, totals, total ranking and the rewards), the ceremony, the interview, the ending movie played to its end,
+# the title, no GAME OVER, the script's end.
+# expect: unlocks before: cups 00 00 00 01 diamond 0 master 1 | story unlocked 8000 0000 0000 cleared 0000 0000 0000 available 0000 new 0000 | movies 00000000000 | staff 000000000000000000000000000000000000000000000000000000000000 | parts avail 2022202500186200 0000000000000029 | pilots avail 000000003fffff8b | ax 00000000 ax_avail 00000000 | rewards 00000000 | tickets 0
+# expect: unlocks end: cups 00 00 00 03 diamond 0 master 1 | story unlocked 8000 0000 0000 cleared 0000 0000 0000 available 0000 new 0000 | movies 00000000004 | staff 000000000000000000000000000000000000000000000000000000000000 | parts avail 2022202501186200 0000000000000029 | pilots avail 000000003fffff8b | ax 00000000 ax_avail 00000000 | rewards 00000000 | tickets 40
+# expect-regex: race: state SMD_GAME_RACE_START \(was [A-Z_]+\): Grand Prix \(kind 1\), Sapphire Cup race 1, course 14 .Drift Highway., Master class
+# expect-regex: race: state SMD_GAME_RACE_START \(was [A-Z_]+\): Grand Prix \(kind 1\), Sapphire Cup race 2, course 7 .Aero Dive., Master class
+# expect-regex: race: state SMD_GAME_RACE_START \(was [A-Z_]+\): Grand Prix \(kind 1\), Sapphire Cup race 3, course 11 .Mobius Ring., Master class
+# expect-regex: race: state SMD_GAME_RACE_START \(was [A-Z_]+\): Grand Prix \(kind 1\), Sapphire Cup race 4, course 13 .Long Pipe., Master class
+# expect-regex: race: state SMD_GAME_RACE_START \(was [A-Z_]+\): Grand Prix \(kind 1\), Sapphire Cup race 5, course 3 .Serial Gaps., Master class
+# expect-regex: race: P1 finished: Golden Fox \(machine 2\), place [0-9]+ of 30.*race: P1 finished: Golden Fox \(machine 2\), place [0-9]+ of 30.*race: P1 finished: Golden Fox \(machine 2\), place [0-9]+ of 30.*race: P1 finished: Golden Fox \(machine 2\), place [0-9]+ of 30.*race: P1 finished: Golden Fox \(machine 2\), place [0-9]+ of 30
+# expect: spares start: 1 ko
+# expect: script: scene=MD_WINNING
+# expect: script: scene=MD_INTERVIEW
+# expect-regex: Sofdec: movie movie/ending/DSW\.sfd started
+# expect: script: scene=MD_TITLE
+# expect-not: race: state SMD_GAME_OVER
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select (cursor on GRAND PRIX): the start state, the progress before
+2100 START
+2110
+2300 !unlock-master-class !cup-cleared=3-0 !unlocks=before
+# GRAND PRIX -> the class popup (cursor on NOVICE): 3 x DOWN -> the cup (cursor on RUBY CUP): 1 x RIGHT
+2400 A
+2410
+2450 DOWN
+2460
+2490 DOWN
+2500
+2530 DOWN
+2540
+2650 A
+2660
+2900 RIGHT
+2910
+3050 A
+3060
+# machine select (cursor on Blue Falcon): 1 x RIGHT to Golden Fox -> the computer drives player 1 in every race, the
+# pilot steers him
+# over the line, the rivals have at most 1 energy -> cup intro -> course screen -> machine settings
+3260 RIGHT
+3270
+3380 A
+3390 !autopilot !pilot-resume !rivals-weak=1
+4100 A
+4110
+# from the first course intro on: A pressed 20 frames out of every 300 (course intros, the results and standings
+# after each race, "Proceed to Next", the next course screen and machine settings, the ceremony, the interview,
+# the notices; A does not skip the ending movie or its CAP screens: only START does, interview.c; ignored in the
+# races and given back by "!pilot-resume" after each)
+4800 A:20/300
+# each race: its countdown (the spare machines at the first), then its result screen (SMD_GAME_RACE_RESULT: the
+# results as stored at the race's end, before the next course overwrites the placings; a race lost and raced
+# again counts once, its result is the one after the restart)
+5732 !wait-countdown
+5832 !spares=start
+11285 !wait-scene=SMD_GAME_RACE_RESULT
+11285 !results=race1
+13532 !wait-countdown
+24526 !wait-scene=SMD_GAME_RACE_RESULT
+24526 !results=race2
+26732 !wait-countdown
+34459 !wait-scene=SMD_GAME_RACE_RESULT
+34459 !results=race3
+36932 !wait-countdown
+48742 !wait-scene=SMD_GAME_RACE_RESULT
+48742 !results=race4
+51032 !wait-countdown
+57680 !wait-scene=SMD_GAME_RACE_RESULT
+57680 !results=race5
+# the cup won: the winner ceremony, the cup results as the rewards ranked them, the interview
+58833 !wait-scene=MD_WINNING
+58833 !results=end
+59132 !wait-scene=MD_INTERVIEW
+# the ending movie, the staff roll, the notices -> the title: the progress, end
+71510 !wait-scene=MD_TITLE
+71510 !unlocks=end !progress=end
+71530 !end

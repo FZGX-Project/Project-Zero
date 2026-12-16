@@ -1,0 +1,98 @@
+# The ultrawide option switches the game's own Wide Screen option on (docs/WIDESCREEN.md "The game's Wide Screen
+# option"; ctest app_ingame_menu_wide): boot_to_title.txt, then at the title the in-game menu (menu_wide.txt) sets the
+# aspect ratio to 21:9 and the HUD to the screen's edges. The title shows its attract race then, so the game switches
+# its screen mode to Wide Screen when the race is over: on the first frame of the mode select ("port: ultrawide aspect
+# ratio: ..."). Then title -> START -> mode select: DOWN DOWN RIGHT to OPTIONS -> DOWN DOWN: Screen Mode: the page
+# shows Wide Screen (the game data's screen mode). LEFT (Normal) RIGHT (Wide Screen) A: nothing to set (the mode set is
+# the game data's), B: back to the options without "Save changes?" (it would be asked if the game data still said
+# Normal). B -> mode select -> UP UP LEFT: GRAND PRIX -> RIGHT RIGHT: TIME ATTACK -> RUBY CUP -> CASINO PALACE Split
+# Oval -> Blue Falcon -> the race, widened to 21:9 with the HUD at the edges (the computer drives, "!autopilot"), and
+# "!end" in the first lap. The last frame is a race frame at 21:9: 2240 x 896 (--scale 2).
+# Run: fzgx --headless --virtual-time --frames 6500 --input tests/app/ingame_menu_wide.txt (about 20 s).
+# expect: menu: open (the game is paused)
+# expect: menu: closed (back to the game)
+# expect: port: ultrawide aspect ratio: the game's Wide Screen option switched on (screen mode 0 -> 1, the game data's 0 -> 1)
+# expect: scene: MD_OPTION / SMD_OPTION_MENU (was MD_OPTION / SMD_OPTION_WIDE)
+# expect-not: SMD_OPTION_SAVE_WAIT (was MD_OPTION / SMD_OPTION_WIDE)
+# expect: race: start: Time Attack (kind 2), course 16
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# the title: the in-game menu
+2050 !menu=menu_wide.txt
+# title -> mode select (cursor on GRAND PRIX): DOWN, DOWN, RIGHT: OPTIONS -> DOWN DOWN: Screen Mode
+2100 START
+2110
+2400 DOWN
+2410
+2440 DOWN
+2450
+2480 RIGHT
+2490
+2560 A
+2570
+2800 DOWN
+2810
+2840 DOWN
+2850
+2900 A
+2910
+# the Screen Mode page (Wide Screen chosen): LEFT, RIGHT, A, B
+3100 LEFT
+3110
+3150 RIGHT
+3160
+3200 A
+3210
+3300 B
+3310
+# the options' menu -> B: mode select (cursor on OPTIONS)
+3500 B
+3510
+# UP UP LEFT: GRAND PRIX, RIGHT RIGHT: TIME ATTACK -> RUBY CUP -> course: RIGHT -> Split Oval
+3700 UP
+3710
+3740 UP
+3750
+3780 LEFT
+3790
+3820 RIGHT
+3830
+3860 RIGHT
+3870
+3920 A
+3930
+4070 A
+4080
+4220 A
+4230
+4370 RIGHT
+4380
+4470 A
+4480
+# machine select, machine settings (the extra presses fall on screen transitions)
+4620 A
+4630
+4770 A
+4780
+4920 A
+4930
+5070 A
+5080
+# course intro, countdown, race: the computer drives player 1's machine
+5220 A
+5230 !autopilot
+6400 !end

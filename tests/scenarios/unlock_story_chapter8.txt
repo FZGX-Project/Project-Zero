@@ -1,0 +1,160 @@
+# Unlock conditions, story mode (docs/STATUS.md "Unlock conditions"; story_mode.c story_next_init, story 0x1710): chapter
+# 8 "Secrets of the Champion Belt" cleared on NORMAL, then on HARD (unlocked by the Normal clear), then on VERY HARD
+# (unlocked by the Hard clear). The chapters 1-8 are made playable on Normal ("!story-unlock=0-1" .. "0-8",
+# src/app/dev_commands.c; normally the prologue and seven chapters bought in the shop). boot_to_title.txt, then STORY ->
+# RIGHT x8: Chapter 8 -> A (only NORMAL: no difficulty menu) -> its intro movie -> the mission (three laps against
+# Deathborn, land mines) -> MISSION CLEAR: 30 tickets, "Chapter 9 ... has arrived" (chapter 9 on sale), the chapter's
+# movie (about frame 20130) -> A: the difficulty menu, cursor on HARD -> the mission on Hard (four laps): 35 tickets, the
+# chapter's parts Crystal Egg, Dread Hammer, Meteor -RR (parts 40, 15, 68) on sale, Very Hard unlocked (about frame
+# 34060) -> VERY HARD (five laps): 45 tickets, Lily Flyer's Bunny Flash (pilot 37) on sale (about frame 49470). The
+# computer drives player 1 ("!autopilot" also runs story races; "!pilot" steers him over the line), A is pulsed through
+# the menus, notices and movies. "!unlocks" prints the story bit sets (0x8000 >> chapter: chapter 8 = 0080 on Normal,
+# Hard, Very Hard), the parts and pilots on sale and the tickets.
+# expect: unlocks before: cups 00 00 00 00 diamond 0 master 0 | story unlocked ff80 0000 0000 cleared 0000 0000 0000 available 0000 new 0000 | movies 00000000000 | staff 000000000000000000000000000000000000000000000000000000000000 | parts avail 2022202500186200 0000000000000029 | pilots avail 000000003fffff8b | ax 00000000 ax_avail 00000000 | rewards 00000000 | tickets 0
+# expect: unlocks normal: cups 00 00 00 00 diamond 0 master 0 | story unlocked ff80 0080 0000 cleared 0080 0000 0000 available 0040 new 0040 | movies 00000000000 | staff 000000000000000000000000000000000000000000000000000000000000 | parts avail 2022202500186200 0000000000000029 | pilots avail 000000003fffff8b | ax 00000000 ax_avail 00000000 | rewards 00000000 | tickets 30
+# expect: unlocks hard: cups 00 00 00 00 diamond 0 master 0 | story unlocked ff80 0080 0080 cleared 0080 0080 0000 available 0040 new 0040 | movies 00000000000 | staff 000000000000000000000000000000000000000000000000000000000000 | parts avail 202221250018e200 0000000000000039 | pilots avail 000000003fffff8b | ax 00000000 ax_avail 00000000 | rewards 00000000 | tickets 65
+# expect: unlocks end: cups 00 00 00 00 diamond 0 master 0 | story unlocked ff80 0080 0080 cleared 0080 0080 0080 available 0040 new 0040 | movies 00000000000 | staff 000000000000000000000000000000000000000000000000000000000000 | parts avail 202221250018e200 0000000000000039 | pilots avail 000000203fffff8b | ax 00000000 ax_avail 00000000 | rewards 00000000 | tickets 110
+# The frames after a "!wait-..." line count from that event (src/app/input_script.h): each race's finish ("!wait-finish")
+# and the chapter select after it ("!wait-scene=SMD_STORY_SEL_SCN": the clear is saved, the chapter's movie is over),
+# where "!unlocks" prints the progress; after the third clear the A pulses stop and the run ends ("!end").
+# Checks ("# expect:"): the progress before and after each clear (below), the three races on course 44 with 3, 4 and 5
+# laps, no failed mission, and the script's end.
+# Run: ctest scenario_unlock_story_chapter8 (the long group; about 2-4 minutes headless; FRAMES 52700 is only the
+# limit): fzgx --data <data> --save <empty folder> --headless --virtual-time --frames 52700 --input
+# tests/scenarios/unlock_story_chapter8.txt.
+# expect-regex: race: start: Story \(kind 5\), course 44 .*, 3 laps, .*race: start: Story \(kind 5\), course 44 .*, 4 laps, .*race: start: Story \(kind 5\), course 44 .*, 5 laps, 
+# expect-not: race: state SMD_GAME_FAIL_RESULT
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+2100 START
+2110
+2300 !story-unlock=0-1 !story-unlock=0-2 !story-unlock=0-3 !story-unlock=0-4 !story-unlock=0-5 !story-unlock=0-6 !story-unlock=0-7 !story-unlock=0-8 !unlocks=before
+2400 DOWN
+2410
+2450 RIGHT
+2460
+2500 A
+2510
+2900 RIGHT
+2910
+2940 RIGHT
+2950
+2980 RIGHT
+2990
+3020 RIGHT
+3030
+3060 RIGHT
+3070
+3100 RIGHT
+3110
+3140 RIGHT
+3150
+3180 RIGHT
+3190
+3240 A
+3250
+3300 A
+3310 !autopilot !pilot
+7900 A:20/300
+8500 A:20/300
+9100 A:20/300
+9700 A:20/300
+10300 A:20/300
+10900 A:20/300
+11500 A:20/300
+12100 A:20/300
+12700 A:20/300
+13300 A:20/300
+13900 A:20/300
+14500 A:20/300
+15100 A:20/300
+15700 A:20/300
+16300 A:20/300
+16900 A:20/300
+# the Normal race: player 1 over the line (expected at frame 17137)
+17137 !wait-finish
+17500 A:20/300
+18100 A:20/300
+18700 A:20/300
+19300 A:20/300
+19900 A:20/300
+# back in the chapter select after the chapter's movie (expected at frame 20134): Chapter 8 cleared on Normal
+20134 !wait-scene=SMD_STORY_SEL_SCN
+20184 !unlocks=normal
+# A: the difficulty menu (cursor on HARD) -> A: the intro movie (A skips it) -> the mission on Hard
+20534 A:20/300
+21134 A:20/300
+21734 A:20/300
+22334 A:20/300
+22934 A:20/300
+23534 A:20/300
+24134 A:20/300
+24734 A:20/300
+25334 A:20/300
+25934 A:20/300
+26534 A:20/300
+27134 A:20/300
+27734 A:20/300
+28334 A:20/300
+28934 A:20/300
+29534 A:20/300
+30134 A:20/300
+30734 A:20/300
+31334 A:20/300
+31934 A:20/300
+# the Hard race (four laps): player 1 over the line (expected at frame 32555)
+32555 !wait-finish
+32558 A:20/300
+33158 A:20/300
+33758 A:20/300
+# the chapter select (expected at frame 34061): cleared on Hard
+34061 !wait-scene=SMD_STORY_SEL_SCN
+34111 !unlocks=hard
+# A: the difficulty menu (cursor on VERY HARD) -> the mission on Very Hard
+34361 A:20/300
+34961 A:20/300
+35561 A:20/300
+36161 A:20/300
+36761 A:20/300
+37361 A:20/300
+37961 A:20/300
+38561 A:20/300
+39161 A:20/300
+39761 A:20/300
+40361 A:20/300
+40961 A:20/300
+41561 A:20/300
+42161 A:20/300
+42761 A:20/300
+43361 A:20/300
+43961 A:20/300
+44561 A:20/300
+45161 A:20/300
+45761 A:20/300
+46361 A:20/300
+46961 A:20/300
+47561 A:20/300
+48161 A:20/300
+# the Very Hard race (five laps): player 1 over the line (expected at frame 48490)
+48490 !wait-finish
+48570 A:20/300
+49170 A:20/300
+# the chapter select (expected at frame 49473): cleared on Very Hard; A released, the progress, the end
+49473 !wait-scene=SMD_STORY_SEL_SCN
+49483
+49523 !unlocks=end
+49623 !end

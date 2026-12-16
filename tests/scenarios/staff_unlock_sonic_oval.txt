@@ -1,0 +1,126 @@
+# Staff ghost of Sonic Oval put on sale by a time attack (0.8.0, docs/STATUS.md "Checklist (phase 6)" SG-01): Sonic Oval (36, Twin Noritta).
+# A time attack less than 10 s slower than the course's staff ghost puts that staff ghost on sale in the F-ZERO shop
+# and gives 10 tickets (game.c game_record_time_attack, main_rel 0x31C3C; ghost.c ghost_is_near_staff_time 0xF2338;
+# the notices give them). None of the four starter machines gets there with the computer driving; Twin Noritta does
+# (0'55"598). A new game data (boot_to_title.txt) -> mode select: "!unlock-all"
+# (every machine; the staff ghost flags stay as they are) "!tickets=0" "!ax-course=0..5" -> GRAND PRIX -> the class popup:
+# DOWN x3 (MASTER) -> B (the class stays chosen: the computer's level for player 1, as unlock_staff_ghost.txt does)
+# -> TIME ATTACK -> AX CUP -> Sonic Oval -> the machine select's cursor from Blue Falcon to Twin Noritta (DOWN DOWN RIGHT RIGHT RIGHT RIGHT RIGHT) -> machine settings
+# -> course intro -> the computer drives player 1 from GO ("!autopilot") -> the finish within 10 s of the staff
+# time -> result -> name entry (START, A) -> ranking -> "You acquired 10 Tickets." -> "... Staff Ghosts have
+# arrived. ..." -> the result menu: UP: Quit -> LEFT: YES -> mode select. The menus are those of the measuring run, so
+# the race meets the seeds it met there (run as ctest writes the sound).
+# Checks: the race finished with Twin Noritta, the progress after the notices ("!unlocks"): the course's staff ghost on
+# sale (flag 01) and 10 tickets, by the rules (tests/scenarios/check_rewards.py ta-check, POST_CHECK), the mode
+# select at the end.
+# Run: ctest scenario_staff_unlock_sonic_oval (FRAMES 31183 is only the limit; the script ends at its "!end").
+# expect-regex: unlocks before: [^|]*\|[^|]*\|[^|]*\| staff 000000000000000000000000000000000000000000000000000000000000 \|[^|]*\|[^|]*\|[^|]*\|[^|]*\| tickets 0[^0-9]
+# expect-regex: unlocks end: [^|]*\|[^|]*\|[^|]*\| staff 000000000000000000000000000000000000000000000000000000000001 \|[^|]*\|[^|]*\|[^|]*\|[^|]*\| tickets 10[^0-9]
+# expect-regex: race: P1 finished: Twin Noritta \(machine 21\)
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+2100 START
+2110
+2300 !unlock-all !tickets=0 !ax-course=0 !ax-course=1 !ax-course=2 !ax-course=3 !ax-course=4 !ax-course=5 !unlocks=before
+2400 A
+2410
+2450 DOWN
+2460
+2490 DOWN
+2500
+2530 DOWN
+2540
+2600 B
+2610
+2700 RIGHT
+2710
+2740 RIGHT
+2750
+2800 A
+2810
+2950 A
+2960
+3020 RIGHT
+3030
+3060 RIGHT
+3070
+3100 RIGHT
+3110
+3140 RIGHT
+3150
+3250 A
+3260
+3450 RIGHT
+3460
+3490 RIGHT
+3500
+3530 RIGHT
+3540
+3570 RIGHT
+3580
+3610 RIGHT
+3620
+3800 A
+3810
+3900 DOWN
+3910
+3940 DOWN
+3950
+3980 RIGHT
+3990
+4020 RIGHT
+4030
+4060 RIGHT
+4070
+4100 RIGHT
+4110
+4140 RIGHT
+4150
+4200 A
+4210
+4390 A
+4400
+4540 A
+4550
+4690 A
+4790 !autopilot
+8610 !wait-finish
+9250
+9350 A
+9360
+9550 START
+9560
+9650 A
+9660
+9850 A
+9860
+10150 A
+10160
+10450 A
+10460
+10600 !car=end !unlocks=end
+10750 UP
+10760
+10850 A
+10860
+11000 LEFT
+11010
+11050 A
+11060
+11083 !wait-scene=SMD_SEL_MODE
+11183 !end

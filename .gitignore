@@ -1,0 +1,64 @@
+# --- game data must never be committed -------------------------------------
+# disc images
+*.ciso
+*.iso
+*.gcm
+*.gcz
+*.rvz
+*.wia
+*.wbfs
+*.nfs
+*.tgc
+# extracted/converted game data and per-user folders
+/data/
+/userdata/
+/orig/
+/assets/
+# raw GameCube formats (only ever produced from the user's disc)
+*.dol
+*.rel
+*.tpl
+*.gma
+*.lz
+*.adx
+*.ahx
+*.sfd
+*.arc
+*.skl
+*.mta
+*.gci
+*.raw
+ram.bin
+*.ramdump
+
+# --- build outputs -----------------------------------------------------------
+/build/
+/build-*/
+/out/
+*.exe
+*.dll
+*.pdb
+*.ilk
+*.obj
+*.o
+*.a
+*.lib
+*.spv
+compile_commands.json
+
+# --- tooling / editors -------------------------------------------------------
+.vs/
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+
+# Claude Code worktrees and local settings
+/.claude/
+
+# lock directories of the decompilation lock protocol
+/src/game/.locks/

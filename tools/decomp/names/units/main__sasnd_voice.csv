@@ -1,0 +1,16 @@
+module,symbol,name
+main,fn_8005DB68,sasnd_pan_levels
+main,fn_8005DCEC,sasnd_key_on
+main,fn_8005FBDC,sasnd_voice_release
+main,fn_8005FCD8,sasnd_voice_free
+main,fn_8005FDE0,sasnd_execute_message
+main,lbl_800929D8,s_fader_table
+main,lbl_800929F8,s_tables
+main,fn_8005C298,sasnd_voice_update_modulation
+main,fn_8005C478,sasnd_voice_update_pitch
+main,fn_8005C5C8,sasnd_voice_update_aux
+main,fn_8005C7C0,sasnd_voice_update_pan
+main,fn_8005C9D8,sasnd_voice_update_level
+main,fn_8005CBF4,sasnd_voices_stop
+main,fn_8005D258,sasnd_tone_level
+main,fn_8005D5A4,sasnd_exclusive_check

@@ -1,0 +1,56 @@
+# Practice race: boot_to_title.txt, then title -> START -> PRACTICE -> RUBY CUP -> SAND OCEAN (third course)
+# -> machine (Blue Falcon) -> settings -> Free Run without CPU machines; A (accelerate) held from frame 3700.
+# The course loads at about frame 3450 (course intro), the countdown starts at about frame 3730 (the session log's
+# "race: countdown:" line: presented frame 3732), GO at about frame 4094 ("!wait-race", src/app/input_script.h: the
+# frames after it count from GO); the machine runs alone (no computer machines: 1 machine, 0 laps = a Free Run) for
+# about 40 s, then "!end".
+# Checks ("# expect:"): the practice race on SAND OCEAN Surface Slide (course 26) with one machine, the race running,
+# the machine accelerating ("!car" 70 frames after GO: speed of 10 km/h or more, lap 0), and the script's end.
+# Run: ctest scenario_practice_sand_ocean (full tier, about 30 s headless; FRAMES 9500 is only the limit:
+# fzgx --headless --virtual-time --frames 9500).
+# expect: race: start: Practice (kind 3), course 26 "Surface Slide", Novice class, 0 laps, 1 player(s), 1 machines
+# expect-regex: race: start: Practice \(kind 3\), course 26 .*race: state SMD_GAME_RACE \(was SMD_GAME_RACE_START\)
+# expect-regex: car running: speed [1-9][0-9]+\.[0-9] lap 0
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+2100 START
+2110
+2400 DOWN
+2410
+2450 A
+2460
+2600 A
+2610
+2700 RIGHT
+2710
+2740 RIGHT
+2750
+2800 A
+2810
+2950 A
+2960
+3100 A
+3110
+3250 A
+3260
+3400 A
+3410
+3700 A
+# GO (expected at frame 4094): the machine runs
+4094 !wait-race
+4164 !car=running
+6500 !end

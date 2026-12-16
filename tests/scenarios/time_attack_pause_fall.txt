@@ -1,0 +1,181 @@
+# What a real player does wrong in a time attack: the pause menu, Retry, driving backwards, Settings, Select Course,
+# falling off the course and Retry from the result menu, Quit. boot_to_title.txt, then title -> START -> TIME ATTACK ->
+# RUBY CUP -> MUTE CITY Twist Road -> machine (Blue Falcon) -> machine settings -> race (GO about frame 4194).
+# Player 1 holds A from the course intro on and, without steering, hits the wall in the first bend. Then:
+# - START (pause menu: Continue, Retry, Settings, Select Course, Quit) -> A: Continue.
+# - START -> DOWN: Retry -> A -> "Starting race over. Is this OK?" (cursor on NO) -> LEFT, A: YES -> the race starts
+#   again from the course intro (GO about frame 5323).
+# - Accelerator released, stick full left for 120 frames: the machine turns round and drives the wrong way: the
+#   blinking "REVERSE" sign and the yellow arrows pointing back ("!car=reverse": wrong way 1).
+# - START -> DOWN DOWN: Settings -> "Entering Settings screen. Is this OK?" -> YES -> machine settings (balance moved
+#   towards MAX SPEED with RIGHT) -> A -> the race again (GO about frame 6937).
+# - START -> DOWN x3: Select Course -> "Entering Select Course screen. Is this OK?" -> YES -> the cup screen (only
+#   "Enter": from a race B does not lead back) -> RIGHT: SAPPHIRE CUP -> course screen (BIG BLUE) -> LEFT: MUTE CITY
+#   Serial Gaps -> machine -> settings -> course intro -> race (GO about frame 9694); "!autopilot" (src/app/
+#   dev_commands.c: the original's debug keys) lets the computer drive.
+# - Before the big jump over the city (6200 units into the first lap: "!wait-at=0-6200", src/app/input_script.h) the
+#   machine comes back to player 1 25 frames later ("!debug-keys-return", in the air) with the stick full left: it
+#   misses the landing, falls into the city ("RETIRED", about frame 11430: "!wait-out") and the result menu of a failed
+#   race comes (Retry, Settings, Select Course, Quit) -> A: Retry (no question here) -> the race again (GO about frame
+#   12353).
+# - START -> UP (the cursor wraps round to Quit) -> A -> "Quitting Time Attack. OK?" -> LEFT, A: YES -> mode select
+#   (about frame 12973) -> "!end".
+# The frames after a "!wait-..." line count from that event (input_script.h): each GO, the point before the jump, the
+# fall, the mode select.
+# Checks ("# expect:"): the reverse driving, the Settings screen and the restarts, the session log's line of a race left
+# unfinished ("did not finish": Retry, Settings, Select Course, Quit), the race on Serial Gaps, player 1 out of the
+# race there and the result of the failed race, the restart after it, the mode select and the script's end.
+# Run: fzgx --headless --virtual-time --frames 14500 (ctest "scenario_time_attack_pause_fall").
+# expect: car reverse: speed
+# expect-regex: car reverse: speed [0-9.]+ lap 0 distance [0-9.]+ height [-0-9.]+ wrong way 1
+# expect: race: state SMD_GAME_CUSTOMIZE (was SMD_GAME_RACE)
+# expect: race: P1 did not finish: Blue Falcon (machine 6), lap 1 of 3
+# expect: Time Attack (kind 2), course 3
+# expect: race: P1 out of the race: Blue Falcon (machine 6), lap 1
+# expect: race: state SMD_GAME_FAIL_RESULT (was SMD_GAME_RACE)
+# expect: race: state SMD_GAME_RACE_START (was SMD_GAME_FAIL_RESULT)
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select -> TIME ATTACK -> RUBY CUP -> MUTE CITY Twist Road -> machine -> machine settings
+2100 START
+2110
+2400 RIGHT
+2410
+2440 RIGHT
+2450
+2500 A
+2510
+2650 A
+2660
+2800 A
+2810
+3050 A
+3060
+3200 A
+3210
+3350 A
+3360
+3500 A
+3510
+3650 A
+3660
+# course intro, countdown, race: accelerate (into the wall of the first bend)
+3800 A
+# GO (expected at frame 4194); pause -> Continue
+4194 !wait-race
+4400 START
+4410
+4500 A
+# pause -> Retry -> YES
+4700 START
+4710
+4760 DOWN
+4770
+4800 A
+4810
+4850 LEFT
+4860
+4900 A
+4910 A
+# the race again (GO expected at frame 5323): turn round and drive the wrong way (REVERSE)
+5323 !wait-race
+5330 stick -128 0
+5450 A
+5700 !car=reverse
+# pause -> Settings -> YES -> machine settings: balance towards MAX SPEED -> A -> the race again
+5800 START
+5810
+5850 DOWN
+5860
+5890 DOWN
+5900
+5950 A
+5960
+6000 LEFT
+6010
+6050 A
+6060
+6300 RIGHT
+6310
+6400 A
+6410
+6600 A
+# the race again (GO expected at frame 6937); pause -> Select Course -> YES -> cup screen
+6937 !wait-race
+7300 START
+7310
+7350 DOWN
+7360
+7390 DOWN
+7400
+7430 DOWN
+7440
+7480 A
+7490
+7550 LEFT
+7560
+7600 A
+7610
+# SAPPHIRE CUP -> LEFT: MUTE CITY Serial Gaps -> machine -> machine settings -> course intro -> race
+7900 RIGHT
+7910
+7950 A
+7960
+8150 LEFT
+8160
+8300 A
+8310
+8550 A
+8560
+8800 A
+8810
+9050 A
+9060
+9300 A
+# GO (expected at frame 9694): the computer drives player 1's machine
+9694 !wait-race
+9700 !autopilot
+10000 !car=serial-gaps
+# before the jump over the city (expected at frame 11255): player 1 drives again 25 frames later (in the air), stick
+# full left -> falls off -> RETIRED (expected at frame 11430) -> result menu
+11255 !wait-at=0-6200 !autopilot-off
+11280 P2:X !debug-keys-return
+11281 !debug-keys-off
+11282 A stick -128 0
+11290 P2:stick 0 0
+11400
+11430 !wait-out
+# result menu of the failed race: Retry -> the race again
+11930 A
+11940
+12100 A
+# the race again (GO expected at frame 12353); pause -> UP: Quit -> "Quitting Time Attack. OK?" -> YES -> mode select
+12353 !wait-race
+12700 START
+12710
+12760 UP
+12770
+12820 A
+12830
+12880 LEFT
+12890
+12940 A
+12950
+# mode select (about frame 12973); the end
+12973 !wait-scene=SMD_SEL_MODE
+13100 !end

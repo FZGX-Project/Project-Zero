@@ -1,0 +1,10 @@
+# Self-test of POST_CHECK and the known-problem markers of run_scenario.cmake (docs/PROBLEMS.md "Markers"; ctest
+# "scenario_known_problem_selftest_post_check", quick, about 2 s): the start-up to the memory card prompt, then "!end";
+# the POST_CHECK selftest_post_check.py --wrong fails on purpose with one difference, "post-check: DIFF wrong value 15
+# (the rules say 20)". That output is the made-up problem P-000's signature, so the failed POST_CHECK is accepted and
+# the run passes with "known problem P-000 still there".
+# known-problem: P-000 shows: post-check: DIFF wrong value 15 \(the rules say 20\)
+# expect: scene: MD_TITLE / SMD_TITLE_MEMCARD
+# expect: script: end
+# frame  buttons
+400 !end

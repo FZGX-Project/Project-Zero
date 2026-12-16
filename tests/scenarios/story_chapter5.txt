@@ -1,0 +1,90 @@
+# Story mode, chapter 5 "Save Jody!" (Normal), after boot_to_title.txt and "!unlock-all": STORY -> RIGHT x5: Chapter
+# 5 -> A: the difficulty (NORMAL) -> A: its intro movie (movie/story05A.sfd, about frames 3400-5500) -> "MISSION 5: The
+# power plant is going to blow! Escape within 50 seconds!" -> A: machine settings -> A: course intro -> the mission
+# (GO about frame 8025): the power plant's tunnel (course 41) with closing gates, energy tanks and the countdown of
+# 50 seconds, the REST distance and a progress bar with the next turn. Player 1 holds A without steering (the
+# computer drivers of the debug keys have no driving lines on this course and stop at its first wall): through the
+# gates, past an energy tank, into the wall of the first sharp turn, where the walls take his energy and the machine
+# is destroyed -> MISSION FAILED (about frame 9810) -> Quit -> YES -> the chapter select -> B -> mode select (about
+# frame 10630).
+# The frames after a "!wait-..." line count from that event (src/app/input_script.h): GO, MISSION FAILED, the chapter
+# select, the mode select; the run ends with "!end".
+# Checks ("# expect:"): the intro movie and the mission screen, the story race on course 41, player 1's machine
+# destroyed, the failed result, back in the chapter select, the mode select and the script's end.
+# Run: fzgx --headless --virtual-time --frames 12900 (ctest "scenario_story_chapter5", about 30 s headless).
+# expect: scene: MD_MOVIE / SMD_MOVIE_MPEG (was MD_STORY / SMD_STORY_SEL_SCN)
+# expect: scene: MD_STORY / SMD_STORY_MISSION (was MD_MOVIE / SMD_MOVIE_MPEG)
+# expect-regex: race: start: Story \(kind 5\), course 41 .*, 1 laps, 1 player\(s\), 1 machines
+# expect: race: P1 out of the race: Blue Falcon (machine 6), lap 1
+# expect: race: state SMD_GAME_FAIL_RESULT (was SMD_GAME_RACE)
+# expect: scene: MD_STORY / SMD_STORY_SEL_SCN (was MD_STORY / SMD_STORY_RACE)
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select: "!unlock-all" (every story chapter on every difficulty, dev_commands.c) -> DOWN, RIGHT: STORY ->
+# the chapter select (Prologue)
+2100 START
+2110
+2300 !unlock-all
+2400 DOWN
+2410
+2450 RIGHT
+2460
+2500 A
+2510
+# RIGHT x5: Chapter 5 -> A: the difficulty (cursor on NORMAL) -> A: the intro movie
+2900 RIGHT
+2910
+2940 RIGHT
+2950
+2980 RIGHT
+2990
+3020 RIGHT
+3030
+3060 RIGHT
+3070
+3120 A
+3130
+3180 A
+3190
+# the mission screen -> machine settings -> course intro: A held from here on
+6450 A
+6460
+7150 A
+7160
+7850 A
+# GO (expected at frame 8025): player 1 accelerates without steering
+8025 !wait-race
+# MISSION FAILED (expected at frame 9811), menu (Retry, Settings, Quit): DOWN DOWN to Quit -> "Quitting this
+# scenario. Is this OK?" (cursor on NO) -> LEFT: YES -> the chapter select (Chapter 5; expected at frame 10395)
+# -> B -> mode select
+9811 !wait-scene=SMD_GAME_FAIL_RESULT
+10061 DOWN
+10071
+10111 DOWN
+10121
+10161 A
+10171
+10311 LEFT
+10321
+10361 A
+10371
+10395 !wait-scene=SMD_STORY_SEL_SCN
+10595 B
+10605
+10628 !wait-scene=SMD_SEL_MODE
+10728 !end

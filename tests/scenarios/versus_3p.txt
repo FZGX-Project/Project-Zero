@@ -1,0 +1,204 @@
+# VS battle with 3 players on BIG BLUE Drift Highway with computer machines and the course map in the fourth quarter.
+# boot_to_title.txt, then title -> START -> VS. BATTLE -> DOWN: 3 PLAYERS -> RIGHT: SAPPHIRE CUP -> BIG BLUE Drift
+# Highway (the first course) -> machine select (player 1: RIGHT RIGHT to Wild Goose; player 2 on controller 2:
+# Golden Fox; player 3: RIGHT to Fire Stingray) -> machine settings of the three players -> VS options (3 players:
+# LAP(S), Handicap, Restore, CPU, Fourth Monitor): LAP(S) 03 -> 01, CPU Without -> With (computer machines race
+# too), Fourth Monitor Live Camera -> Course Map, OK -> course intro -> the screen in quarters: P1 top left, P2 top
+# right, P3 bottom left; the fourth quarter is the live camera (camera.c CAMERA_MODE_3P_LIVE, layout 4) under the
+# course map with every machine on it (screen_effect.c) -> GO (about frame 6920).
+# - Race 1: the three players hold A; START on controller 3 -> DOWN DOWN: Settings -> A -> "Entering Settings
+#   screen. Is this OK?" -> LEFT, A: YES -> the machine settings of the three players -> A of each player -> race 2
+#   from the grid (GO about frame 9204).
+# - Race 2: the three players hold A; START on controller 2 -> player 2's A: Continue; each player changes his camera
+#   (player 1 DOWN, player 2 UP, player 3 DOWN DOWN); the debug keys (X on controller 2, see versus_2p.txt) hand the
+#   players' machines to the computer, which drives them over the line (about frame 11280); "!debug-keys-return" gives
+#   them back 60 frames after the last one is over ("!wait-finish-all") -> VS RESULTS (about frame 11760; now 1 a
+#   computer machine, 2 Fire Stingray, 3 Golden Fox, 4 Wild Goose) -> A -> VS TOTAL RANKING (race 1 was left for the
+#   settings and does not count; the players get the points of their places at the goal, computer machines included:
+#   10, 5, 3, 0) -> A -> menu: DOWN DOWN DOWN: Quit -> "Quitting the race. Is this OK?" -> LEFT, A: YES -> the VS winner
+#   ceremony (winning module, about frame 13040): the pilots on the podiums of the points ranking, the camera visits
+#   them one by one -> A -> mode select (about frame 14640).
+# The frames after a "!wait-..." line count from that event (src/app/input_script.h): each GO, the machines over the
+# line, the result, the ceremony, the mode select; the run ends with "!end".
+# Checks ("# expect:"): the VS race on Drift Highway with 3 players and a computer machine, the restart from the
+# pause's Settings (race state SMD_GAME_CUSTOMIZE, then the countdown again), the three players finished (any place of
+# 4), the VS result, the total ranking ("!standings": the points of race 2's places), the ceremony, the mode select
+# and the script's end.
+# Run: fzgx --headless --virtual-time --frames 17000 (ctest "scenario_versus_3p").
+# expect-regex: race: start: Versus \(kind 0\), course 14 .Drift Highway., Standard class, 1 laps, 3 player\(s\), 4 machines
+# expect: race: state SMD_GAME_CUSTOMIZE (was SMD_GAME_RACE)
+# expect: race: state SMD_GAME_RACE_START (was SMD_GAME_CUSTOMIZE)
+# expect-regex: race: P1 finished: Wild Goose \(machine 5\), place [1-4] of 4
+# expect-regex: race: P2 finished: Golden Fox \(machine 2\), place [1-4] of 4
+# expect-regex: race: P3 finished: Fire Stingray \(machine 4\), place [1-4] of 4
+# expect: race: state SMD_GAME_RACE_RESULT (was SMD_GAME_RACE)
+# expect-regex: standings: 1\. P[1-3] [A-Za-z ]+ (10|5|3), 2\. P[1-3] [A-Za-z ]+ (5|3|0), 3\. P[1-3] [A-Za-z ]+ (3|0)
+# expect: scene: MD_WINNING / SMD_WIN_WINNING (was MD_GAME / SMD_GAME_TOP)
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select: RIGHT to VS. BATTLE -> DOWN: 3 PLAYERS -> RIGHT: SAPPHIRE CUP -> BIG BLUE (the first course)
+2100 START
+2110
+2400 RIGHT
+2410
+2450 A
+2460
+2600 DOWN
+2610
+2650 A
+2660
+2850 RIGHT
+2860
+2900 A
+2910
+3300 A
+3310
+# machine select: player 1 RIGHT RIGHT to Wild Goose, A; player 2 A (Golden Fox); player 3 RIGHT to Fire Stingray, A
+3800 RIGHT
+3810
+3840 RIGHT
+3850
+3900 A
+3910 P2:A
+3911
+3920 P2:stick 0 0
+3950 P3:RIGHT
+3960 P3:stick 0 0
+4030 P3:A
+4040 P3:stick 0 0
+# machine settings: the three players A -> VS options (cursor on OK): five times UP to LAP(S), LEFT LEFT: 03 -> 01,
+# three times DOWN to CPU, RIGHT: With, DOWN to Fourth Monitor, RIGHT: Course Map, DOWN to OK, A
+4650 A
+4660 P2:A
+4661
+4670 P2:stick 0 0
+4680 P3:A
+4690 P3:stick 0 0
+5100 UP
+5110
+5140 UP
+5150
+5180 UP
+5190
+5220 UP
+5230
+5260 UP
+5270
+5320 LEFT
+5330
+5360 LEFT
+5370
+5400 DOWN
+5410
+5440 DOWN
+5450
+5480 DOWN
+5490
+5520 RIGHT
+5530
+5560 DOWN
+5570
+5600 RIGHT
+5610
+5640 DOWN
+5650
+5690 A
+5700
+# race 1 (GO expected at frame 6919): the players accelerate; START on controller 3 -> DOWN DOWN: Settings -> A ->
+# LEFT, A: YES
+6919 !wait-race
+7199 A
+7199 P2:A
+7199 P3:A
+7449 P3:A START
+7459 P3:A
+7499 P3:A DOWN
+7509 P3:A
+7549 P3:A DOWN
+7559 P3:A
+7599 P3:stick 0 0
+7649 P3:A
+7659 P3:stick 0 0
+7709 P3:LEFT
+7719 P3:stick 0 0
+7769 P3:A
+7779 P3:stick 0 0
+# machine settings (about frame 8100): A of each player -> race 2
+8249
+8249 P2:stick 0 0
+8499 A
+8509
+8529 P2:A
+8539 P2:stick 0 0
+8559 P3:A
+8569 P3:stick 0 0
+# race 2 (GO expected at frame 9204): the players accelerate; START on controller 2 -> A: Continue; cameras: player 1
+# DOWN, player 2 UP, player 3 DOWN DOWN
+9204 !wait-race
+9204 A
+9204 P2:A
+9204 P3:A
+9249 P2:A START
+9259 P2:A
+9299 P2:stick 0 0
+9309 P2:A
+9349 A DOWN
+9359 A
+9379 P2:A UP
+9389 P2:A
+9409 P3:A DOWN
+9419 P3:A
+9449 P3:A DOWN
+9459 P3:A
+# the computer drives the players' machines (player 2 keeps holding A on the X press)
+9499 P2:A X !debug-keys
+9500 !debug-keys-off
+9509 P2:A
+# the players' machines are over the line (expected at frame 11282): the players take them back 60 frames later, the
+# result starts (expected at frame 11764)
+11282 !wait-finish-all
+11342 P2:A X !debug-keys-return
+11343 !debug-keys-off
+11352 P2:A
+11764 !wait-scene=SMD_GAME_RACE_RESULT
+11854
+11854 P2:stick 0 0
+11854 P3:stick 0 0
+# VS RESULTS -> A -> VS TOTAL RANKING -> A -> menu: DOWN DOWN DOWN: Quit -> A -> LEFT, A: YES -> ceremony -> A
+12004 A
+12014
+12404 A
+12414
+12704 !standings
+12754 DOWN
+12764
+12794 DOWN
+12804
+12834 DOWN
+12844
+12874 A
+12884
+12954 LEFT
+12964
+13004 A
+13014
+13038 !wait-scene=SMD_WIN_WINNING
+14608 A
+14618
+14640 !wait-scene=SMD_SEL_MODE
+14740 !end

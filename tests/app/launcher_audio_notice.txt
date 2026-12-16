@@ -1,0 +1,16 @@
+# The launcher's Audio page in a window that is never shown (tests/app/check_launcher_audio_notice.cmake, ctest
+# app_launcher_audio_notice; FZGX_LAUNCHER_TEST=script:FILE, SDL's silent dummy sound driver, whose one playback device
+# is "System audio playback device"): settings.ini chooses a device by a name that is not connected, so the line under
+# Output device says the default device plays instead; choosing the connected device (the list's first) and then the
+# system's default leaves no line. The script's end quits the launcher (the choice is saved).
+page audio
+expect-audio-notice Not connected now: the default device plays instead.
+click audio.device
+click audio.device.1
+expect-audio-notice none
+click audio.device
+click audio.device.default
+expect-audio-notice none
+click audio.device
+click audio.device.1
+expect-audio-notice none

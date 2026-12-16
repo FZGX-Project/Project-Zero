@@ -1,0 +1,253 @@
+# The Grand Prix menus' gates (0.7.0 mega testing: docs/STATUS.md "Checklist (phase 6)" GP-01; ctest
+# scenario_gp_cup_menu, full tier, about 23,500 frames): the cup list offers the Diamond cup only after its unlock and
+# the AX cup only with AX courses 1-5 bought (Sonic Oval, AX course 0, is not needed; courses 1-4 are not enough), and
+# the class popup offers the Master class only after its unlock (sel.c sel_cup_is_open sel 0xA7DC, sel_course_cup_menu
+# 0xA90C: left / right wrap over the open cups only; sel_mode_class_menu 0xA634: up / down wrap over 0..2, 0..3 with
+# the Master class; spline.c progress_is_ax_cup_available 0xFA0BC). boot_to_title.txt, then six passes, each: the
+# mode select (the progress printed: "!unlocks=pass-X") -> GRAND PRIX -> the class popup -> the cup list -> Blue
+# Falcon -> cup intro, course screen, machine settings (A pulsed) -> race 1's GO -> pause -> Quit -> "Quitting Grand
+# Prix. Is this OK?" YES -> mode select. The menus keep the class and the cup of the last visit (RaceSetup), so each
+# pass presses from where the last one left the cursor; the session log's race start names the cup and class reached:
+# - pass a, a new game: RIGHT x4 from the Ruby cup lands on the Sapphire cup (Sapphire, Emerald, the closed Diamond and
+#   AX cups skipped, Ruby, Sapphire; with the Diamond cup open it would be Ruby, and with the presses not taken Ruby
+#   too, so the race start shows that they moved the cursor and skipped the closed cups);
+# - pass b, after "!unlock-diamond-cup": RIGHT x2 from Sapphire lands on the Diamond cup;
+# - pass c, after "!ax-course=1".."=4" (four of the five AX courses bought): RIGHT x1 from Diamond wraps to Ruby (the
+#   AX cup still closed);
+# - pass d, after "!ax-course=5" (courses 1-5, Sonic Oval not bought): RIGHT x4 from Ruby lands on the AX cup;
+# - pass e, without the Master class: DOWN x4 from Novice lands on Standard (Standard, Expert, Novice, Standard: the
+#   closed Master class skipped; with it open, or with the presses not taken, it would be Novice); RIGHT x1 from AX
+#   wraps to Ruby;
+# - pass f, after "!unlock-master-class": DOWN x2 from Standard lands on the Master class (Ruby cup).
+# The frames after a "!wait-..." line count from that event (src/app/input_script.h).
+# Checks: the six passes' race starts in this order (one pattern, each after its pass's progress print: each pass
+# races once), the progress of each pass, no Emerald cup race, the mode select after the last pass and the script's
+# end.
+# expect-regex: unlocks pass-a: cups 00 00 00 00 diamond 0 master 0 .* ax 00000000 ax_avail 00000000 .*race: start: Grand Prix \(kind 1\), Sapphire Cup race 1, course 14 .Drift Highway., Novice class.*unlocks pass-b: cups 00 00 00 00 diamond 1 master 0 .* ax 00000000 ax_avail 00000000 .*race: start: Grand Prix \(kind 1\), Diamond Cup race 1, course 24 .Trident., Novice class.*unlocks pass-c: cups 00 00 00 00 diamond 1 master 0 .* ax 78000000 ax_avail 00000000 .*race: start: Grand Prix \(kind 1\), Ruby Cup race 1, course 1 .Twist Road., Novice class.*unlocks pass-d: cups 00 00 00 00 diamond 1 master 0 .* ax 7c000000 ax_avail 00000000 .*race: start: Grand Prix \(kind 1\), AX Cup race 1, course 31 .Screw Drive., Novice class.*unlocks pass-e: cups 00 00 00 00 diamond 1 master 0 .* ax 7c000000 ax_avail 00000000 .*race: start: Grand Prix \(kind 1\), Ruby Cup race 1, course 1 .Twist Road., Standard class.*unlocks pass-f: cups 00 00 00 00 diamond 1 master 1 .* ax 7c000000 ax_avail 00000000 .*race: start: Grand Prix \(kind 1\), Ruby Cup race 1, course 1 .Twist Road., Master class
+# expect-not: Emerald Cup race
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# pass a: title -> mode select (cursor on GRAND PRIX) -> class popup (cursor on NOVICE) -> cup list (cursor on RUBY
+# CUP): RIGHT x4 -> Blue Falcon -> A pulsed up to GO
+2100 START
+2110
+2300 !unlocks=pass-a
+2400 A
+2410
+2650 A
+2660
+2800 RIGHT
+2810
+2840 RIGHT
+2850
+2880 RIGHT
+2890
+2920 RIGHT
+2930
+2990 A
+3000
+3290 A
+3300
+4000 A:20/300
+# GO: pause -> DOWN x3: Quit -> "Quitting Grand Prix. Is this OK?" -> LEFT: YES -> mode select
+5294 !wait-race
+5295
+5357 START
+5367
+5437 DOWN
+5447
+5477 DOWN
+5487
+5517 DOWN
+5527
+5587 A
+5597
+5657 LEFT
+5667
+5717 A
+5727
+5750 !wait-scene=SMD_SEL_MODE
+# pass b: the Diamond cup unlocked; RIGHT x2 from Sapphire
+5850 !unlock-diamond-cup !unlocks=pass-b
+5950 A
+5960
+6200 A
+6210
+6350 RIGHT
+6360
+6390 RIGHT
+6400
+6500 A
+6510
+6800 A
+6810
+7550 A:20/300
+8844 !wait-race
+8845
+8907 START
+8917
+8987 DOWN
+8997
+9027 DOWN
+9037
+9067 DOWN
+9077
+9137 A
+9147
+9207 LEFT
+9217
+9267 A
+9277
+9300 !wait-scene=SMD_SEL_MODE
+# pass c: AX courses 1-4 bought (not enough for the AX cup); RIGHT x1 from Diamond
+9400 !ax-course=1 !ax-course=2 !ax-course=3 !ax-course=4 !unlocks=pass-c
+9500 A
+9510
+9750 A
+9760
+9900 RIGHT
+9910
+10050 A
+10060
+10350 A
+10360
+11100 A:20/300
+12394 !wait-race
+12395
+12457 START
+12467
+12537 DOWN
+12547
+12577 DOWN
+12587
+12617 DOWN
+12627
+12687 A
+12697
+12757 LEFT
+12767
+12817 A
+12827
+12850 !wait-scene=SMD_SEL_MODE
+# pass d: AX course 5 bought too (courses 1-5; Sonic Oval not); RIGHT x4 from Ruby
+12950 !ax-course=5 !unlocks=pass-d
+13050 A
+13060
+13300 A
+13310
+13450 RIGHT
+13460
+13490 RIGHT
+13500
+13530 RIGHT
+13540
+13570 RIGHT
+13580
+13650 A
+13660
+13950 A
+13960
+14700 A:20/300
+15888 !wait-race
+15889
+15951 START
+15961
+16031 DOWN
+16041
+16071 DOWN
+16081
+16111 DOWN
+16121
+16181 A
+16191
+16251 LEFT
+16261
+16311 A
+16321
+16344 !wait-scene=SMD_SEL_MODE
+# pass e: no Master class: DOWN x4 from Novice lands on Standard; RIGHT x1 from AX wraps to Ruby
+16444 !unlocks=pass-e
+16544 A
+16554
+16594 DOWN
+16604
+16634 DOWN
+16644
+16674 DOWN
+16684
+16714 DOWN
+16724
+16794 A
+16804
+16944 RIGHT
+16954
+17094 A
+17104
+17394 A
+17404
+18144 A:20/300
+19438 !wait-race
+19439
+19501 START
+19511
+19581 DOWN
+19591
+19621 DOWN
+19631
+19661 DOWN
+19671
+19731 A
+19741
+19801 LEFT
+19811
+19861 A
+19871
+19894 !wait-scene=SMD_SEL_MODE
+# pass f: the Master class unlocked: DOWN x2 from Standard lands on MASTER (the cup cursor stays on Ruby)
+19994 !unlock-master-class !unlocks=pass-f
+20094 A
+20104
+20144 DOWN
+20154
+20184 DOWN
+20194
+20344 A
+20354
+20644 A
+20654
+20944 A
+20954
+21694 A:20/300
+22988 !wait-race
+22989
+23051 START
+23061
+23131 DOWN
+23141
+23171 DOWN
+23181
+23211 DOWN
+23221
+23281 A
+23291
+23351 LEFT
+23361
+23411 A
+23421
+23444 !wait-scene=SMD_SEL_MODE
+23544 !end

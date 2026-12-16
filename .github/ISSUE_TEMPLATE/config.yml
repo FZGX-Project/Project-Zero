@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: How to play, and what to do when something goes wrong
+    url: https://github.com/FZGX-Project/Project-Zero/blob/main/tools/package/HOW_TO_PLAY.txt
+    about: The player's guide (also in the program's folder as HOW_TO_PLAY.txt), with "When something goes wrong".

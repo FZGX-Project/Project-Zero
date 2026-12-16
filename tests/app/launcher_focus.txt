@@ -1,0 +1,21 @@
+# The setting "When the game window is not in front" on the launcher's Game page (headless: fzgx --ui-dump DIR
+# --ui-script tests/app/launcher_focus.txt; ctest app_launcher_focus, tests/app/check_focus.cmake): Keep running at
+# first (the default, saved as keep_running), Pause chosen and saved (with the row's help shown), Keep running
+# again.
+page game
+frames 2
+save
+expect-file settings.ini when_not_in_front = keep_running
+click game.not_in_front.pause
+frames 2
+dump launcher_focus_pause
+# the row's help (its tooltip)
+hover row:The game
+dump launcher_focus_help
+save
+expect-file settings.ini when_not_in_front = pause
+click game.not_in_front.keep
+frames 2
+dump launcher_focus_keep
+save
+expect-file settings.ini when_not_in_front = keep_running

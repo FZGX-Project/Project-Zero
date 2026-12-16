@@ -1,0 +1,71 @@
+# The launcher, headless (fzgx --ui-dump DIR --ui-script tests/app/launcher_script.txt; ctest app_launcher_script):
+# remapping by "press a key" capture, a hotkey, the controller test view, the graphics API, the aspect ratio and the HUD
+# position, the frame-rate counter (on, its corner, its key), and the three settings files written.
+page controls
+click controls.a.key
+expect-capturing 1
+key F5
+expect-capturing 0
+# Escape cancels a capture without a change, Delete clears the binding
+click controls.b.key2
+key Escape
+expect-capturing 0
+click controls.a.key2
+key Delete
+# the test view shows what the keys do (A = the new F5, the stick = the arrow keys)
+hold F5
+hold Left
+dump controls_test_view
+release F5
+release Left
+# controller 2 gets the keyboard too
+click controls.port2
+click controls.keyboard
+page hotkeys
+click hotkeys.menu
+expect-capturing 1
+key F2
+dump hotkeys_changed
+page audio
+page graphics
+# the graphics API: OpenGL is a normal choice (the launcher runs on Vulkan: it applies at Start game), Vulkan
+# again needs nothing, then OpenGL is kept and saved
+expect-restart 0
+click graphics.backend
+click graphics.backend.opengl
+expect-restart 1
+click graphics.backend
+click graphics.backend.vulkan
+expect-restart 0
+click graphics.backend
+click graphics.backend.opengl
+dump graphics_api
+# the aspect ratio 21:9 and the race HUD at the screen's edges (two choices: centered / edges)
+click graphics.aspect
+click graphics.aspect.2
+click graphics.hud.edges
+dump graphics_wide
+# the frame-rate counter (docs/SETTINGS.md "The frame-rate counter"): on, in the top-left corner; its key F9
+click graphics.fps_counter
+click graphics.fps_counter.corner
+click graphics.fps_counter.corner.0
+dump graphics_fps_counter
+page hotkeys
+click hotkeys.fps_counter
+expect-capturing 1
+key F9
+expect-capturing 0
+save
+expect-file input.ini a.key = F5
+expect-file input.ini b.key2 = none
+expect-file input.ini a.key2 = none
+expect-file settings.ini menu = F2
+expect-file settings.ini [graphics]
+expect-file settings.ini aspect_ratio = 21:9
+expect-file settings.ini hud_position = edges
+expect-file settings.ini backend = opengl
+expect-file settings.ini fps_counter = 1
+expect-file settings.ini fps_counter_detail = details
+expect-file settings.ini fps_counter_corner = top-left
+expect-file settings.ini fps_counter = F9
+expect-file memcard.ini slot_a = card_a

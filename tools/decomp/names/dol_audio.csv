@@ -1,0 +1,150 @@
+address,name,evidence
+0x8001A78C,VISetPreRetraceCallback,correction (was AIRegisterDMACallback): swaps the callback that __VIRetraceHandler calls first (lbl_801A6934); not audio
+0x8001A7D0,VISetPostRetraceCallback,swaps the callback __VIRetraceHandler calls last (lbl_801A6938); not audio
+0x8000EE50,OSSetSaveRegion,stores start/end into the two save-region globals; called by the memcard code
+0x8000EE5C,OSGetSaveRegion,correction (was AXFXGetHooks): reads __OSSavedRegionStart/End into two out pointers; not audio
+0x8002071C,ARQGetChunkSize,returns the ARQ chunk-size global set by ARQSetChunkSize (lbl_801A6A20)
+0x80020724,AXUnknownClearFlags?,between ARQ and AXInit; clears 19 byte flags nobody reads (dead-stripped readers); called once by sound init before AXInitProfile; no observable effect
+0x80020778,AXInit,OSRegisterVersion then the six __AX*Init calls (alloc vpb spb aux cl out)
+0x800207B4,AXQuit,the six matching __AX*Quit calls
+0x800207E8,__AXGetStackHead,returns __AXStackHead[priority]
+0x80020800,__AXServiceCallbackStack,pops dropped voices and calls vpb->callback (vpb+0x10) then pushes them to the free stack
+0x80020874,__AXAllocInit,clears the 32 priority stack heads/tails
+0x80020928,__AXAllocQuit,same as init
+0x800209DC,__AXPushFreeStack,vpb->next = head[0]; head[0] = vpb; vpb->priority = 0
+0x800209FC,__AXPushCallbackStack,vpb->next1 = callback stack; stack = vpb
+0x80020A0C,__AXPopCallbackStack,pops vpb->next1 list
+0x80020A28,__AXRemoveFromStack,unlinks vpb from the priority list vpb->priority
+0x80020ABC,AXFreeVoice,removes from stack; depop if playing; __AXSetPBDefault; pushes to free stack under interrupts off
+0x80020B3C,AXAcquireVoice,"(priority, callback, userContext): free stack else steals the lowest priority voice below `priority` and calls its callback; stores priority 0xC callback 0x10 context 0x14"
+0x80020CB0,AXSetVoicePriority,moves the vpb to the stack of the new priority (vpb+0xC)
+0x80020D58,__AXAuxInit,clears aux callbacks/contexts and the two aux buffer triples (0x780 bytes = 3 x 160 x s32)
+0x80020E3C,__AXAuxQuit,clears the aux callbacks
+0x80020FA4,__AXProcessAux,runs the aux A/B callbacks on the 160-sample buffers
+0x800211E0,AXRegisterAuxACallback,stores callback + context (lbl_801A6AC0/C8)
+0x800211EC,AXRegisterAuxBCallback,stores callback + context (lbl_801A6AC4/CC)
+0x800218EC,__AXClInit,command-list init
+0x80021910,__AXClQuit,empty
+0x80021914,AXSetMode,sets the command-list mode global if different
+0x80021928,AXGetMode,returns it
+0x80021C7C,__AXOutInit,output/DSP init (largest AXOut function)
+0x80021FBC,__AXOutQuit,output quit
+0x80022014,AXRegisterCallback,stores the user frame callback (lbl_801A6B20); sound init registers fn_1_9FF58
+0x80022420,__AXSPBInit,clears the nine depop accumulators
+0x8002244C,__AXSPBQuit,empty
+0x80022450,__AXDepopVoice,adds pb.dpop (pb+0x52..0x62) to the nine depop accumulators
+0x80022E68,__AXSetPBDefault,"state=0, itd off, sync=0xA4 (STATE|ITD|UPDATE), update counters/list reset"
+0x80022EA4,__AXVPBInit,64 AXVPB (stride 0x224) + 64 DSP PBs (stride 0xEC); pb at vpb+0x138
+0x800230A0,__AXVPBQuit,empty
+0x800230A4,AXSetVoiceSrcType,"type 0..4 -> pb.srcSelect/coefSelect; sync |= 0x1"
+0x80023168,AXSetVoiceState,"pb.state (pb+0xE); sync |= 0x4; depop when stopping"
+0x800231C4,AXSetVoiceItdOn,"pb.itd.flag=1, shifts cleared; sync |= 0x20 (clears 0x40)"
+0x80023228,AXSetVoiceItdTarget,"pb.itd.targetShiftL/R; sync |= 0x40"
+0x80023284,AXSetVoiceAddr,"copies AXPBADDR (16 bytes) to pb+0x6E; PCM16 sets gain 0x800 PCM8 gain 0x100; sync |= 0x21000 clears 0x1E000"
+0x80023394,AXSetVoiceAdpcm,"copies AXPBADPCM (0x28 bytes) to pb+0x7E; sync |= 0x20000"
+0x80023438,AXSetVoiceSrc,"copies AXPBSRC (14 bytes) to pb+0xA6; sync |= 0x40000 clears 0x80000"
+0x800234D0,AXSetVoiceSrcRatio,"ratio*65536 (max 4.0) to pb.src.ratioHi/Lo; sync |= 0x80000"
+0x80023568,AXSetVoiceAdpcmLoop,"copies AXPBADPCMLOOP (6 bytes) to pb+0xB4; sync |= 0x100000"
+0x800235D4,__AXGetCurrentProfile,returns the next AXPROFILE slot (stride 0x38) of the ring set by AXInitProfile
+0x8002361C,AXInitProfile,"(profile array, count) stores ring base/size, enables profiling"
+0x80023638,AXGetProfile,returns the number of profiles written since the last call and resets the counter
+0x80023684,__AXFXReverbHiCreate,called by AXFXReverbHiInit with the six float parameters
+0x80023B70,__AXFXReverbHiModify,reverb hi parameter update
+0x80023D00,__AXFXReverbHiHandle,the reverb hi DSP loop (named HandleReverb by the reference)
+0x8002420C,__AXFXReverbHiFree,frees the reverb hi delay lines
+0x80024308,AXFXReverbHiInit,"reads coloration/mix/time/damping/preDelay/crosstalk (0x1C8..0x1DC) and creates the reverb"
+0x80024378,AXFXReverbHiShutdown,frees under interrupts off; returns 1
+0x800243C4,AXFXReverbHiCallback,address taken by the sasnd aux setup (fn_8006331C)
+0x800244C8,__AXFXReverbStdCreate,called by AXFXReverbStdInit with five float parameters
+0x800248D4,__AXFXReverbStdHandle,reverb std DSP loop
+0x80024C88,__AXFXReverbStdFree,frees the reverb std delay lines
+0x80024D84,AXFXReverbStdInit,"reads coloration/mix/time/damping/preDelay (0x140..0x150)"
+0x80024DF0,AXFXReverbStdShutdown,frees; returns 1
+0x80024E3C,AXFXReverbStdCallback,address taken by fn_8006331C
+0x80024E6C,__AXFXChorusSrc1,chorus resampler (do_src1 in the reference)
+0x80025004,__AXFXChorusSrc2,chorus resampler (do_src2 in the reference)
+0x800251F0,AXFXChorusInit,allocates 0x1680 bytes (3 x 0x780 delay lines) via the AXFX alloc hook
+0x800253F0,AXFXChorusShutdown,frees via the AXFX free hook; returns 1
+0x80025440,AXFXChorusSettings,"baseDelay/variation/period (0x90/0x94/0x98) -> internal state"
+0x80025504,AXFXChorusCallback,address taken by fn_8006331C
+0x80025854,AXFXDelayCallback,address taken by fn_8006331C
+0x80025A24,AXFXDelaySettings,"shutdown then per-channel delay (ms*32 samples) feedback/output (x128/100)"
+0x80025C28,AXFXDelayInit,clears the three line pointers then Settings
+0x80025C70,AXFXDelayShutdown,frees the three delay lines; returns 1
+0x80025D00,__AXFXAllocFunction,default hook: allocates from the OS heap
+0x80025D28,__AXFXFreeFunction,default hook: frees to the OS heap
+0x80025D50,AXFXSetHooks,stores the alloc/free hooks (lbl_801A64F8/FC); sound init passes fn_1_9FE74/fn_1_9FEE8
+0x80025D5C,__MIXSetPan,per channel L/R/F/B attenuations from pan/span tables; DPL2 variant when sound mode 3
+0x80025E18,MIXInit,64 channels (stride 0x60) reset: mode 0x50000000 input 0 aux -96 dB pan 64 span 127; sound mode 1
+0x80025EE0,MIXQuit,empty
+0x80025EE4,MIXSetSoundMode,stores the MIX sound mode
+0x80025EEC,MIXGetSoundMode,returns it
+0x80025EF4,MIXInitChannel,"(vpb, mode, input, auxA, auxB, pan, span, fader) computes and writes the initial pb.mix"
+0x80026D70,MIXReleaseChannel,channel[vpb->index].axvpb = NULL
+0x80026D90,MIXSetInput,"input dB*10; mode |= 0x10000000"
+0x80026DB8,MIXGetInput,returns input
+0x80026DD4,MIXAuxAPostFader,"mode &= ~1; mode |= 0x40000000"
+0x80026E04,MIXAuxAPreFader,"mode |= 0x40000001"
+0x80026E2C,MIXSetAuxA,"auxA dB*10; mode |= 0x40000000"
+0x80026E54,MIXAuxBPostFader,"mode &= ~2; mode |= 0x40000000"
+0x80026E84,MIXAuxBPreFader,"mode |= 0x40000002"
+0x80026EAC,MIXSetAuxB,"auxB dB*10 (ignored in sound mode 3); mode |= 0x40000000"
+0x80026EE0,MIXSetPan,clamps 0..127 then __MIXSetPan
+0x80026F4C,MIXSetSPan,clamps 0..127 then __MIXSetPan
+0x80026FB8,MIXSetFader,"fader dB*10; mode |= 0x40000000"
+0x80026FE0,MIXUpdateSettings,"per channel: ramps pb.mix towards the new volumes; also sets the DVD stream volumes (AISetStreamVolLeft/Right)"
+0x8002805C,AXARTInit,"sound list = NULL; AXARTSet3DDistanceScale(40); AXARTSet3DDopplerScale(20)"
+0x80028090,AXARTQuit,MIXReleaseChannel for every sound; list = NULL
+0x800280F0,AXARTServiceSounds,AXARTServiceSound on every sound in the list
+0x80028130,AXARTInitSound,"(sound, vpb, sampleRate): articulators = NULL"
+0x80028164,AXARTAddSound,"evaluates all articulators once, sets src type/ratio/itd and MIXInitChannel, links the sound"
+0x80028424,AXARTRemoveSound,unlinks under interrupts off then MIXReleaseChannel
+0x800284A0,AXARTInitLfo,"(lfo, samples, length, delta)"
+0x800284CC,AXARTInitArtPanning,"type 2: pan 64 span 127"
+0x800284E8,AXARTInitArtPitch,"type 5: cents 0"
+0x800284FC,AXARTInitArtPitchMod,"type 7: lfo = AXARTSine(64), cents 0"
+0x80028540,AXARTInitArtVolume,"type 8: attenuation 0"
+0x80028554,AXARTInitArtAuxAVolume,"type 9: attenuation 0"
+0x80028568,AXARTInitArtAuxBVolume,"type 10: attenuation 0"
+0x8002857C,AXARTInitArtVolumeEnv,"type 11: delta/target/attenuation 0"
+0x80028598,AXARTInitArtVolumeMod,"type 14: lfo = AXARTSine(64), attenuation 0"
+0x800285DC,AXARTServiceSound,evaluates the articulator list and pushes pitch/itd/src/MIX changes
+0x800288B4,AXARTAddArticulator,art->next = sound->articulators; sound->articulators = art
+0x800288C4,AXARTCents,"cents -> pitch ratio via three tables (cents%100, semitone, octave)"
+0x80028B2C,AXARTSet3DDopplerScale,stores lbl_801A6B98 (AXARTInit passes 20)
+0x80028B34,AXARTSet3DDistanceScale,stores lbl_801A6B9C (AXARTInit passes 40)
+0x80028B3C,AXART3D,3D articulator evaluation (type 1); reads the MIX sound mode
+0x800411F4,ADXT_Init,initialises all CRI ADX sub-libraries (ADXB SJ SVM ...); called by sound init
+0x80041164,ADXT_Finish,finalises the same sub-libraries; called by sound shutdown
+0x8004B7D4,ADXT_SetOutputMono,stores the flag the ADX decoder uses to pick the mono mix-down path; sound init calls it with 1 when OSGetSoundMode()==mono
+0x8004BBA4,ADXT_EntryErrFunc,"stores (func, obj) and registers it with SVM; sound init passes an empty function"
+0x8004BBCC,ADXT_GetStatPause,"""E02080847 ADXT_GetStatPause: parameter error"""
+0x8004BC0C,ADXT_Pause,"""E02080846 ADXT_Pause: parameter error"""
+0x8004BD5C,ADXT_IsReadyPlayStart,"""E02080831 ADXT_IsReadyPlayStart: parameter error""; returns adxt+0x71"
+0x8004BED0,ADXT_GetOutVol,"""E02080824 ADXT_GetOutVol: parameter error"""
+0x8004BF0C,ADXT_SetOutVol,"""E02080823 ADXT_SetOutVol: parameter error"""
+0x8004C658,ADXT_GetStat,"""E02080814 ADXT_GetStat: parameter error"""
+0x8004C698,ADXT_Stop,"""E02080813 ADXT_Stop: parameter error"""
+0x8004CAC8,ADXT_Destroy,"""E02080805 ADXT_Destroy: parameter error"""
+0x8004CD70,ADXT_Create,"""E02080804 ADXT_Create: parameter error"""
+0x8004D18C,ADXT_StartFname,"""E02080807 ADXT_StartFname: parameter error"""
+0x8004E4DC,ADXM_ShutdownThrd,cancels the ADX middleware threads (OSCancelThread); next to adxm_goto_mwidle_border
+0x8004E59C,ADXM_SetupThrd,creates and resumes the ADX middleware threads (OSCreateThread/OSResumeThread)
+0x8004EBF4,ADXM_ExecMain,runs the SVM main-loop servers (fn_80058D24); called once per game frame by the sound unit
+0x8004EC34,ADXGC_SetupFileSystem?,"prints ""ADXGCSDK Ver.05Sep2002Patch2""; registers the MFCI and GCCI cvFs devices and makes the DVD one default (name inferred)"
+0x80051E30,ADXT_DetachAHX,calls the AHX detach hook if attached; next to ADXT_AttachAHX
+0x80051E64,ADXT_AttachAHX,"""E1052501 ADXT_AttachAHX can not attach AHX."""
+0x8003BE1C,JPEGGetInfo?,"classified cri but is a JPEG decoder (SDK/AV helper): checks FFD8 / skips to SOF0 (FFC0), reads width/height, requires 3 components; not audio"
+0x8003C1A4,JPEGDecode?,"JPEG decode entry (dispatch on decode mode 1..4); not audio"
+0x8003C6D0,JPEGDecodeMCU1?,"JPEG decoder (uses locked cache via PPC HID2/mmcr setup); not audio"
+0x8003CBB0,JPEGDecodeMCU2?,"JPEG decoder variant; not audio"
+0x8003CE74,JPEGDecodeMCU3?,"JPEG decoder variant that also computes a texture buffer size; not audio"
+0x8003D4C0,PPCGetECIDHash,"classified cri: returns ECID SPR 924^925^926^927 (console unique id, used by ranking); not audio"
+0x8005C298,sasnd_fn_8005C298,"classified cri but is sasnd (Sega sound driver, ""sasnd Ver 1.13h"", game code in the DOL): voice table at sasnd work +0x1408 stride 0x118"
+0x8005C478,sasnd_fn_8005C478,sasnd (game code in the DOL)
+0x8005C5C8,sasnd_fn_8005C5C8,sasnd (game code in the DOL)
+0x8005C7C0,sasnd_fn_8005C7C0,sasnd (game code in the DOL)
+0x8005C9D8,sasnd_fn_8005C9D8,sasnd (game code in the DOL)
+0x8005CBF4,sasnd_StopVoice,"sasnd: AXSetVoiceState(stop), MIXReleaseChannel, AXFreeVoice, AXARTRemoveSound"
+0x8005D258,sasnd_fn_8005D258,sasnd (game code in the DOL)
+0x8005D5A4,sasnd_fn_8005D5A4,sasnd: walks the 64 sasnd voices and lowers AX priorities (AXSetVoicePriority)

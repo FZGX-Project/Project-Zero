@@ -1,0 +1,71 @@
+# The picture in the window switched during a race (docs/RENDERER.md "The window's picture"; ctests
+# scenario_picture_live, _gl, _gl_plain41, tests/scenarios/check_picture_live.cmake): post_smoothing.txt (practice on
+# SAND OCEAN Lateral Shift) with the window's options switched by the development commands as the in-game menu switches
+# them ("!scaling=MODE", "!sharpening=N", "!brightness=N"), and the window's picture written by "!window-dump=NAME"
+# (render.h read_window_rgba: the picture as a 1280 x 960 window shows it; headless too). The lines of one frame switch
+# while the game waits, so their dumps show the same game picture: the defaults, each option, and the defaults again
+# (the same bytes). From frame 5070 to 5100 all three options stay on while the race goes on.
+# check_picture_live.cmake: the game does not notice (cards, sound and every dumped race picture equal those of
+# post_smoothing.txt's run), the options change the window's picture and switched off give it back byte for byte.
+# expect: race: start: Practice (kind 3), course 25
+# expect: race: state SMD_GAME_RACE (was SMD_GAME_RACE_START)
+# expect-regex: car running: speed [1-9][0-9]+\.[0-9] lap 0
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select: unlock everything, DOWN to PRACTICE -> cup: three times RIGHT to DIAMOND CUP -> course
+2100 START
+2110
+2300 !unlock-all
+2400 DOWN
+2410
+2450 A
+2460
+2750 RIGHT
+2760
+2790 RIGHT
+2800
+2830 RIGHT
+2840
+2900 A
+2910
+# course select (cursor on COSMO TERMINAL Trident): RIGHT -> SAND OCEAN Lateral Shift
+3100 RIGHT
+3110
+3150 A
+3160
+# machine select (Blue Falcon) -> machine settings -> practice options (cursor on OK)
+3300 A
+3310
+3450 A
+3460
+3600 A
+3610
+# course intro -> countdown -> race: accelerate
+3800 A
+# GO (expected at frame 5023): the machine runs; the window's options switched
+5023 !wait-race
+5040 !window-dump=f1_default !scaling=area !window-dump=f1_area
+5040 !scaling=sharp !window-dump=f1_sharp !scaling=smooth !window-dump=f1_off
+5050 !window-dump=f2_default !sharpening=60 !window-dump=f2_sharpen60
+5050 !sharpening=100 !window-dump=f2_sharpen100 !sharpening=0 !window-dump=f2_off
+5060 !window-dump=f3_default !brightness=20 !window-dump=f3_bright20
+5060 !brightness=-30 !window-dump=f3_dark30 !brightness=0 !window-dump=f3_off
+5070 !scaling=area !sharpening=60 !brightness=20
+5085 !window-dump=f4_all
+5093 !car=running
+5100 !scaling=smooth !sharpening=0 !brightness=0 !window-dump=f5_off
+5130 !end

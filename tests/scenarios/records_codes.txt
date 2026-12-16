@@ -1,0 +1,348 @@
+# The record password codes of TIME ATTACK > RECORDS (fze.sel.rel sel_record_update, code table s_record_code_set =
+# the original's .data 0x460..0x54C): one per cup; Ruby, Sapphire and Emerald on controller 1 with a key held, the
+# Diamond and AX cups' codes on controllers 1 and 2 together (not in the fan lists). Fresh game data
+# (boot_to_title.txt): the AX courses bought in the shop with their button code (240 tickets), the Diamond Cup unlocked
+# with "!unlock-diamond-cup" -> RECORDS -> SAPPHIRE: the Ruby code (another cup's: nothing), the Sapphire code ->
+# the internet ranking password panel -> EMERALD: its code -> DIAMOND: its code on controller 1 alone (nothing), on
+# controllers 1 and 2 -> AX: its code -> mode select. "!records-panel=LABEL" prints whether the panel is open (checked
+# by the "# expect:" lines below); the Ruby code is in records.txt.
+# Run: fzgx --headless --virtual-time --frames 12700 (ctest "scenario_records_codes", about 25 s headless).
+# expect: progress ax-courses-bought: pilots avail 000000003fffff8b unlocked 0000000000000074 new 0000000000000000 | parts avail 2022202500186200 0000000000000029 unlocked 0020000400000200 0000000000000000 new 0000000000000000 0000000000000000 | ax fc000000 ax_avail fc000000 | rewards 00000000 bgm 00000000 | tickets 0
+# expect: records-panel ruby-code-on-sapphire: 0
+# expect: records-panel sapphire: 1
+# expect: records-panel emerald: 1
+# expect: records-panel diamond-one-controller: 0
+# expect: records-panel diamond: 1
+# expect: records-panel ax: 1
+# frame  buttons
+# boot_to_title.txt: logo -> memory card: no game data, create it -> name entry "A" -> title
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# controller 2 plugged in (the Diamond and AX cup codes need controllers 1 and 2 together)
+2000 P2:stick 0 0
+# title -> START -> mode select: DOWN DOWN: CUSTOMIZE -> A -> customize menu: RIGHT RIGHT: F-ZERO SHOP -> A
+2100 START
+2110
+2400 DOWN
+2410
+2440 DOWN
+2450
+2500 A
+2510
+2900 RIGHT
+2910
+2950 RIGHT
+2960
+3000 A
+3010
+# the AX courses code (controller 1): X X LEFT RIGHT Y Z Z Y LEFT RIGHT X LEFT RIGHT Z X RIGHT LEFT Y Y -> 240 tickets -> ITEMS: the six AX courses -> A, DOWN, ...
+3500 X
+3510
+3520 X
+3530
+3540 LEFT
+3550
+3560 RIGHT
+3570
+3580 Y
+3590
+3600 Z
+3610
+3620 Z
+3630
+3640 Y
+3650
+3660 LEFT
+3670
+3680 RIGHT
+3690
+3700 X
+3710
+3720 LEFT
+3730
+3740 RIGHT
+3750
+3760 Z
+3770
+3780 X
+3790
+3800 RIGHT
+3810
+3820 LEFT
+3830
+3840 Y
+3850
+3860 Y
+3870
+3880
+4030 !tickets=240
+4050 DOWN
+4060
+4090 DOWN
+4100
+4130 A
+4140
+4480 A
+4490
+4520 DOWN
+4530
+4560 A
+4570
+4600 DOWN
+4610
+4640 A
+4650
+4680 DOWN
+4690
+4720 A
+4730
+4760 DOWN
+4770
+4800 A
+4810
+4840 DOWN
+4850
+4880 A
+4890
+4920 B
+4940
+5220 !progress=ax-courses-bought
+# B: saved -> customize menu -> B: mode select; the Diamond Cup unlocked (development command)
+5240 B
+5250
+5640 B
+5650
+6040 !unlock-diamond-cup
+# mode select: UP UP RIGHT RIGHT: TIME ATTACK -> A -> popup: DOWN: RECORDS -> A -> cup screen (RUBY CUP)
+6050 UP
+6060
+6110 UP
+6120
+6170 RIGHT
+6180
+6230 RIGHT
+6240
+6290 A
+6300
+6440 DOWN
+6450
+6490 A
+6500
+# RIGHT: SAPPHIRE CUP (BIG BLUE Drift Highway) -> A: its records
+6690 RIGHT
+6700
+6750 A
+6760
+# the ruby code (controller 1, L held: R A Z A C-up C-left A C-down R Z)
+7050 L
+7060 L R
+7070 L
+7080 L A
+7090 L
+7100 L Z
+7110 L
+7120 L A
+7130 L
+7140 L cstick 0 70
+7150 L
+7160 L cstick -70 0
+7170 L
+7180 L A
+7190 L
+7200 L cstick 0 -70
+7210 L
+7220 L R
+7230 L
+7240 L Z
+7250 L
+7260
+7450 !records-panel=ruby-code-on-sapphire
+# the sapphire code (controller 1, Z held: L A L A C-up L C-right A R C-up)
+7470 Z
+7480 Z L
+7490 Z
+7500 Z A
+7510 Z
+7520 Z L
+7530 Z
+7540 Z A
+7550 Z
+7560 Z cstick 0 70
+7570 Z
+7580 Z L
+7590 Z
+7600 Z cstick 70 0
+7610 Z
+7620 Z A
+7630 Z
+7640 Z R
+7650 Z
+7660 Z cstick 0 70
+7670 Z
+7680
+7870 !records-panel=sapphire
+# B: the records -> B: the cup screen
+7890 B
+7900
+8090 B
+8100
+# RIGHT: EMERALD CUP (FIRE FIELD Cylinder Knot) -> A: its records
+8340 RIGHT
+8350
+8400 A
+8410
+# the emerald code (controller 1, R held: Z A C-down L C-left A Z C-left L A)
+8700 R
+8710 R Z
+8720 R
+8730 R A
+8740 R
+8750 R cstick 0 -70
+8760 R
+8770 R L
+8780 R
+8790 R cstick -70 0
+8800 R
+8810 R A
+8820 R
+8830 R Z
+8840 R
+8850 R cstick -70 0
+8860 R
+8870 R L
+8880 R
+8890 R A
+8900 R
+8910
+9100 !records-panel=emerald
+# B: the records -> B: the cup screen
+9120 B
+9130
+9320 B
+9330
+# RIGHT: DIAMOND CUP (COSMO TERMINAL Trident) -> A: its records
+9570 RIGHT
+9580
+9630 A
+9640
+# the diamond code (controller 1, C-up A Z C-down R R C-left C-left)
+9930 cstick 0 70
+9940
+9950 A
+9960
+9970 Z
+9980
+9990 cstick 0 -70
+10000
+10010 R
+10020
+10030 R
+10040
+10050 cstick -70 0
+10060
+10070 cstick -70 0
+10080
+10090
+10280 !records-panel=diamond-one-controller
+# the diamond code (controllers 1 and 2, C-up A Z C-down R R C-left C-left)
+10300 cstick 0 70
+10300 P2:cstick 0 70
+10310
+10310 P2:stick 0 0
+10320 A
+10320 P2:A
+10330
+10330 P2:stick 0 0
+10340 Z
+10340 P2:Z
+10350
+10350 P2:stick 0 0
+10360 cstick 0 -70
+10360 P2:cstick 0 -70
+10370
+10370 P2:stick 0 0
+10380 R
+10380 P2:R
+10390
+10390 P2:stick 0 0
+10400 R
+10400 P2:R
+10410
+10410 P2:stick 0 0
+10420 cstick -70 0
+10420 P2:cstick -70 0
+10430
+10430 P2:stick 0 0
+10440 cstick -70 0
+10440 P2:cstick -70 0
+10450
+10450 P2:stick 0 0
+10460
+10460 P2:stick 0 0
+10650 !records-panel=diamond
+# B: the records -> B: the cup screen
+10670 B
+10680
+10870 B
+10880
+# RIGHT: AX CUP (AEROPOLIS Screw Drive) -> A: its records
+11120 RIGHT
+11130
+11180 A
+11190
+# the ax code (controllers 1 and 2, C-left L R C-left Z A C-right C-up)
+11480 cstick -70 0
+11480 P2:cstick -70 0
+11490
+11490 P2:stick 0 0
+11500 L
+11500 P2:L
+11510
+11510 P2:stick 0 0
+11520 R
+11520 P2:R
+11530
+11530 P2:stick 0 0
+11540 cstick -70 0
+11540 P2:cstick -70 0
+11550
+11550 P2:stick 0 0
+11560 Z
+11560 P2:Z
+11570
+11570 P2:stick 0 0
+11580 A
+11580 P2:A
+11590
+11590 P2:stick 0 0
+11600 cstick 70 0
+11600 P2:cstick 70 0
+11610
+11610 P2:stick 0 0
+11620 cstick 0 70
+11620 P2:cstick 0 70
+11630
+11630 P2:stick 0 0
+11640
+11640 P2:stick 0 0
+11830 !records-panel=ax
+# B: the records -> B: the cup screen
+11850 B
+11860
+12050 B
+12060
+# B: mode select
+12300 B
+12310

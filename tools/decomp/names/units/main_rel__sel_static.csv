@@ -1,0 +1,5 @@
+module,symbol,name
+main_rel,fn_1_12D354,sels_rob_arc_alloc
+main_rel,lbl_1_bss_8B56C,s_sels_load_rob
+main_rel,fn_1_12D404,sel_robs_create
+main_rel,fn_1_12DAEC,sel_robs_free

@@ -1,0 +1,6 @@
+# The stall catcher's real-time test (check_stall.cmake): from the boot, the memory card prompt (no save file) answered
+# YES at frame 400 (create the save file); the name entry then loads its pictures (the game's own loading pause, about
+# frame 463).
+# frame  buttons
+400 A
+410

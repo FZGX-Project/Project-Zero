@@ -1,0 +1,18 @@
+// SHA-1 of the program parts of F-Zero GX USA (GFZE01, revision 0).
+// Regenerate with `fzgx-extract --hashes <disc>` from a verified image.
+{"sys/main.dol", "421c88106697d3275a3fc26fb7a01bf6d816b271"},
+{"sys/main.rel", "df989873851d161218ae283f71ed89ce0a979955"},
+{"files/fze.car_colchg.rel", "f85e2fbc41920dea9c5aa4521bd0f8ff24ef64f2"},
+{"files/fze.customize.rel", "9b2fc71d705edeaf8b286be6f8464549feaa7d3f"},
+{"files/fze.interview.rel", "8d2e8374d08bfe66bc47d7535037465619abe236"},
+{"files/fze.movie.rel", "08a6cc86ee53b1957f506c9cc718f5cc364ed9bf"},
+{"files/fze.movie_module.rel", "a53cb77efd099d4ef69298fcc26803276761eb15"},
+{"files/fze.option.rel", "1860a90cf7a4019a0ac698363357d20b5c41f71f"},
+{"files/fze.pilotpoint.rel", "b40fd82167a132e4039b7a468a710ee01ed503a3"},
+{"files/fze.profile.rel", "3477c1c3a491545aaeb38647746c6eef9bac3f1e"},
+{"files/fze.replay.rel", "bb27fa5ce6eec4982fdb83f95e8bd3f493b1a46d"},
+{"files/fze.sample.rel", "7679d58798cbd0e47563a6a307410623979efc97"},
+{"files/fze.sel.rel", "d84a92c050ba24d53bcd734de026f8c91ba403bf"},
+{"files/fze.story.rel", "104f6716b5cd553000700413cff00cc3fa591baa"},
+{"files/fze.title.rel", "9274da1ae0da40824980d09a04bb11c40d1fc8e9"},
+{"files/fze.winning.rel", "4a6a459cdf9352cad49848fef51e07af99721eaf"},

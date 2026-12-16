@@ -1,0 +1,34 @@
+# The in-game menu's Sharpening and Brightness sliders (ctest app_ingame_menu_picture, + _gl,
+# tests/app/check_menu_picture.cmake; docs/RENDERER.md "The window's picture"): boot_to_title.txt, then at the title
+# "!window-dump=before" (the window's picture: render.h read_window_rgba) and the in-game menu (menu_picture.txt:
+# Sharpening 50 %, Brightness +20, saved). The game was paused while the menu was open; at the next frame the window's
+# picture with the menu's values ("menu"), with the same values set by the development commands ("cmd": must be the
+# same picture, byte for byte), and with both at 0 ("plain": another picture).
+# Run: fzgx --headless --virtual-time --frames 2100 --input tests/app/ingame_menu_picture.txt --dump <folder> (8 s).
+# expect: window dump before: 1280x960
+# expect: menu: open (the game is paused)
+# expect: ui-dump: expect settings.ini contains "sharpening = 50": ok
+# expect: ui-dump: expect settings.ini contains "brightness = 20": ok
+# expect: menu: closed (back to the game)
+# expect: window dump menu: 1280x960
+# expect: window dump plain: 1280x960
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# the title: the window's picture, then the in-game menu over the paused game
+2050 !window-dump=before !menu=menu_picture.txt
+2051 !window-dump=menu !sharpening=50 !brightness=20 !window-dump=cmd !sharpening=0 !brightness=0 !window-dump=plain
+2060 !end

@@ -1,0 +1,10 @@
+# Hang reports (docs/DIAGNOSTICS.md "Crash and hang reports"): boot to the memory card screen, then "!hang" (the game
+# thread stops for good inside crash.cpp fzgx_dev_hang) at frame 600. ctest "scenario_hang_report"
+# (check_crash_report.cmake KIND=hang) expects the watchdog to write <save>/reports/hang-*/ after 10 s without a new
+# picture (hang.txt with fzgx_dev_hang on the stack of the thread that presented the last picture, the minidump, the
+# state, the buffers, the session log with its final line) and the program to end with exit code 124.
+# Run: fzgx --headless --virtual-time --frames 900.
+# frame  buttons
+300 A
+310
+600 !hang

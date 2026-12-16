@@ -1,0 +1,85 @@
+# The records screens (fze.sel.rel SMD_SEL_RECORD, record.c): boot_to_title.txt, then title -> START -> mode select:
+# RIGHT RIGHT to TIME ATTACK -> popup: DOWN to RECORDS -> RUBY CUP -> the records of MUTE CITY Twist Road (the default
+# ranking: C. FALCON 03'56"000 ...; best lap and maximum speed of the course) -> stick down scrolls the rows -> RIGHT:
+# CASINO PALACE Split Oval -> X: sort by the lap (01'24"000 ...) -> Z: the pilots' faces instead of the machines -> Y:
+# "OK to erase this course record?" -> LEFT: YES -> the record is reset and the game data saved to memory card A ->
+# the button code of the Ruby cup (L held: R, A, Z, A, C up, C left, A, C down, R, Z; sel.c s_record_code_0) opens
+# the internet ranking panel: NAME, the ID of the memory card and "Your Record PASSWORD" ("There is no data." on a
+# course without a record of the player) -> B (after the 120 frames the code stays active) -> the records -> B ->
+# course select -> B -> mode select (about frame 4700).
+# Run: fzgx --headless --virtual-time --frames 4800 (ctest "scenario_records", about 10 s headless).
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select: RIGHT RIGHT to TIME ATTACK -> popup: DOWN to RECORDS -> RUBY CUP -> MUTE CITY's records
+2100 START
+2110
+2400 RIGHT
+2410
+2440 RIGHT
+2450
+2500 A
+2510
+2600 DOWN
+2610
+2650 A
+2660
+2850 A
+2860
+# scroll, next course, sort, pilots, erase the record (YES)
+3200 stick 0 -127
+3260
+3300 RIGHT
+3310
+3400 X
+3410
+3500 Z
+3510
+3600 Y
+3610
+3700 LEFT
+3710
+3750 A
+3760
+# the button code of the Ruby cup (controller 1, L held)
+3900 L
+3910 L R
+3920 L
+3930 L A
+3940 L
+3950 L Z
+3960 L
+3970 L A
+3980 L
+3990 L cstick 0 70
+4000 L
+4010 L cstick -70 0
+4020 L
+4030 L A
+4040 L
+4050 L cstick 0 -70
+4060 L
+4070 L R
+4080 L
+4090 L Z
+4100 L
+4110
+# the password panel -> B: the records -> B: course select -> B: mode select
+4300 B
+4310
+4400 B
+4410
+4550 B
+4560

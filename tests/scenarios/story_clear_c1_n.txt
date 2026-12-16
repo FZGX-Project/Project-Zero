@@ -1,0 +1,88 @@
+# Story mode, chapter 1 "Captain Falcon Trains" cleared on Normal (0.8.0 story tests, docs/STATUS.md "Checklist (phase
+# 6)" ST-01 N). boot_to_title.txt on a new game data, then at the mode select the start state (no "!unlock-all", so that
+# the rewards show): !story-unlock=0-1; STORY -> RIGHT x1: Chapter 1 -> A (only Normal: no difficulty menu) -> the intro
+# movie (movie/story01A.sfd; START skips it, scenario_story_chapter1 plays it) -> the mission screen (collect every
+# capsule on the track and finish within 80 seconds) -> A: machine settings (Blue Falcon) -> A: course intro -> the
+# mission on course 37 (3 laps, 1 machine). Player 1 is driven by the development pilot from GO ("!pilot",
+# src/app/dev_pilot.c: A held, steering to the nearest capsule ahead, else along the course). MISSION CLEAR -> the
+# first-clear rewards (story_mode.c story_next_init, @orig story 0x1710; the rules of tests/scenarios/check_rewards.py
+# story-expect: 15 tickets, chapter 1 unlocked on Hard, chapter 2 on sale), one notice after the other, 2 A -> the
+# chapter's movie (movie/story01B.sfd), played to its end without a press (the game's fade-out stops it at its last
+# frame: "stopped at frame 749 of 750" or "ended", movie.c) -> the chapter select (the game data is saved) -> the
+# progress ("!unlocks=end") -> B -> mode select. The frames after a "!wait-..." line count from that event
+# (src/app/input_script.h).
+# Checks: the start state and the progress after the clear (exact lines; POST_CHECK check_rewards.py story-check also
+# derives the second from the first), the story race, player 1 first over the line, MISSION CLEAR and no MISSION FAILED,
+# the chapter's movie after the rewards played to its end, back in the chapter select, the mode select, the script's end
+# and the saved game data (EXPECT_FILE). Long group (tests/cmake/v080_story.cmake).
+# expect: unlocks before: cups 00 00 00 00 diamond 0 master 0 | story unlocked c000 0000 0000 cleared 0000 0000 0000 available 0000 new 0000 | movies 00000000000 | staff 000000000000000000000000000000000000000000000000000000000000 | parts avail 2022202500186200 0000000000000029 | pilots avail 000000003fffff8b | ax 00000000 ax_avail 00000000 | rewards 00000000 | tickets 0
+# expect-regex: race: start: Story \(kind 5\), course 37 .*, 3 laps, 1 player\(s\), 1 machines
+# expect: race: P1 finished: Blue Falcon (machine 6), place 1 of 1
+# expect: race: state SMD_GAME_RACE_RESULT (was SMD_GAME_RACE)
+# expect-not: race: state SMD_GAME_FAIL_RESULT
+# expect: scene: MD_MOVIE / SMD_MOVIE_MPEG (was MD_STORY / SMD_STORY_NEXT)
+# expect-regex: Sofdec: movie movie/story01B[.]sfd (ended [(]750 frames[)]|stopped at frame 749 of 750)
+# expect: unlocks end: cups 00 00 00 00 diamond 0 master 0 | story unlocked c000 4000 0000 cleared 4000 0000 0000 available 2000 new 2000 | movies 00000000000 | staff 000000000000000000000000000000000000000000000000000000000000 | parts avail 2022202500186200 0000000000000029 | pilots avail 000000003fffff8b | ax 00000000 ax_avail 00000000 | rewards 00000000 | tickets 15
+# expect: scene: MD_STORY / SMD_STORY_SEL_SCN (was MD_MOVIE / SMD_MOVIE_MPEG)
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+# boot_to_title.txt: logo -> memory card: no game data, create it -> name entry "A" -> title
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> START -> mode select: the start state (only these commands change the game data), DOWN, RIGHT: STORY -> A
+2100 START
+2110
+2300 !story-unlock=0-1 !unlocks=before
+2400 DOWN
+2410
+2450 RIGHT
+2460
+2500 A
+2510
+# the chapter select (Prologue): RIGHT x1: Chapter 1 -> A (only NORMAL: no difficulty menu)
+2900 RIGHT
+2910
+3000 A
+3010
+# the intro movie (movie/story01A.sfd) -> START skips it (story_chapter1.txt plays it) -> the mission screen
+3034 !wait-scene=SMD_MOVIE_MPEG
+3094 START
+3104
+# the mission screen -> A: machine settings (Blue Falcon) -> A: course intro -> A held
+3104 !wait-scene=SMD_STORY_MISSION
+3604 A
+3614
+4304 A
+4314
+5004 A
+# GO: the development pilot drives ("!pilot")
+5179 !wait-race !pilot
+# MISSION CLEAR (the race state SMD_GAME_RACE_RESULT; the scene goes on to SMD_STORY_NEXT by itself): the rewards, one notice
+# after the other (game.c game_event_notice_update), each held until A: 2 A, 60 frames apart (one A more would skip the movie)
+9796 !wait-scene=SMD_GAME_RACE_RESULT !autopilot-off !pilot-off
+9797
+9896 A
+9906
+9956 A
+9966
+# the chapter's movie (movie/story01B.sfd), no press, then the chapter select: the progress, B -> mode select
+9975 !wait-scene=SMD_MOVIE_MPEG
+11479 !wait-scene=SMD_STORY_SEL_SCN
+11529 !unlocks=end
+11679 B
+11689
+11712 !wait-scene=SMD_SEL_MODE
+11812 !end

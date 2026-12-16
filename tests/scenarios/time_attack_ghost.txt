@@ -1,0 +1,171 @@
+# Time attack against a ghost: the race of title_to_race.txt (CASINO PALACE Split Oval), but driven by the development
+# pilot ("!pilot", src/app/dev_pilot.c: player 1 holds A and steers along the course, about 5 s slower than the
+# computer), the ghost of that record saved to memory card A, quit to the mode select; then TIME ATTACK again -> RUBY
+# CUP -> course menu (cursor still on Split Oval) -> Y "Load Ghost" -> slot A -> the card's ghost appears in the
+# SELECT GHOST list -> X selects it -> A -> machine select -> machine settings -> course intro (the record) -> the race
+# against the ghost (GO about frame 16045). Player 1 lets go of A for 4 frames after GO, so the ghost (a translucent
+# Blue Falcon with the name plate "G1", ghost.c) leads by a few metres and the time gap to it is shown under the
+# timer; 9 frames after GO "!autopilot" hands his machine to the computer (src/app/dev_commands.c), which drives the
+# three laps several seconds faster than the pilot and gives it back on the final straight: a new record (the time
+# result, the name entry of the record (START, A), the ranking: 1st the new time, 2nd the ghost's) -> A -> menu: UP to
+# Quit -> YES -> mode select (about frame 23430) -> "!end". The frames after a "!wait-..." line count from that
+# event (src/app/input_script.h): the finish of each race, the GO of the second one, the mode select.
+# Checks ("# expect:"): the first race finished and its ghost file was created, the ghost race started and finished,
+# its time is the course record ("!record": place 1 of 10, the ghost's time 2nd), the session log's finish time of the
+# ghost race is the time the game stored for it (the last time attack of "!record": the TIME screen's TOTAL, the
+# ranking and the record; "# expect-same:", run_scenario.cmake), the mode select came and the script ran to its end.
+# Run: fzgx --headless --virtual-time --frames 25000 (ctest "scenario_time_attack_ghost", about 35 s headless; it also
+# checks the ghost file on memory card A).
+# expect: race: P1 finished: Blue Falcon (machine 6), place 1 of 1
+# expect: card: create slot A fzg
+# expect: script: race (expected at frame
+# expect-regex: record ghost-race: best [0-9]'[0-9][0-9]"[0-9][0-9][0-9] \(machine 6\) \| last time attack [0-9]'[0-9][0-9]"[0-9][0-9][0-9]: place 1 of 10
+# expect-same: race: P1 finished: [^\n]*finish time ([0-9]+'[0-9][0-9]"[0-9][0-9][0-9]) ;; record ghost-race: [^\n]*last time attack ([0-9]+'[0-9][0-9]"[0-9][0-9][0-9])
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select -> TIME ATTACK (popup: TIME ATTACK) -> RUBY CUP -> course: RIGHT -> Split Oval
+2100 START
+2110
+2400 RIGHT
+2410
+2440 RIGHT
+2450
+2500 A
+2510
+2650 A
+2660
+2800 A
+2810
+2950 RIGHT
+2960
+3050 A
+3060
+# machine select, machine settings (the extra presses fall on screen transitions)
+3200 A
+3210
+3350 A
+3360
+3500 A
+3510
+3650 A
+3660
+# course intro, countdown (from about frame 3832, GO about 4194), race: accelerate
+3800 A
+# the development pilot drives player 1's machine (the ghost); FINISH (expected at frame 9256; the frames below count
+# from it): the pilot stops, A released
+3810 !pilot
+9256 !wait-finish !pilot-off
+# result ("time" screen from about frame 9660) -> name entry of the new record -> ranking -> result menu
+9800
+9900 A
+9910
+10100 START
+10110
+10200 A
+10210
+10400 A
+10410
+# result menu: Retry, Settings, Select Course, Replay, Save Replay, Save Ghost, Quit
+10560 DOWN
+10570
+10600 DOWN
+10610
+10640 DOWN
+10650
+10680 DOWN
+10690
+10720 DOWN
+10730
+10800 A
+10810
+# the memory cards are searched for ghost data; file list on slot B -> LEFT: slot A, "Create a New File"
+11600 LEFT
+11610
+11700 A
+11710
+11900 A
+11910
+# "Ghost Data was saved to the Memory Card in Slot A." -> A; menu again (at Save Ghost) -> Quit -> YES
+12000 A
+12010
+12150 DOWN
+12160
+12250 A
+12260
+12400 LEFT
+12410
+12450 A
+12460
+# mode select (cursor on TIME ATTACK) -> popup: TIME ATTACK -> RUBY CUP -> course menu: Y "Load Ghost" -> slot A
+13100 A
+13110
+13450 A
+13460
+13600 A
+13610
+13750 Y
+13760
+14400 A
+14410
+# the SELECT GHOST list shows the card's ghost: X selects it, A takes the course
+14850 X
+14860
+14900 A
+14910
+# machine select, machine settings (the extra presses fall on screen transitions)
+15050 A
+15060
+15200 A
+15210
+15350 A
+15360
+15500 A
+15510
+# course intro, countdown (GO about frame 16044): player 1 accelerates 4 frames after the ghost
+15650 A
+16040
+# GO (expected at frame 16044): A 4 frames after it, the computer drives from 9 frames after it ("!autopilot")
+16044 !wait-race
+16048 A
+16053 !autopilot
+# FINISH (expected at frame 21084): a new record
+21084 !wait-finish
+# time result -> name entry of the new record (START, A) -> ranking -> A: menu
+22150 A
+22160
+22350 START
+22360
+22450 A
+22460
+22650 A
+22660
+22950 A
+22951 !record=ghost-race
+22960
+# menu (Retry, Settings, Select Course, Replay, Save Replay, Save Ghost, Quit): UP to Quit -> YES -> mode select
+23100 UP
+23110
+23200 A
+23210
+23350 LEFT
+23360
+23400 A
+23410
+# mode select (about frame 23433); the end
+23433 !wait-scene=SMD_SEL_MODE
+23550 !end

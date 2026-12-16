@@ -1,0 +1,13 @@
+# Self-test of the known-problem markers of run_scenario.cmake (docs/PROBLEMS.md "Markers"; ctest
+# "scenario_known_problem_selftest_still", quick, about 2 s): the start-up to the memory card prompt (the session log's
+# "scene: MD_TITLE / SMD_TITLE_MEMCARD" at frame 305), then "!end". P-000 is the self-tests' made-up problem (never an
+# entry of docs/PROBLEMS.md): its right behaviour, the title's demo (it would come at frame 1446), is missing, and its
+# signature, the memory card prompt, is there - so the run passes and says "known problem P-000 still there". Its
+# POST_CHECK (selftest_post_check.py) reads OUT/out.txt and passes; the ordinary checks stay strict.
+# known-problem: P-000 expect: scene: MD_TITLE / SMD_TITLE_DEMO
+# known-problem: P-000 shows: scene: MD_TITLE / SMD_TITLE_MEMCARD \(was MD_TITLE / SMD_TITLE_LOGO\)
+# expect: scene: MD_TITLE / SMD_TITLE_MEMCARD
+# expect-not: race: start
+# expect: script: end
+# frame  buttons
+400 !end

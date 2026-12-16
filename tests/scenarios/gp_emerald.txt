@@ -1,0 +1,99 @@
+# Grand Prix, Emerald cup, novice class, the whole cup: boot_to_title.txt, then title -> START -> GRAND PRIX -> NOVICE
+# -> EMERALD CUP -> machine Blue Falcon -> cup intro -> five races against 29 computer rivals: FIRE FIELD Cylinder Knot,
+# GREEN PLANT Intersection, CASINO PALACE Double Branches, LIGHTNING Half Pipe, BIG BLUE Ordeal (0.8.1: 4th, 10th,
+# 2nd, 5th, 24th) -> the cup summary -> the winner ceremony for the first three of the total ranking -> "Thanks for
+# playing!" -> the tickets -> new parts -> mode select (about frame 91678).
+# The computer drives player 1 (Blue Falcon) through every race: "!autopilot" (src/app/dev_commands.c) hands his machine
+# to the computer with the original's debug keys once each race runs, and back to him on the final straight (player 1
+# crosses the line holding A; a machine the computer drives over the line would not finish his race) or at once when it
+# is out of the race. Between the races A is pulsed: the "time" result, race result, total ranking, "Proceed to Next",
+# course screen, machine settings, course intro.
+# The frames after a "!wait-..." line count from that event (src/app/input_script.h): each race's countdown and player 1
+# over the line (a race lost and started again counts once), the mode select. After the fifth race the presses for its
+# results are timed from its finish (as in grand_prix_cup.txt), then nothing is pressed for 80 s (the cup summary), then
+# A every 12 s until the mode select ("!end"). Before 2026-10-27 the end was timed on fixed frames: with the physics of
+# the day the fifth race ended later and the scripts stopped at the menu after it, in the interview or in the Grand Prix
+# entered again - with exit code 0.
+# Checks ("# expect:"): the cup's first and fifth race started, player 1 over the line five times (any place), the cup's
+# tickets ("!unlocks": more than 0), the mode select and the script's end.
+# Run: ctest scenario_gp_emerald (the long group, since 0.7.0; about 10 minutes alone, more at ctest -j 6; FRAMES 111877
+# is only the limit, the script ends at its "!end"; POST_CHECK tests/scenarios/check_rewards.py check): fzgx --data
+# <data> --save <empty folder> --headless --virtual-time --frames 111877 --input tests/scenarios/gp_emerald.txt.
+# expect-regex: race: start: Grand Prix \(kind 1\), Emerald Cup race 1, course 15 .Cylinder Knot., Novice class, 3 laps, 1 player\(s\), 30 machines
+# expect-regex: Grand Prix \(kind 1\), Emerald Cup race 5, course 27 .Ordeal., Novice class
+# expect-regex: race: P1 finished: Blue Falcon \(machine 6\), place [0-9]+ of 30.*race: P1 finished: Blue Falcon \(machine 6\), place [0-9]+ of 30.*race: P1 finished: Blue Falcon \(machine 6\), place [0-9]+ of 30.*race: P1 finished: Blue Falcon \(machine 6\), place [0-9]+ of 30.*race: P1 finished: Blue Falcon \(machine 6\), place [0-9]+ of 30
+# expect-regex: unlocks end: .* tickets [1-9]
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select (cursor on GRAND PRIX)
+2100 START
+2110
+2300 !unlocks=before
+# GRAND PRIX -> difficulty popup (cursor on NOVICE) -> cup: twice RIGHT -> EMERALD CUP
+2400 A
+2410
+2650 A
+2660
+2900 RIGHT
+2910
+2940 RIGHT
+2950
+3050 A
+3060
+# machine select (cursor on Blue Falcon) -> the computer drives player 1 in every race from now on (A stays held
+# until 4060) -> cup intro -> course screen -> machine settings
+3300 A
+3310 !autopilot
+4050 A
+4060
+4750 A
+4760
+# from the first course intro on: A pressed 20 frames out of every 300 (course intros, the results and standings
+# after each race, "Proceed to Next", the next course screen and machine settings; ignored in the races)
+5400 A:20/300
+# the five races: each one's countdown and player 1 over the line (the pulse goes on through them; a race
+# lost and started again counts once, its finish is the one after the restart)
+6032 !wait-countdown
+18039 !wait-finish
+20732 !wait-countdown
+31953 !wait-finish
+34832 !wait-countdown
+49168 !wait-finish
+51932 !wait-countdown
+64057 !wait-finish
+66932 !wait-countdown
+80022 !wait-finish
+# after the fifth race (finish expected at frame 80022): A released, then pressed as in grand_prix_cup.txt for the
+# "time" result, the race result, the total ranking and "Proceed to Next" (the pulse's phase would depend on when the
+# race ended); nothing pressed for 80 s (the cup summary; the winner ceremony for the first three), then A every 12 s:
+# "Thanks for playing!", the tickets, the new parts -> mode select
+80022
+82928 A
+82938
+83328 A
+83338
+83728 A
+83738
+85328 A
+85338
+90128 A:10/720
+# the mode select: the progress (tickets), end
+91678 !wait-scene=SMD_SEL_MODE
+91678
+91688 !unlocks=end !results=end
+91698 !end

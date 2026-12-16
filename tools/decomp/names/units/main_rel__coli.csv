@@ -1,0 +1,4 @@
+module,symbol,name
+main_rel,fn_1_20258,coli_seg_get_surface_width
+main_rel,fn_1_203E4,coli_seg_calc_surface_mtx
+main_rel,fn_1_207DC,coli_seg_get_surface_pos

@@ -1,0 +1,9 @@
+# In-game menu UI script (tests/app/aspect_other_card.txt, "!menu=menu_card_a.txt" at the mode select): on the Saves
+# page slot A's "No card" ticked and unticked, which puts the default card folder card_a into slot A (another memory
+# card than the one the run started with); saved; closed.
+page saves
+click saves.slot_a.no_card
+click saves.slot_a.no_card
+save
+expect-file memcard.ini slot_a = card_a
+close

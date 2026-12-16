@@ -1,0 +1,6 @@
+# A problem report of a program started as Explorer or a shortcut starts it: no standard handles, no console (ctest
+# reports_without_console, tests/app/check_window_program.cmake detached_report, through tests/app/start_detached.c).
+# "!report" during the boot makes the report F12 makes; "!end" ends the run. The report's session.log and the session
+# log must still hold what the program printed. Run: fzgx --headless --virtual-time --frames 700.
+600 !report
+650 !end

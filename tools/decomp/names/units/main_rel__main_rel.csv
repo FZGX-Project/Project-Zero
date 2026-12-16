@@ -1,0 +1,6 @@
+module,symbol,name
+main_rel,fn_1_566DC,objput_get_mtx_pool_size
+main_rel,fn_1_566EC,objput_set_dst_alpha
+main_rel,fn_1_56724,objput_material_none
+main_rel,lbl_1_bss_6C79C,g_objput_mtx_pool_size
+main_rel,lbl_1_bss_6C7A4,g_model_draw_state

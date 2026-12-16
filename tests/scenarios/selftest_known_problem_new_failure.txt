@@ -1,0 +1,11 @@
+# Self-test of the known-problem markers of run_scenario.cmake (docs/PROBLEMS.md "Markers"; ctest
+# "scenario_known_problem_selftest_new_failure", quick, about 3 s): the run of fatal_log.txt (the panic at frame 900,
+# exit code 3), but the made-up problem P-000's signature is a line of the standard output only (the start-up logo's
+# line; the fatal error's state on the standard error names the scene, so a scene line would not do). A signature of
+# a wrong value must never let a crash through: the runner must fail with "failed (exit 3) (no ... shows: signature
+# of the script matches its standard error)".
+# known-problem: P-000 shows: start-up logo: held 0 more retraces
+# frame  buttons
+700 A
+710
+900 !panic

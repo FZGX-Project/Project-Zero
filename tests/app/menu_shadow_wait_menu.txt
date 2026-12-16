@@ -1,0 +1,7 @@
+# The in-game menu's part of tests/app/menu_shadow_wait.txt (the UI script of "!menu=FILE"): the Graphics page's
+# shadow quality becomes High (applied at once: with edge smoothing on, the Vulkan worker starts on the shadow pass's
+# single-sample pipelines), and the menu closes (it waits for them).
+page graphics
+click graphics.shadow_quality
+click graphics.shadow_quality.1
+close

@@ -1,0 +1,81 @@
+# The six photos of the Master-class staff roll (0.6.0, docs/RENDERER.md "Copies read by the CPU"): a Master-class
+# Grand Prix won as in unlock_gp_ending.txt (Sapphire, Emerald and Diamond already won on Master, the Ruby cup with
+# Fire Stingray, the computer driving player 1, rivals with at most 1 energy). Each of the five races stores a capture
+# within 5 s of player 1's finish, from a random moment of the first 2.5 s on, once the machine is a good size on the
+# screen (game.c game_race_over_update -> game_capture_start(300) ->
+# game_event_capture_store: GXPortCopyToMemory reads the race picture back from the GPU, then it goes to ARAM slots
+# 0..4), the winner's interview a sixth one after the reporter's comment on the answer (interview.c
+# game_capture_start(1), slot 5), and after the champion's ending movie the staff roll shows them on its CAP01..CAP06
+# screens (movie.c; a slot is drawn only below the count). Unlike unlock_gp_ending.txt (A pulsed until the title,
+# which ends the interview before its photo, so its staff roll shows five), A is not pressed after the cup: the
+# ceremony and the interview end by themselves (winning.c; for the Master class interview.c ends the interview 630
+# frames into its closing), except ONE A that asks the first question once the interview's question menu waits for it
+# (from about 1310 interview frames on: s_state_frames[4] 1260 + the menu's fade; the menu waits as long as it takes,
+# so a later A is safe, an earlier one would end the interview). The ending movie skips only on START.
+# tests/scenarios/check_captures.cmake runs it (ctest scenario_gp_ending_captures, labels long and full; frame dumps
+# every 100 frames of the staff roll) and check_captures.py checks the six photos (pictures, different from each other)
+# and that each CAP screen shows its slot. Not a tools/render/vk_guard.py script.
+# expect: unlocks before: cups 00 00 00 0e diamond 0 master 1 | story unlocked 8000 0000 0000 cleared 0000 0000 0000 available 0000 new 0000 | movies 00000000000 | staff 000000000000000000000000000000000000000000000000000000000000 | parts avail 2022202500186200 0000000000000029 | pilots avail 000000003fffff8b | ax 00000000 ax_avail 00000000 | rewards 00000000 | tickets 0
+# expect: scene: MD_MOVIE / SMD_MOVIE_MPEG (was MD_INTERVIEW / SMD_INT_INTERVIEW)
+# expect: captures: count 6
+# expect: scene: MD_INTERVIEW / SMD_INT_MENU (was MD_MOVIE / SMD_MOVIE_MPEG)
+# expect: script: end
+# Run: fzgx --data <data> --save <empty folder> --headless --virtual-time --frames 78000 --input
+# tests/scenarios/gp_ending_captures.txt (about 3-7 minutes headless).
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+2100 START
+2110
+2300 !unlock-master-class !cup-cleared=3-1 !cup-cleared=3-2 !cup-cleared=3-3 !unlocks=before
+2400 A
+2410
+2450 DOWN
+2460
+2490 DOWN
+2500
+2530 DOWN
+2540
+2650 A
+2660
+2900 A
+2910
+3110 RIGHT
+3120
+3150 RIGHT
+3160
+3190 RIGHT
+3200
+3230 A
+3240 !autopilot !pilot-resume !rivals-weak=1
+3950 A
+3960
+4650 A:20/300
+# the cup won: the winner ceremony (expected at frame 55383; about 5160 frames without A); from here on no A (above)
+55383 !wait-scene=MD_WINNING
+55384
+# the interview (expected at frame 60546); A asks the first question 1800 frames later, when the question menu waits
+60546 !wait-scene=SMD_INT_INTERVIEW
+62346 A
+62356
+# the reporter's comment on the answer: the sixth capture (expected at frame 63033)
+63033 !wait-capture=6
+# the champion's ending movie (expected at frame 64839), then the staff roll with CAP01..CAP06 (900 frames each, 200
+# between: CAP01 shown about frames 67700-68500, CAP02 68800-69600, CAP03 69900-70700, CAP04 71000-71800, CAP05
+# 72100-72900, CAP06 73200-74000); the captures as the staff roll draws them
+64839 !wait-scene=MD_MOVIE !captures
+# the movie mode's end (expected at frame 75567): back to the interview module for the notices and the title; the end
+75567 !wait-scene=SMD_INT_MENU
+75577 !end

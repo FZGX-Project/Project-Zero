@@ -1,0 +1,9 @@
+module,symbol,name
+main,fn_8006A3DC,ARCInitHandle
+main,fn_8006A480,ARCOpen
+main,fn_8006A554,ARCConvertPathToEntrynum
+main,fn_8006A768,arc_entry_to_path
+main,fn_8006A8CC,ARCGetCurrentDir
+main,fn_8006A998,ARCGetStartAddrInMem
+main,fn_8006A9AC,ARCGetLength
+main,fn_8006A9B4,ARCChangeDir

@@ -1,0 +1,7 @@
+module,symbol,name
+main_rel,fn_1_128B00,ax_machine_get_part
+main_rel,fn_1_128B60,ax_random_colors
+main_rel,fn_1_128DD8,ax_course_index
+main_rel,fn_1_128E10,ax_machine_index
+main_rel,fn_1_128E8C,ax_get_record
+main_rel,lbl_1_data_405C0,s_ax_courses

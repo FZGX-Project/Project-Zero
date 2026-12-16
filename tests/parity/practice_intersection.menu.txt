@@ -1,0 +1,70 @@
+# Parity sweep (tests/parity/sweep.json): the menus to a practice race on Intersection (course 10) with Blue Falcon
+# against 3 computer rivals of the Master class, 3 laps: boot_to_title.txt's start, then title -> START ->
+# PRACTICE -> EMERALD CUP (RIGHT x2) -> Intersection (RIGHT x1) -> Blue Falcon -> machine settings -> practice options
+# (from OK: UP to CPU, RIGHT x3; UP UP to LAP(S), RIGHT x3; DOWN x3 to Class, LEFT: Master; DOWN to OK; the class
+# row is greyed out while CPU is 0, sel.c sel_practice_settings_menu) -> course intro, A held from OK on (the
+# race input holds it from race frame 0). The race input (race_sweep.txt) pins the Diamond cup, the Master
+# class and the AX courses open in both programs from the start.
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+2100 START
+2110
+2400 DOWN
+2410
+2450 A
+2460
+2750 RIGHT
+2760
+2790 RIGHT
+2800
+2950 A
+2960
+3150 RIGHT
+3160
+3400 A
+3410
+3850 A
+3860
+4100 A
+4110
+4450 UP
+4460
+4490 RIGHT
+4500
+4530 RIGHT
+4540
+4570 RIGHT
+4580
+4610 UP
+4620
+4650 UP
+4660
+4690 RIGHT
+4700
+4730 RIGHT
+4740
+4770 RIGHT
+4780
+4810 DOWN
+4820
+4850 DOWN
+4860
+4890 DOWN
+4900
+4930 LEFT
+4940
+4970 DOWN
+4980
+5070 A

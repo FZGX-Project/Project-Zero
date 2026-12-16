@@ -1,0 +1,6 @@
+# In-game menu UI script (tests/app/check_audio_device.cmake, "!menu=audio_notice_back.txt" in the middle of a race,
+# after "!audio-device=back"): the chosen sound card is connected again and plays, so the Audio page has no line under
+# Output device; the menu closes.
+page audio
+expect-audio-notice none
+close

@@ -1,0 +1,10 @@
+# Edge smoothing comes back after a fallback (docs/RENDERER.md "Edge smoothing"; ctest app_aa_fallbacks,
+# tests/app/check_aa_fallbacks.cmake): the run starts with --edge-smoothing msaa4 and FZGX_FORCE_EDGE_FAIL=1, so its
+# first multisampled EFB "cannot be made" and edge smoothing goes off; at frame 200 of the boot the in-game menu
+# (edge_retry_menu.txt) sets the internal resolution to 3x, the EFB is made again at that size, and MSAA 4x must be
+# tried again and run.
+# Run: FZGX_FORCE_EDGE_FAIL=1 fzgx --headless --virtual-time --frames 400 --edge-smoothing msaa4 --scale 2
+#      --input tests/app/edge_retry.txt
+# expect: script: end
+200 !menu=edge_retry_menu.txt
+390 !end

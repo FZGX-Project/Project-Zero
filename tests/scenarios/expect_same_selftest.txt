@@ -1,0 +1,10 @@
+# Self-test of the "# expect-same:" lines of run_scenario.cmake (ctest "scenario_expect_same_selftest", about 2 s): the
+# start-up only (AV logo, the title module loads), then "!end". The session log writes two scene lines,
+# "scene: MD_ADV / SMD_ADV_TOP (was - / -)" and "scene: MD_TITLE / SMD_TITLE_LOGO (was MD_ADV / SMD_ADV_TOP)".
+# - The first check must pass: the last match of "scene: (...) /" is MD_TITLE (the first one would be MD_ADV).
+# - The second check must fail: MD_ADV (the last scene line's "was") against MD_TITLE. The ctest passes only when the
+#   runner reports exactly that difference (PASS_REGULAR_EXPRESSION, tests/cmake/v050_small.cmake).
+# expect-same: scene: ([A-Z_]+) / ;; scene: (MD_[A-Z]+) / SMD_TITLE_LOGO
+# expect-same: scene: [^\n]*\(was ([A-Z_-]+) ;; scene: ([A-Z_]+) /
+# frame  buttons
+20 !end

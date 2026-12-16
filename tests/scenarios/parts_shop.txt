@@ -1,0 +1,194 @@
+# The parts shop (fze.customize.rel SMD_CUST_SHOP_MENU): a whole Grand Prix to earn tickets, then a part bought with
+# them. grand_prix.txt (Ruby cup, novice class, Blue Falcon) continued over all five races: "!autopilot"
+# (src/app/dev_commands.c) lets the computer drive player 1's machine from each GO to the final straight, where
+# "!pilot" (src/app/dev_pilot.c) steers it over the line; the rivals have at most 1 energy ("!rivals-weak=1": they drop
+# out at the first hit), so player 1 wins the cup whatever small changes of the physics do to the races (here 1st,
+# 1st, 2nd, 2nd, 1st; the results, points and rewards are the game's own). After each race: the time result -> race
+# result -> total ranking -> menu "Proceed to Next" -> course -> machine settings -> course intro. After the last one:
+# the winning ceremony -> the interview -> "Thanks for playing!" -> "You acquired 15 Tickets." -> "New parts have just
+# arrived! Rapid Barrel" (A every 300 frames) -> mode select (the game data is saved on the way) -> CUSTOMIZE ->
+# F-ZERO SHOP -> CUSTOM PARTS (the parts list: Grand Base first, the new Rapid Barrel third) -> A: Grand Base bought for
+# 5 tickets ("SOLD OUT", 10 tickets left) -> B (held) -> the shop -> B: customize menu (the game data is saved) -> B:
+# mode select -> "!end". The frames after a "!wait-..." line count
+# from that event (src/app/input_script.h): each finish, each next course intro, the ceremony, the interview, the mode
+# select.
+# Checks ("# expect:"): the progress at the start ("!unlocks"), the cup's rewards before the shop (15 tickets: the cup
+# won; Rapid Barrel on sale and new), the part bought and the tickets left ("!progress"), the mode select after the
+# shop and the script's end.
+# Run: ctest scenario_parts_shop (the long group, since 0.7.0; 5-8 minutes alone, more at ctest -j 6; FRAMES 115629 is
+# only the limit, the script ends at its "!end"; POST_CHECK tests/scenarios/check_rewards.py check --won): fzgx --data
+# <data> --save <empty folder> --headless --virtual-time --frames 115629 --input tests/scenarios/parts_shop.txt. Two
+# runs give identical memory cards, last frame and audio.
+# expect: unlocks start: cups 00 00 00 00 diamond 0 master 0 | story unlocked 8000 0000 0000 cleared 0000 0000 0000 available 0000 new 0000 | movies 00000000000 | staff 000000000000000000000000000000000000000000000000000000000000 | parts avail 2022202500186200 0000000000000029 | pilots avail 000000003fffff8b | ax 00000000 ax_avail 00000000 | rewards 00000000 | tickets 0
+# expect: progress before-shop: pilots avail 000000003fffff8b unlocked 0000000000000074 new 0000000000000000 | parts avail 20222025001c6200 0000000000000029 unlocked 0020000400000200 0000000000000000 new 0000000000040000 0000000000000000 | ax 00000000 ax_avail 00000000 | rewards 00000000 bgm 00000000 | tickets 15
+# expect: progress bought: pilots avail 000000003fffff8b unlocked 0000000000000074 new 0000000000000000 | parts avail 20222025001c6200 0000000000000029 unlocked 0020000400002200 0000000000000000 new 0000000000040000 0000000000000000 | ax 00000000 ax_avail 00000000 | rewards 00000000 bgm 00000000 | tickets 10
+# expect: progress end: pilots avail 000000003fffff8b unlocked 0000000000000074 new 0000000000000000 | parts avail 20222025001c6200 0000000000000029 unlocked 0020000400002200 0000000000000000 new 0000000000000000 0000000000000000 | ax 00000000 ax_avail 00000000 | rewards 00000000 bgm 00000000 | tickets 10
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select (cursor on GRAND PRIX) -> difficulty popup (cursor on NOVICE) -> cup (cursor on RUBY CUP)
+2100 START
+2110
+2300 !unlocks=start !progress=start
+2400 A
+2410
+2650 A
+2660
+2900 A
+2910
+# machine select (cursor on Blue Falcon) -> cup intro -> course screen
+3200 A
+3210
+# the computer drives player 1 in every race and the pilot steers him over the line; the rivals have at most 1 energy
+3250 !autopilot !pilot !rivals-weak=1
+3950 A
+3960
+# race 1, MUTE CITY Twist Road: machine settings -> course intro -> race (GO about frame 6027)
+4650 A
+4660
+5900 A
+# FINISH of race 1 (expected at frame 10986; the frames below count from it): the pilot lets go of the controls
+10986 !wait-finish
+11092
+# the time result -> race result -> total ranking -> menu: Proceed to Next
+13892 A
+13902
+14292 A
+14302
+14692 A
+14702
+16292 A
+16302
+# race 2, CASINO PALACE Split Oval: course intro (expected at frame 16353) -> machine settings -> course view -> race
+16353 !wait-scene=SMD_GAME_COURSE_INTRO
+17092 A
+17102
+17792 A
+17802
+18892 A
+# FINISH of race 2 (expected at frame 24156; the frames below count from it): the pilot lets go of the controls
+24156 !wait-finish
+24262
+# the time result -> race result -> total ranking -> menu: Proceed to Next
+27062 A
+27072
+27462 A
+27472
+27862 A
+27872
+29462 A
+29472
+# race 3, SAND OCEAN Surface Slide: course intro (expected at frame 29523) -> machine settings -> course view -> race
+29523 !wait-scene=SMD_GAME_COURSE_INTRO
+30262 A
+30272
+30962 A
+30972
+32062 A
+# FINISH of race 3 (expected at frame 40672; the frames below count from it): the pilot lets go of the controls
+40672 !wait-finish
+40778
+# the time result -> race result -> total ranking -> menu: Proceed to Next
+43578 A
+43588
+43978 A
+43988
+44378 A
+44388
+45978 A
+45988
+# race 4, LIGHTNING Loop Cross: course intro (expected at frame 46039) -> machine settings -> course view -> race
+46039 !wait-scene=SMD_GAME_COURSE_INTRO
+46778 A
+46788
+47478 A
+47488
+48578 A
+# FINISH of race 4 (expected at frame 57661; the frames below count from it): the pilot lets go of the controls
+57661 !wait-finish
+57767
+# the time result -> race result -> total ranking -> menu: Proceed to Next
+60567 A
+60577
+60967 A
+60977
+61367 A
+61377
+62967 A
+62977
+# race 5, AEROPOLIS Multiplex: course intro (expected at frame 63028) -> machine settings -> course view -> race
+63028 !wait-scene=SMD_GAME_COURSE_INTRO
+63767 A
+63777
+64467 A
+64477
+65567 A
+# FINISH of race 5 (expected at frame 76297; the frames below count from it): the pilot lets go of the controls
+76297 !wait-finish
+76403
+# the time result -> race result -> total ranking -> menu: Proceed to Next -> the winning ceremony
+79203 A
+79213
+79603 A
+79613
+80003 A
+80013
+81603 A
+81613
+# the winning ceremony (expected at frame 81636)
+81636 !wait-scene=MD_WINNING
+# the interview (expected at frame 86798): Z turns the captions on -> the question menu: A asks the first question
+86798 !wait-scene=MD_INTERVIEW
+87898 Z
+87908
+87998 !captions=interview
+88898 A
+88908
+# the notices after "Thanks for playing!": A every 300 frames up to the mode select
+89798 A:20/300
+90808 !wait-scene=SMD_SEL_MODE
+90808
+90908 !progress=before-shop !unlocks=end !results=end
+# mode select: DOWN DOWN: CUSTOMIZE -> RIGHT RIGHT: F-ZERO SHOP -> DOWN: CUSTOM PARTS -> A: buy the first part
+91108 DOWN
+91118
+91158 DOWN
+91168
+91208 A
+91218
+91608 RIGHT
+91618
+91658 RIGHT
+91668
+91708 A
+91718
+92108 DOWN
+92118
+92158 A
+92168
+93108 A
+93118
+93308 !progress=bought
+# B (held): the shop -> B: customize menu (the game data is saved) -> B: mode select
+93408 B
+93508
+94908 B
+94918
+95408 B
+95418
+95429 !wait-scene=SMD_SEL_MODE
+95529 !progress=end
+95629 !end

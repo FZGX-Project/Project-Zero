@@ -1,0 +1,111 @@
+# The interview and the ending of Twin Noritta (machine 21) after a Master-class Grand Prix won with it (0.8.0 sweep:
+# docs/STATUS.md "Checklist (phase 6)" IV-02; written by tools/scenario/make_ending_sweep.py, do not edit by hand;
+# ctest scenario_gp_ending_21_twin_noritta, label sweep, only with FZGX_SWEEP_TESTS=ON). boot_to_title.txt, then title
+# -> START -> mode select, where "!unlock-all" opens every machine, the Master class, the Diamond cup and the AX
+# courses (so the AX cup) -> GRAND PRIX -> DOWN x3: MASTER -> the Ruby Cup -> machine select: DOWN x2, RIGHT x5 ->
+# Twin Noritta. How player 1 wins: "!autopilot" (the computer drives his machine at the class's level),
+# "!pilot-resume" (the pilot steers him over the line, then gives controller 1 back), "!rivals-weak=1" (the rivals
+# have at most 1 energy and drop out at the first hit; the ranking, the points and the rewards stay the game's own); A
+# pulsed 20 frames of every 300 through the menus until the winner ceremony. From the ceremony on A is not pressed
+# (gp_ending_captures.txt): the ceremony ends by itself, the interview's question menu waits for its question:
+# question index 3 of the Ruby Cup Master row of the question table s_questions (13, 14, 15, 16) = question 16
+# (interview.c interview_question; DOWN x3, then A once the menu waits, about 1800 frames into the interview). ONE
+# question per interview (interview.c: A sets the interview flag, state 6 -> 7 -> the closing): the game marks it in
+# the progress (bit 15 of pilot 21's interview word, "!interviews"). Then the reporter's comment on the answer stores
+# the sixth photo, the Master path plays the champion's picture BMP22 and ending movie movie/ending/GaS.sfd (only
+# START skips it, interview.c), the staff roll with the six photos on CAP01..CAP06 ("!captures"), the notices, the
+# title. A is pulsed again after the movie mode (the notices). Checks: POST_CHECK tests/scenarios/check_rewards.py
+# check --won (the cup's courses and class at every race start, the points, the rewards from the progress before the
+# cup, the ending movie of the machine played to its end), the ceremony, the interview, the question's bit, the six
+# photos, the movie, the title, the end.
+# expect: script: scene=MD_WINNING
+# expect: script: scene=SMD_INT_INTERVIEW
+# expect: interviews before: 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000
+# expect: interviews end: 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 8000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000
+# expect: captures: count 6
+# expect-regex: Sofdec: movie movie/ending/GaS\.sfd started
+# expect: script: scene=MD_TITLE
+# expect-not: race: state SMD_GAME_OVER
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select (cursor on GRAND PRIX): everything unlocked, the progress and the interview words
+2100 START
+2110
+2300 !unlock-all !unlocks=before !interviews=before
+# GRAND PRIX -> the class popup (cursor on NOVICE): DOWN x3: MASTER -> the cup (cursor on RUBY CUP)
+2400 A
+2410
+2450 DOWN
+2460
+2490 DOWN
+2500
+2530 DOWN
+2540
+2650 A
+2660
+2900 A
+2910
+# machine select (cursor on Blue Falcon): DOWN x2, RIGHT x5 -> Twin Noritta; then the computer drives player 1, the
+# pilot steers him over the line, the rivals have at most 1 energy -> cup intro -> course screen -> machine settings
+3260 DOWN
+3270
+3300 DOWN
+3310
+3340 RIGHT
+3350
+3380 RIGHT
+3390
+3420 RIGHT
+3430
+3460 RIGHT
+3470
+3500 RIGHT
+3510
+3600 A
+3610
+3610 !autopilot !pilot-resume !rivals-weak=1
+4320 A
+4330
+# A pressed 20 frames out of every 300 until the cup is won (ignored in the races, given back by "!pilot-resume" after
+# each)
+5020 A:20/300
+# the cup won: the winner ceremony (expected at frame 55753); from here on no A; the cup results
+55753 !wait-scene=MD_WINNING
+55754
+55754 !results=end
+# the interview (expected at frame 60916): the question menu waits from about 1310 frames on: DOWN x3, then A
+60916 !wait-scene=SMD_INT_INTERVIEW
+62516 DOWN
+62526
+62556 DOWN
+62566
+62596 DOWN
+62606
+62716 A
+62726
+# the reporter's comment on the answer: the sixth photo (expected at frame 63313)
+63313 !wait-capture=6
+# the movie mode (expected at frame 64529): the champion's picture, the ending movie, the staff roll with
+# CAP01..CAP06; the photos as the staff roll draws them
+64529 !wait-scene=MD_MOVIE !captures
+# the movie mode's end (expected at frame 75257): the interview module's notices (A pulsed) and the title
+75257 !wait-scene=SMD_INT_MENU
+75357 A:20/300
+75767 !wait-scene=MD_TITLE
+75768
+75768 !unlocks=end !interviews=end !progress=end
+75787 !end

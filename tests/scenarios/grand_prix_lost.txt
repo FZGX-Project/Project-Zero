@@ -1,0 +1,107 @@
+# A Grand Prix lost: the master class has a single spare machine; the player runs out of energy twice and the cup is
+# over. boot_to_title.txt, then title -> START -> mode select, where "!unlock-all" (src/app/dev_commands.c) unlocks the
+# master class -> GRAND PRIX -> DOWN x3: MASTER -> RUBY CUP -> machine (Blue Falcon) -> cup intro -> course (MUTE CITY
+# Twist Road) -> machine settings -> course intro -> race against 29 master-class rivals (GO about frame 6027; the
+# spare machines at the bottom left: 01).
+# - Player 1 holds A and never steers: right after GO a spin attack (Z with the stick out), a side attack (L, L) and a
+#   second spin attack among the rivals of the grid; then the machine scrapes along the wall of the first bend.
+# - START: the pause menu of a Grand Prix with a spare machine (Continue, Retry, Settings, Quit) -> START closes it.
+# - The wall takes all the energy (the machine glows red, the energy bar empties): it explodes, "RETIRED" (about frame
+#   8380, music retire.adx) -> the result menu of a failed race (Retry, Settings, Quit; about frame 8700) -> A: Retry
+#   uses up the spare machine (00) -> the race starts again from the grid (GO about frame 9330).
+# - START: now only Continue and Quit (game_menu_open leaves Retry and Settings out without spare machines) -> START.
+# - The wall again: "RETIRED" (about frame 11730); without a spare machine no menu comes: A after 300 frames -> the
+#   game-over screen (camera over the start line, "GAME OVER", then the black backdrop and the dark red band fading in;
+#   music 0x1E) -> A -> mode select (about frame 13300).
+# The frames after a "!wait-..." line count from that event (src/app/input_script.h): each GO, each RETIRED
+# ("!wait-out"), GAME OVER, the mode select; the run ends with "!end".
+# Checks ("# expect:"): one spare machine at the start, player 1 out of the race and the result of the failed race, no
+# spare machine after the restart, GAME OVER, the mode select and the script's end.
+# Run: fzgx --headless --virtual-time --frames 15000 (ctest "scenario_grand_prix_lost").
+# expect: spares start: 1 ko
+# expect: race: P1 out of the race: Blue Falcon (machine 6), lap 1
+# expect: race: state SMD_GAME_FAIL_RESULT (was SMD_GAME_RACE)
+# expect: race: state SMD_GAME_RACE_START (was SMD_GAME_FAIL_RESULT)
+# expect: spares restarted: 0 ko
+# expect: race: state SMD_GAME_OVER (was SMD_GAME_FAIL_RESULT)
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select (cursor on GRAND PRIX): unlock everything -> difficulty popup: three times DOWN to MASTER
+2100 START
+2110
+2300 !unlock-all
+2400 A
+2410
+2500 DOWN
+2510
+2530 DOWN
+2540
+2560 DOWN
+2570
+2650 A
+2660
+# RUBY CUP -> machine (Blue Falcon) -> cup intro -> course screen -> machine settings -> course intro -> race
+2900 A
+2910
+3200 A
+3210
+3950 A
+3960
+4650 A
+4660
+5900 A
+# GO (expected at frame 6027): spin attack, side attack (L L), spin attack
+6027 !wait-race
+6100 !spares=start
+6190 A Z stick -100 0
+6200 A
+6215 A L
+6220 A
+6225 A L
+6230 A
+6250 A Z stick 100 0
+6260 A
+# pause (Continue, Retry, Settings, Quit) -> START: back to the race
+6600 A START
+6610 A
+6700 A START
+6710 A
+# out of energy against the wall: RETIRED (expected at frame 8364) -> result menu -> Retry (the spare machine is used
+# up)
+8364 !wait-out
+8800
+8900 A
+8910
+# the race again: accelerate; pause (Continue, Quit) -> START
+9200 A
+9323 !wait-race
+9400 !spares=restarted
+9600 A START
+9610 A
+9700 A START
+9710 A
+# RETIRED again (expected at frame 11699); no spare machine: A -> GAME OVER -> A -> mode select
+11699 !wait-out
+11800
+12200 A
+12210
+12232 !wait-scene=SMD_GAME_OVER
+12900 A
+12910
+12933 !wait-scene=SMD_SEL_MODE
+13050 !end

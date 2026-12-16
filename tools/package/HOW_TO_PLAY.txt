@@ -1,0 +1,257 @@
+PROJECT ZERO - how to play
+==========================
+
+Project Zero is F-Zero GX (GameCube) decompiled and rebuilt as a native PC program: the game's own code, no emulator.
+You need your own F-Zero GX disc image (USA, GFZE01) as .ciso, .iso or .gcm. Pictures, models, sounds, music,
+movies, courses and the game's long texts (pilot biographies, story and interview texts) are read from your own disc.
+The program itself contains the game's menu texts and number tables, as decompiled code.
+Project Zero is free software under the GNU General Public License, version 2; the folder "licenses" has its licence
+(Project-Zero-GPL-2.0.txt) and those of the code from other projects inside ProjectZero.exe and SDL3.dll (also
+listed on the launcher's About page: rest the mouse on a part for its file). The source code of this version:
+https://github.com/FZGX-Project/Project-Zero (the tag of the version, for example v1.0.0; the launcher's About page
+names it).
+
+What you need
+  Windows 11, 64-bit.
+  A processor with the FMA3 instructions: Intel Core from Haswell (2013) on, AMD from Piledriver (2012) on; some
+  low-cost Pentium, Celeron and Atom models lack them. Without them the program says so in a message and stops.
+  A graphics driver with Vulkan 1.3 or OpenGL 4.1: install the newest driver for your graphics card first. If
+  neither can start, the program says so in a message and stops.
+  About 1.4 GB of free disk space for the game data.
+  A keyboard, and up to four gamepads if you like.
+
+Where to put this folder
+  Somewhere you can write to, for example C:\Games\ProjectZero: not in Program Files (the program writes its data
+  and save folders next to itself), and better not in a folder that OneDrive keeps in sync (the game data is about
+  1.4 GB). From a zip: extract the whole zip first (right-click it, Extract All...) to such a place; the program does
+  not run from inside the zip.
+
+First start
+  Double-click ProjectZero.exe. The launcher opens (the settings screen, in the game window). On its Game page click
+  Browse... and choose your disc image: it says whether it is F-Zero GX for the USA. Click "Extract the game data":
+  the game data is extracted once into the "data" folder next to the program (about 1.4 GB, under a minute). Then
+  click Start game (it stays greyed out until the game data is there). No text window opens: the program writes its
+  messages into save\logs (see "When something goes wrong").
+  The program is not signed (it is a free project without a code-signing certificate). When the zip came through a
+  browser download, Windows SmartScreen may show "Windows protected your PC" at the first start: click More info,
+  then Run anyway. The .bat file may get a security warning the same way.
+  At every start the game shows the Nintendo / SEGA start-up logo for about a second, as on the console (read from
+  the game data).
+
+The launcher
+  It opens at every start. Its pages: Game (disc, game data, the save folder, and whether the game keeps running or
+  pauses when its window is not in front), Graphics (the graphics API, window or fullscreen,
+  window size, display, vertical sync, internal resolution 1x-8x, smooth, smooth and even, or sharp scaling, keep
+  the picture's shape or stretch it, the aspect ratio for wider races - 21:9, 32:9 or the window's shape - and the
+  HUD position then, the frame rate: 60 as the console or unlocked up to a limit, a frame-rate counter in a corner
+  of the window, edge smoothing (MSAA or supersampling 2x-8x), post-process smoothing (FXAA or SMAA), sharpening,
+  the textures' filtering, sharpness and anisotropic filtering, the shadow quality, brightness and the console's
+  colours; see "More picture options" below), Audio (volume, sound card, latency), Controls (the four controllers:
+  keyboard and gamepads, every button, stick and trigger can be changed - click it and press the new key or gamepad
+  button; dead zone, rumble, and a live picture of the controller: move the mouse pointer onto it to test a gamepad's
+  buttons, they light it up and do not move through the menu, Start included), Saves (memory card folders, save backups,
+  restoring an earlier save, importing GameCube / Dolphin saves - experimental), Diagnostics (logs and problem
+  reports), Hotkeys, About. Use the mouse, the keyboard
+  (arrows, Tab, Enter) or any connected gamepad (D-pad or left stick; the bottom face button chooses, the right face
+  button goes back). Rest the mouse on a setting's name to read what it does. Untick "Show this launcher at start"
+  to go straight to the game; start "ProjectZero.exe --launcher" to see it again.
+
+The in-game menu (F1)
+  Press F1 during the game - or on a gamepad hold Back (View / Select / Share / Minus) and press Start - to open the
+  same pages over the game. The game is paused while the menu is open (the picture stays behind it, the sound stops)
+  and goes on from there when you close the menu: "Back to the game", F1, Escape or Start. With Back + Start the game
+  usually gets the Start press as well: in a race its own pause screen opens behind the menu and is still there when
+  you close the menu (press Start once more to race on); on other screens it acts like a Start press. F1, or the Guide
+  button chosen on the Hotkeys page, opens the menu without that. Everything you change applies at once: controls,
+  window and fullscreen, internal resolution, scaling, edge and post-process smoothing, sharpening, the texture and
+  shadow options, brightness, console colours, aspect ratio, frame rate, volume and sound card. The graphics API, the
+  disc image and the game data folder take effect after a restart: the menu then offers "Restart now" (your settings
+  are saved; a race or cup in progress that the game has not saved is lost). The Hotkeys page changes the key (F1) and
+  the gamepad combination (Back + Start, the Guide button, or none). "Quit" asks first and ends the program.
+
+When the game window is not in front
+  Game page > "When the game window is not in front": Keep running (the default) or Pause. With Pause the game, its
+  sound and rumble stop while another window is in front or the game is minimized (a small "Paused" notice stays on
+  the picture), and go on where they were when you click the game window again, switch back with Alt+Tab or restore
+  it from the taskbar. It applies at once.
+
+Graphics API: Vulkan (default) or OpenGL
+  Try OpenGL if the game does not start or shows wrong pictures: Graphics > Graphics API in the launcher or the
+  in-game menu. In the launcher the new one is used as soon as you click Start game; in the in-game menu after
+  "Restart now". If the chosen one cannot start on this computer, the game starts with the other one and says so
+  once (your choice stays; the message offers to keep the other one from now on). The log and the problem reports
+  name the one in use. If the window does not even open: write "backend = opengl" under [graphics] in
+  save\settings.ini, or start "ProjectZero.exe --renderer opengl".
+
+Wide screens (21:9, 32:9, ultrawide displays)
+  In the launcher or the in-game menu: Graphics > Aspect ratio: 21:9, 32:9, or "Automatic (the window's shape)"
+  (best with fullscreen on an ultrawide display, or any window size you like). This also switches the game's own
+  Wide Screen option on (OPTIONS > Screen Mode: switched on at the game's next menu and saved with your game data at
+  the game's next save - until then the program asks again at every start), which the wider races need. Choosing
+  16:9 or 4:3 again later does not switch it back: on a 4:3 screen set OPTIONS > Screen Mode > Normal in the game,
+  and the game keeps it.
+  Races then show more of the course at the sides. Menus, movies and the screens before and after a race stay at
+  16:9 with black bars (their pictures are made for 16:9). "HUD position": Centered (16:9) keeps the speed meter,
+  map, times and the pilots' faces in the 16:9 middle, Screen edges moves them to the screen's edges. Races,
+  records, ghosts and replays are exactly the same as at 16:9. Known limits: machines far at the sides have no
+  sparks and no shadow; some particles appear only in the middle 16:9 part.
+
+Higher frame rates
+  Graphics > Frame rate: "Unlocked, up to the limit" draws extra in-between pictures during races. The game itself
+  still runs 60 steps a second as on the console, so races, times, records, replays and ghosts are exactly the same
+  as with 60. The limit: "the display's refresh rate" (best, with Vertical sync on) or at most 120, 144, 165, 240,
+  360 pictures a second. Moving smoothly: the camera, the machines and ghosts with their jet flames, shadows,
+  sparks, boost arcs and smoke, the name plates and names over the machines, the chaser arrow, moving course objects
+  and obstacles, the start countdown screen, lens flares and scrolling textures. Still changing 60 times a second:
+  the HUD (speed meter, energy, map, times, ranks, pilot faces, messages), menus, movies and the screens before and
+  after a race, the heat-haze ring of a boost, full-screen effects, flip-book animations (such as Lightning's rain
+  ripples) and the shapes of the electric arcs, which the game draws anew at each step. On a slow computer choose a
+  lower limit or 60. At 60 on a display faster than 60 Hz without G-Sync or FreeSync, the pictures cannot all stay on
+  the screen equally long (at 144 Hz each stays 2 or 3 of the display's refreshes): motion looks slightly and
+  regularly uneven. G-Sync / FreeSync, or "Unlocked" up to the display's rate, makes races move evenly.
+
+Smoother edges (anti-aliasing)
+  Graphics > Edge smoothing: MSAA 2x, 4x or 8x smooths the edges of the 3D shapes for little cost. Supersampling 2x,
+  4x or 8x also smooths the edges inside see-through textures (fences, signs, plants) but costs much more, above all
+  with OpenGL: if the game slows down, choose fewer samples, MSAA or a lower internal resolution. Graphics >
+  Post-process smoothing: FXAA or SMAA smooths the finished picture (every edge, for very little cost; the game's
+  text gets a little softer). Both can be on together; both are off by default. After a change in the in-game menu
+  the game may wait a moment before it goes on (with Vulkan at most 2 seconds, "Preparing graphics..." shows when it
+  takes longer), so that the race does not stutter when it resumes. The frame-rate counter's details show what
+  really runs (a card that cannot run a choice runs the picture without it).
+
+More picture options
+  All on the Graphics page; all apply at once, also in a race from the in-game menu, and all are off or "as the
+  game" by default. Rest the mouse on a setting's name for more.
+  Scaling into the window: "Smooth and even" keeps thin far details steady when a large picture is shrunk into a
+    smaller window (a high internal resolution); "Sharp" shows the pixels as squares.
+  Sharpening (Off .. 100 %): edges and fine detail stand out more, the same at every internal resolution.
+  Brightness (-50 .. +50): a brighter or darker picture; black and white stay.
+    While you hold the Sharpening or Brightness slider in the in-game menu, the menu turns mostly see-through so
+    that you can see the change on the paused game.
+  Texture filtering: "Bilinear" leaves the textures' detail levels unblended; "Nearest" shows texels as squares up
+    close. Only the 3D world's textures change, never the menus, text or the HUD.
+  Texture sharpness: sharper shows finer detail of the textures farther away (it may shimmer), softer smooths it.
+  Anisotropic filtering (up to 16x): keeps the track ahead sharp into the distance.
+  Shadow quality: High and Very high give the machines (and story chapter 2's boulders) sharper shadows. The
+    shadows are also drawn again when you change the internal resolution or the edge smoothing during a race.
+  Console colours: the GameCube's 6-bit colours with their fine dither pattern (an approximation of its look).
+  Screenshots and problem reports show the game's picture without scaling, sharpening and brightness; the
+  report's state.txt names the options that are on. Each costs very little; the window options are paid for every
+  picture shown (more at a high unlocked frame rate on a big screen), and High or Very high shadows need more video
+  memory (about 24 or 94 MB).
+  Without a setting: every machine in a race is drawn with the detail its size on the screen asks for, also in
+  crowded races (a Grand Prix start, 4 players), so a race looks and sounds the same on every PC.
+
+Frame-rate counter (F10)
+  F10 (or Graphics > Frame-rate counter) shows a small counter in a corner of the window: the pictures shown a
+  second, and below it the game's own frames a second (60 while the computer keeps up), the work of one game frame
+  in ms (the game keeps 60 while it stays under 16.7 ms), the internal resolution, the anti-aliasing in use when it
+  is on (for example "MSAA 4x+FXAA"; "SSAA" is supersampling), a forced anisotropic filtering and a texture filter
+  other than the game's (for example "AF 16x" and "nearest") and the graphics API. The Graphics page chooses "FPS
+  only" or "FPS + details" and the corner. It is never in screenshots or problem reports.
+
+Controls (keyboard, controller 1)
+  Accelerate (A) ......... X or Space        Air brake / back (B) . Z
+  Side attack (X) ........ C                 Boost (Y) ............ S
+  Spin attack (Z) ........ D                 Start / pause ........ Enter
+  Slide L / R ............ Q / W             Steer ................ arrow keys
+  C-stick (camera etc.) .. I J K L           D-pad ................ T F G H
+  F1 ..................... in-game menu (pause)     F11 .................. fullscreen on / off
+  F10 .................... frame-rate counter       F12 .................. problem report (see below)
+  (all of these can be changed on the launcher's and the in-game menu's Controls and Hotkeys pages; what the
+  GameCube buttons do in a race is the game's default, which the game's OPTIONS > Controller > Customize changes:
+  side attack with the stick pushed hard to a side, spin attack while steering)
+
+Gamepads
+  Gamepads that SDL knows (Xbox, PlayStation, Switch Pro and most others) work; each one goes to the next free
+  controller port when it is plugged in (controller 1 has the keyboard and the first gamepad). Buttons: A = bottom
+  face button, B = left, X = right, Y = top, Z = right shoulder, L / R = the analog triggers, control stick = left
+  stick, C-stick = right stick, Start = start. Hold Back and press Start: the in-game menu.
+  A gamepad that is not found (generic PC gamepads in D-input mode, many arcade sticks, wheels, GameCube-to-USB
+  adapters in PC mode, PlayStation 3 gamepads): turn on "Older gamepads (DirectInput)" at the top of the Controls
+  page. It is off by default: Xbox, PlayStation 4 / 5 and Switch Pro gamepads never need it, and on some PCs it makes
+  the controls pause for a moment when Windows reports a device change (a USB or Bluetooth device plugged in or
+  removed). A controller whose chosen gamepad is not found says so on its tab when that gamepad needs the setting.
+  Switching it keeps every connected gamepad on its controller (also in the middle of a race, in the in-game menu).
+
+Sound
+  Audio > Output device: "The system's default device" (the default) plays on the device Windows plays on, also when
+  you change it in Windows. A device chosen by its name that is unplugged or switched off while you play: the default
+  device plays until it is back, then the sound goes back to it by itself (also when it was not connected when the
+  game started); F1 > Audio says "Not connected now: the default device plays instead." meanwhile. A device that comes
+  back under another name (Windows can give it another one in another USB port) must be chosen again there.
+
+Settings and saves
+  save\settings.ini   the launcher's settings: graphics, sound, older gamepads, hotkeys, disc and data folder
+  save\input.ini      keys and gamepad buttons of the four controller ports
+  save\memcard.ini    the memory cards in slot A and B
+  (the launcher and the in-game menu write these three files; they can also be edited while the game is closed)
+  save\card_a\        memory card A: your game data, ghosts, replays, garage machines, emblems
+  save\card_b\        memory card B (made when the game first uses slot B)
+  save\backups\       the last 3 versions of every save (see "Damaged saves" below)
+  The game's own OPTIONS menu has the screen mode (Wide Screen shows the picture at 16:9), sound and controls.
+
+Damaged saves and save backups
+  Every save is checked when the game loads or saves it, and all saves are checked at the next start after a crash.
+  A damaged save is repaired automatically from its newest backup, and a message tells you which save it was (your
+  game data, the ghost of a course, a replay, the garage, an emblem) and from when the backup is. In that message:
+    OK ......................... keep playing with the repaired save
+    Choose another backup... ... pick an older backup of that save instead (newest first, with date and time)
+    Saves Folder ............... show the files
+  The damaged file is never deleted: it stays next to the save as *.bad. If a save has no intact backup, the message
+  says so; the game then reports the save as damaged (a copy of it is kept as *.bad all the same).
+  To go back to an earlier version of any save yourself - also a ghost or replay you deleted - close the game and
+  double-click "Restore a save backup.bat" (its window shows the program's messages; or start: ProjectZero.exe
+  --restore-saves, or use the launcher's Saves page: "Restore an earlier version..."). It goes through the saves that
+  have backups and asks for each one. The version it replaces is kept as a backup, so nothing is lost.
+  Everything that was repaired or restored is listed in save\backups\recovery.log.
+
+Saves from a GameCube or Dolphin (experimental)
+  Saves of the US version made on a GameCube or in Dolphin can be imported: close the game, then on the launcher's
+  Saves page click "Import .gci files... (experimental)" and choose one or more .gci files (game data, garage,
+  ghosts, emblems, replays). They are converted and put on memory card A. A whole memory card file must be exported
+  as .gci files first (for example with Dolphin's Memory Card Manager). It asks before it replaces a save, and a
+  save it replaces is kept as a backup ("Restore an earlier version..." puts it back). Your stick calibration and
+  dead zones stay as they are here. Always import such files. A GameCube .gci copied straight into save\card_a is
+  not used by the game: it is moved aside as *.bad, and a message says to import it. Very rarely (a ghost with one
+  of a few frame counts) a file cannot be told apart from a Project Zero save: it stays there, and the game reads it
+  wrongly; import such a file instead.
+
+When something goes wrong
+  Press F12 right away, while the problem is on the screen or just after it happened. The game keeps running: a
+  small square in the top right corner of the picture turns from yellow to green for a few seconds and the window
+  title says "problem report saved". Each F12 makes a folder
+  save\reports\report-<date>-<time>\ with a screenshot, the pictures and the sound of the last 30 seconds, your
+  controller input of the last 2 minutes, what the game was doing (scene, race, course, machines), the log so far,
+  your settings and a copy of your saves.
+  Every session also writes a log: save\logs\ProjectZero-<date>-<time>.log (the last 20 sessions are kept; the newest
+  file is the current or the last session).
+  When the game stops for a moment, the log says what it waited for and, in its detailed lines, names the 5 other
+  programs that used the most CPU then (program names only); to leave the names out, turn off "Name other programs"
+  on the Diagnostics page of the launcher or the in-game menu, before you play: it applies from then on (lines logged
+  earlier keep the names), and crash and hang reports always list the modules loaded in the game.
+  If the game crashes, or shows no new picture for 10 seconds (it hangs), it saves a crash report by itself, tells
+  you where in a small message and closes: save\reports\crash-<date>-<time>\ (or hang-...). It holds what is
+  needed to find the cause: what happened (with the program's folder), what the game was doing, the pictures and
+  the sound of the last 30 seconds, your controller input, the log, a list of every module loaded into the game
+  (other programs' too) and a minidump (ProjectZero.dmp, a copy of part of the program's memory);
+  no settings and no copy of your saves. Your saves are kept.
+  The window title shows the program's version: "Project Zero - " and the version number, the build's commit (seven
+  letters and digits) and its date; logs and reports have it too.
+  Reporting a problem: open an issue on https://github.com/FZGX-Project/Project-Zero/issues with the version, the
+  graphics API (Vulkan or OpenGL), what you did and what you saw, and attach the newest log (zipped). Issues are
+  PUBLIC: everyone can read and download what you attach. The log names the program's folders (with your Windows
+  user name when the folder is inside your user folder) and, unless "Name other programs" is off on the Diagnostics
+  page, other programs running on your PC. A problem report folder also holds a screenshot, the pictures and sound
+  of the last 30 seconds, your controller input, your settings (settings.ini holds your disc image's path, which
+  may contain your user name) and a copy of your saves (with your pilot name). A crash or hang folder holds the log,
+  the pictures, sound and input, and the minidump, which can contain anything the program had in memory, but no
+  settings and no saves. Attach a folder only if you accept that it becomes public. There is no promise of an
+  answer or a fix.
+
+Updating
+  The new version's zip holds the folder ProjectZero: extract it to the same place as your folder and let it replace
+  the files (if your folder has another name, copy the new folder's contents into yours). ProjectZero.exe, SDL3.dll,
+  HOW_TO_PLAY.txt, the .bat file and the licence texts in the licenses folder are overwritten (licence files of an
+  older version may stay there; they do no harm); your data and save folders stay as they are.

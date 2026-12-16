@@ -1,0 +1,142 @@
+# A Master-class Grand Prix won with a garage machine built from parts (0.8.0, docs/STATUS.md "Checklist (phase 6)"
+# EN-02: the "garage machine 50" of the machine-to-movie mapping). boot_to_title.txt, then title -> START -> mode
+# select, "!unlock-master-class" (the Master class, nothing else) -> DOWN DOWN: CUSTOMIZE -> GARAGE: the garage data
+# created and the first slot's machine built from the parts of a fresh game data, saved (customize_garage.txt's frames
+# 2400-5460: BLAST SWALLOW, pilot Dr. STEWART) -> B, B -> mode select -> UP UP: GRAND PRIX -> DOWN x3: MASTER -> RUBY
+# CUP -> the machine select: Y "Load Garage" (SMD_SEL_CUST_LOAD reads the garage data of the cards: slot A's machine;
+# "There is no Garage Data on the Memory Card in Slot B." -> A: continue without loading -> "Loading Garage Data from
+# the Memory Card was cancelled." -> A) -> LEFT: the garage cell of slot A -> the computer drives player 1
+# ("!autopilot", "!pilot-resume", the rivals at most 1 energy: "!rivals-weak=1"), A pulsed through the menus -> the
+# cup won. The machine races as "custom machine 50" (the session log; the machine select's garage cells are 41..48).
+# What the original does with it (fze.winning.rel): winning_race_init 0x3D04..0x3D4C sets the byte 0x3E for player
+# 1's machine 41 or above whose garage entry is valid and built from parts (flag 0x40000000), and winning_leave
+# 0xC20..0xC44 goes to the interview (mode 0x10) only while that byte and the cup result byte are 0 (winning.c
+# s_parts_machine): the ceremony with the pilot on the podium, then the result board "Thanks for playing!" and the
+# notices (the tickets) instead of the interview, so no interview and no ending movie. interview_start_ending_movie,
+# which would build the movie name from g_pilot_codes[50] past its 41 entries (the original's words after the table
+# are 0xFFFF0000, 0x6D61696E, ...: no valid address), is never reached; a garage slot holding a stock F-ZERO machine
+# races as that machine (its own interview and ending). No A from the ceremony on until 9000 frames after it (the
+# notices wait for A), then A pulsed until the next mode.
+# Checks: POST_CHECK tests/scenarios/check_rewards.py check --won --parts-machine (the cup's courses and class at every
+# race start, the points, the rewards from the progress before the cup - no ending movie bit for machine 50 -, no
+# interview scene, no ending movie); the lines below.
+# expect: P1 custom machine 50: place 1 of 30, lap 1 of 3, race timer 0'00"000, speed 0.0 km/h, energy 100.0
+# expect: script: scene=MD_WINNING
+# expect-not: scene: MD_INTERVIEW
+# expect-not: Sofdec: movie movie/ending/
+# expect: interviews end: 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> START -> mode select: the Master class open; DOWN DOWN: CUSTOMIZE -> GARAGE (customize_garage.txt)
+2100 START
+2110
+2300 !unlock-master-class !progress=fresh
+2400 DOWN
+2410
+2440 DOWN
+2450
+2500 A
+2510
+2900 A
+2910
+3200 A
+3210
+3500 A
+3510
+3750 A
+3760
+4000 A
+4010
+4250 A
+4260
+4550 R
+4560
+4600 DOWN
+4610
+4650 R
+4660
+4700 DOWN
+4710
+4750 R
+4760
+4800 RIGHT
+4810
+4900 A
+4910
+4950 LEFT
+4960
+5000 A
+5010
+5150 LEFT
+5160
+5200 A
+5210
+5450 A
+5460
+# the garage with the machine -> B: customize menu -> B: mode select
+5750 B
+5760
+5900 B
+5910
+# back at the mode select (cursor on CUSTOMIZE): UP UP: GRAND PRIX; the progress before the cup
+5921 !wait-scene=SMD_SEL_MODE
+6121 UP
+6131
+6161 UP
+6171
+6201 !unlocks=before !progress=before !interviews=before
+# GRAND PRIX -> the class popup: DOWN x3: MASTER -> the cup (cursor on RUBY CUP) -> A
+6301 A
+6311
+6351 DOWN
+6361
+6391 DOWN
+6401
+6431 DOWN
+6441
+6551 A
+6561
+6801 A
+6811
+# machine select (cursor on Blue Falcon): Y LEFT -> the garage machine; the drivers
+7161 Y
+7171
+7171 !wait-scene=SMD_SEL_CUST_LOAD
+7571 A
+7581
+7841 A
+7851
+7860 !wait-scene=SMD_SEL_MACHINE
+8060 LEFT
+8070
+8200 A
+8210
+8210 !autopilot !pilot-resume !rivals-weak=1
+8920 A
+8930
+9620 A:20/300
+# the cup won: the winner ceremony; from here on no A; the cup results
+60653 !wait-scene=MD_WINNING
+60654
+60654 !results=end
+# a machine built from parts: after the ceremony the result board ("Thanks for playing!") instead of the interview,
+# then the notices: A pulsed from 9000 frames after the ceremony's start
+69653 A:20/300
+70513 !wait-scene=MD_SEL|scene=MD_TITLE|scene=MD_INTERVIEW
+70514
+70514 !unlocks=end !progress=end !interviews=end
+70713 !end

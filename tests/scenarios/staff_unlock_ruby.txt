@@ -1,0 +1,147 @@
+# Staff ghosts of the RUBY CUP put on sale by time attacks (0.8.0, docs/STATUS.md "Checklist (phase 6)" SG-01): Surface Slide (26, Blue Falcon), Twist Road (1, Fire Stingray).
+# A time attack less than 10 s slower than the course's staff ghost puts that staff ghost on sale in the F-ZERO shop
+# and gives 10 tickets (game.c game_record_time_attack, main_rel 0x31C3C; ghost.c ghost_is_near_staff_time 0xF2338;
+# the notices give them). A new game data (boot_to_title.txt) -> mode select: "!unlock-master-class" -> GRAND PRIX
+# -> the class popup: DOWN x3 (MASTER) -> B (the class stays chosen: the computer's level for player 1, as
+# unlock_staff_ghost.txt does) -> TIME ATTACK -> RUBY CUP -> the course -> the machine -> machine settings -> course
+# intro -> the computer drives player 1 from GO ("!autopilot") -> the finish within 10 s of the staff time -> result
+# -> name entry (START, A) -> ranking -> "You acquired 10 Tickets." -> "... Staff Ghosts have arrived. You can
+# purchase them at the shop." -> the result menu: UP: Quit -> LEFT: YES -> mode select; then the next course from the mode select.
+# The first race is the measuring run of the ghost tests (its menus moved 41 frames later), so its time is the one measured there.
+# Checks: each race finished, the progress after each race's notices ("!unlocks"): the course's staff ghost on sale
+# (flag 01) and 10 tickets more, by the rules (tests/scenarios/check_rewards.py ta-check, POST_CHECK: each print
+# against the one before it), the mode select at the end.
+# Run: ctest scenario_staff_unlock_ruby (FRAMES 46383 is only the limit; the script ends at its "!end").
+# expect-regex: unlocks before: [^|]*\|[^|]*\|[^|]*\| staff 000000000000000000000000000000000000000000000000000000000000 \|[^|]*\|[^|]*\|[^|]*\|[^|]*\| tickets 0[^0-9]
+# expect-regex: unlocks ta1: [^|]*\|[^|]*\|[^|]*\| staff 000001000000000000000000000000000000000000000000000000000000 \|[^|]*\|[^|]*\|[^|]*\|[^|]*\| tickets 10[^0-9]
+# expect-regex: unlocks end: [^|]*\|[^|]*\|[^|]*\| staff 010001000000000000000000000000000000000000000000000000000000 \|[^|]*\|[^|]*\|[^|]*\|[^|]*\| tickets 20[^0-9]
+# expect-regex: race: P1 finished: Fire Stingray \(machine 
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+2100 START
+2110
+2341 !unlock-master-class !unlocks=before
+2441 A
+2451
+2491 DOWN
+2501
+2531 DOWN
+2541
+2571 DOWN
+2581
+2641 B
+2651
+2741 RIGHT
+2751
+2781 RIGHT
+2791
+2841 A
+2851
+2991 A
+3001
+3291 A
+3301
+3491 RIGHT
+3501
+3531 RIGHT
+3541
+3841 A
+3851
+4101 A
+4111
+4291 A
+4301
+4441 A
+4451
+4591 A
+4691 !autopilot
+13177 !wait-finish
+13817
+13917 A
+13927
+14117 START
+14127
+14217 A
+14227
+14417 A
+14427
+14717 A
+14727
+15017 A
+15027
+15167 !car=ta1 !unlocks=ta1
+15317 UP
+15327
+15417 A
+15427
+15567 LEFT
+15577
+15617 A
+15627
+15650 !wait-scene=SMD_SEL_MODE
+15800 A
+15810
+16150 A
+16160
+16400 A
+16410
+16600 LEFT
+16610
+16640 LEFT
+16650
+16780 A
+16790
+17030 RIGHT
+17040
+17070 RIGHT
+17080
+17110 RIGHT
+17120
+17210 A
+17220
+17440 A
+17450
+17590 A
+17600
+17740 A
+18813 !wait-race !autopilot
+22967 !wait-finish
+23607
+23707 A
+23717
+23907 START
+23917
+24007 A
+24017
+24207 A
+24217
+24507 A
+24517
+24807 A
+24817
+24957 !car=end !unlocks=end
+25107 UP
+25117
+25207 A
+25217
+25357 LEFT
+25367
+25407 A
+25417
+25440 !wait-scene=SMD_SEL_MODE
+25540 !end

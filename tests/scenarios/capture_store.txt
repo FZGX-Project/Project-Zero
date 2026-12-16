@@ -1,0 +1,56 @@
+# The race capture of a Grand Prix race (0.6.0, docs/RENDERER.md "Copies read by the CPU"): grand_prix.txt's first
+# race (Ruby cup race 1, MUTE CITY Twist Road, Blue Falcon, "!autopilot") to player 1's finish; then the game counts
+# down 300 frames (game.c game_race_over_update -> game_capture_start(300)) and copies the race picture into its capture
+# buffer every frame (a half-size 320 x 224 I8 copy of the picture before the HUD), and within 5 s of the finish (from
+# a random moment of the first 2.5 s on, once the machine is a good size on the screen; here 65 frames after the
+# finish), game_event_capture_store reads the last copy back from the GPU (GXPortCopyToMemory) and sends it to ARAM
+# slot 0, where the Master-class staff roll takes it from.
+# "!wait-capture" waits for that store, "!captures" prints the count and the slot's mean, standard deviation and
+# SHA-256 and writes it as capture_0.png into the --dump folder (src/app/dev_commands.c). tests/scenarios/
+# check_captures.cmake runs it (ctests scenario_capture_store, _gl, _ultrawide: the last with the game's Wide Screen
+# on and widened to 21:9) and check_captures.py compares the photo with the race picture dumped in the frame of the
+# copy. Not a tools/render/vk_guard.py script.
+# expect: race: start: Grand Prix (kind 1), Ruby Cup race 1, course 1
+# expect-regex: race: P1 finished: Blue Falcon \(machine 6\), place [0-9]+ of 30
+# expect: captures: count 1
+# expect: script: end
+# Run: fzgx --headless --virtual-time --frames 13000 --input tests/scenarios/capture_store.txt (about 30 s headless).
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select (cursor on GRAND PRIX) -> difficulty popup (cursor on NOVICE) -> cup (cursor on RUBY CUP)
+2100 START
+2110
+2400 A
+2410
+2650 A
+2660
+2900 A
+2910
+# machine select (cursor on Blue Falcon) -> cup intro -> course screen
+3200 A
+3210
+3950 A
+3960
+# machine settings (balance graph) -> course intro -> start grid, countdown (about frame 6000-6180): accelerate
+4650 A
+4660
+5900 A
+5910 !autopilot
+# FINISH (expected at frame 11032; the frames below count from it)
+11032 !wait-finish
+# the capture stored (expected at frame 11097): its slot printed and written
+11097 !wait-capture !captures
+11102 !end

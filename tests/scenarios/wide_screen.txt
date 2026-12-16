@@ -1,0 +1,93 @@
+# Wide screen in a Grand Prix race: boot_to_title.txt, then title -> START -> mode select: DOWN DOWN RIGHT to OPTIONS
+# -> DOWN DOWN: Screen Mode -> RIGHT: Wide Screen -> A (the game switches to its anamorphic 16:9 picture at once, about
+# frame 3150) -> B: "Save changes?" YES -> saved -> B -> mode select (about frame 3800) -> UP UP LEFT: GRAND PRIX and
+# then the race of grand_prix.txt 1700 frames later: NOVICE, RUBY CUP, Blue Falcon, MUTE CITY Twist Road against 29
+# computer rivals (GO about frame 7727; "!autopilot", src/app/dev_commands.c, lets the computer drive player 1's
+# machine and gives it back on the final straight; FINISH expected at frame 12933, the frames after it count from the
+# finish, src/app/input_script.h) -> time result -> race result -> total ranking -> menu (about frame 16800) -> "!end".
+# The presentation and the frame dumps follow the game's screen mode (docs/RENDERER.md "Display aspect"): from frame
+# 3150 on the frames are 16:9 (1707x896 at the default --scale 2; 4:3 frames are 1280x896).
+# Checks ("# expect:"): the wide screen setting was chosen and saved, the Grand Prix race started, player 1 finished it,
+# its result came and the script ran to its end.
+# Run: fzgx --headless --virtual-time --frames 18500 (about 40 s headless; ctest "scenario_wide_screen" also checks
+# the game data file and the size of the last frame).
+# expect: scene: MD_OPTION / SMD_OPTION_SAVE_WAIT (was MD_OPTION / SMD_OPTION_WIDE)
+# expect: race: start: Grand Prix (kind 1), Ruby Cup race 1, course 1
+# expect: race: P1 finished: Blue Falcon (machine 6), place
+# expect: race: state SMD_GAME_RACE_RESULT (was SMD_GAME_RACE)
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select (cursor on GRAND PRIX): DOWN, DOWN, RIGHT: OPTIONS -> DOWN DOWN: Screen Mode
+2100 START
+2110
+2400 DOWN
+2410
+2440 DOWN
+2450
+2480 RIGHT
+2490
+2560 A
+2570
+2800 DOWN
+2810
+2840 DOWN
+2850
+2900 A
+2910
+3100 RIGHT
+3110
+3150 A
+3160
+3300 B
+3310
+3400 A
+3410
+3700 B
+3710
+# mode select (cursor on OPTIONS): UP UP LEFT: GRAND PRIX -> NOVICE -> RUBY CUP -> Blue Falcon -> cup intro ->
+# course (MUTE CITY Twist Road) -> machine settings -> course intro -> race (grand_prix.txt, 1700 frames later)
+3900 UP
+3910
+3940 UP
+3950
+3980 LEFT
+3990
+4100 A
+4110
+4350 A
+4360
+4600 A
+4610
+4900 A
+4910
+5650 A
+5660
+6350 A
+6360
+7600 A
+7610 !autopilot
+# FINISH (expected at frame 12933; the frames below count from it)
+12933 !wait-finish
+# the time result -> race result -> total ranking -> menu
+15600
+15800 A
+15810
+16200 A
+16210
+16600 A
+16610
+17000 !end

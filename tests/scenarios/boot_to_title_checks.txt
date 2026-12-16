@@ -1,0 +1,14 @@
+# The checks of the ctest scenario_boot_to_title (tests/cmake/v070_scenarios.cmake): comment lines only, no input.
+# boot_to_title.txt itself stays exactly as it is: vk_guard's scenarios boot_title and boot_logo hash its text
+# (tools/render/vk_guard.py: a changed script no longer compares with the references), and tools/perf/longplay.py
+# and tests/app/run_launcher.cmake play it as the start of their sessions. So the test runs a copy of
+# boot_to_title.txt in the build folder with these lines appended (the same input, the same run).
+# Checks ("# expect:"): the memory card prompt after the logos, the game data created on the card after the name entry
+# (written as f_zero.000, then renamed: the game's own way of saving), the title's attract demo and its race (course,
+# machines) running; the card file itself (EXPECT_FILE) and the exit code are checked by the test.
+# expect: scene: MD_TITLE / SMD_TITLE_MEMCARD (was MD_TITLE / SMD_TITLE_LOGO)
+# expect: card: create slot A f_zero.000, 32768 bytes: READY (0)
+# expect: card: rename slot A f_zero.000 -> f_zero.dat: READY (0)
+# expect: scene: MD_TITLE / SMD_TITLE_DEMO (was MD_TITLE / SMD_TITLE_MEMCARD)
+# expect: race: start: no records (attract race, replay, practice) (kind 6), course 5 "Multiplex", Novice class, 3 laps, 0 player(s), 30 machines
+# expect-regex: race: start: no records .*race: state SMD_GAME_RACE \(was SMD_GAME_RACE_START\)

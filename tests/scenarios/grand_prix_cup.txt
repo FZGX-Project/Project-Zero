@@ -1,0 +1,180 @@
+# A whole Grand Prix won: Ruby cup, novice class, all five races, the winning ceremony (fze.winning.rel) and the
+# pilot interview (fze.interview.rel), back to the mode select. boot_to_title.txt, then title -> START -> GRAND PRIX ->
+# NOVICE -> RUBY CUP -> machine Fire Stingray (Samurai Goroh) -> cup intro -> course -> machine settings (balance
+# graph left in the middle) -> course intro -> race; between the races: "time" result -> race result -> total ranking
+# -> menu "Proceed to Next" -> next course.
+#
+# How the player wins: "!autopilot" (src/app/dev_commands.c) hands player 1's machine to the computer at each GO (the
+# original's debug keys: X on controller 2; Fire Stingray has the "fast" computer personality, enemy_ctrl.c) and gives
+# it back on the final straight, where "!pilot" (src/app/dev_pilot.c) steers it over the line holding A; the rivals
+# have at most 1 energy ("!rivals-weak=1": they drop out at the first hit), so player 1 wins the cup whatever small
+# changes of the physics do to the races (here 1st, 1st, 3rd, 1st, 1st). The results, points, ceremony, interview
+# and rewards are the game's own. The frames after a "!wait-..." line count from that event (src/app/input_script.h):
+# each finish ("!wait-finish"), each next course intro, the ceremony (MD_WINNING), the interview (MD_INTERVIEW), the
+# mode select.
+#
+# After the fifth race's total ranking: "Proceed to Next" -> the winning ceremony (the machine's run through the arena
+# with the result of each race, the podium with Samurai Goroh 1st, the crowd of pilots; music winingrun.adx) -> the
+# interview (F-ZERO TV logo, the reporter Mr. ZERO introduces the champion: voice int_04; Z turns the captions on
+# ("!captions" prints the option); the question menu: A asks "Congrats on your victory!": int_com_1, Samurai Goroh
+# answers goroh_1, the reporter closes with int_20 and int_14; music interview.adx, then interview_out.adx) -> "Thanks
+# for playing!" -> the notices "You acquired 15 Tickets." and "New parts have just arrived! Rapid Barrel" (A every 300
+# frames) -> mode select (Ruby cup with its star) -> "!end".
+# Checks ("# expect:"): the progress before and after (the Ruby cup won in the novice class, Rapid Barrel on sale, 15
+# tickets), the ceremony, the interview with the captions turned on, the mode select and the script's end.
+# Run: ctest scenario_grand_prix_cup (the long group, since 0.7.0; 5-8 minutes alone, more at ctest -j 6; FRAMES 112114
+# is only the limit, the script ends at its "!end"; POST_CHECK tests/scenarios/check_rewards.py check --won): fzgx
+# --data <data> --save <empty folder> --headless --virtual-time --frames 112114 --input
+# tests/scenarios/grand_prix_cup.txt. Two runs give identical memory cards, last frame and audio.
+# expect: unlocks start: cups 00 00 00 00 diamond 0 master 0 | story unlocked 8000 0000 0000 cleared 0000 0000 0000 available 0000 new 0000 | movies 00000000000 | staff 000000000000000000000000000000000000000000000000000000000000 | parts avail 2022202500186200 0000000000000029 | pilots avail 000000003fffff8b | ax 00000000 ax_avail 00000000 | rewards 00000000 | tickets 0
+# expect: unlocks end: cups 01 00 00 00 diamond 0 master 0 | story unlocked 8000 0000 0000 cleared 0000 0000 0000 available 0000 new 0000 | movies 00000000000 | staff 000000000000000000000000000000000000000000000000000000000000 | parts avail 20222025001c6200 0000000000000029 | pilots avail 000000003fffff8b | ax 00000000 ax_avail 00000000 | rewards 00000000 | tickets 15
+# expect: script: scene=MD_WINNING
+# expect: script: scene=MD_INTERVIEW
+# expect: captions interview: 1
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select (cursor on GRAND PRIX) -> difficulty popup (cursor on NOVICE) -> cup (cursor on RUBY CUP)
+2100 START
+2110
+2300 !unlocks=start !progress=start
+2400 A
+2410
+2650 A
+2660
+2900 A
+2910
+# machine select (cursor on Blue Falcon): three times RIGHT to Fire Stingray -> cup intro -> course screen
+3110 RIGHT
+3120
+3150 RIGHT
+3160
+3190 RIGHT
+3200
+3230 A
+3240
+# the computer drives player 1 in every race and the pilot steers him over the line; the rivals have at most 1 energy
+3250 !autopilot !pilot !rivals-weak=1
+3950 A
+3960
+# race 1, MUTE CITY Twist Road: machine settings -> course intro -> race (GO about frame 6027)
+4650 A
+4660
+5900 A
+# FINISH of race 1 (expected at frame 11118; the frames below count from it): the pilot lets go of the controls
+11118 !wait-finish
+11224
+# the time result -> race result -> total ranking -> menu: Proceed to Next
+14024 A
+14034
+14424 A
+14434
+14824 A
+14834
+16424 A
+16434
+# race 2, CASINO PALACE Split Oval: course intro (expected at frame 16485) -> machine settings -> course view -> race
+16485 !wait-scene=SMD_GAME_COURSE_INTRO
+17224 A
+17234
+17924 A
+17934
+19024 A
+# FINISH of race 2 (expected at frame 24363; the frames below count from it): the pilot lets go of the controls
+24363 !wait-finish
+24469
+# the time result -> race result -> total ranking -> menu: Proceed to Next
+27269 A
+27279
+27669 A
+27679
+28069 A
+28079
+29669 A
+29679
+# race 3, SAND OCEAN Surface Slide: course intro (expected at frame 29730) -> machine settings -> course view -> race
+29730 !wait-scene=SMD_GAME_COURSE_INTRO
+30469 A
+30479
+31169 A
+31179
+32269 A
+# FINISH of race 3 (expected at frame 41162; the frames below count from it): the pilot lets go of the controls
+41162 !wait-finish
+41268
+# the time result -> race result -> total ranking -> menu: Proceed to Next
+44068 A
+44078
+44468 A
+44478
+44868 A
+44878
+46468 A
+46478
+# race 4, LIGHTNING Loop Cross: course intro (expected at frame 46529) -> machine settings -> course view -> race
+46529 !wait-scene=SMD_GAME_COURSE_INTRO
+47268 A
+47278
+47968 A
+47978
+49068 A
+# FINISH of race 4 (expected at frame 58206; the frames below count from it): the pilot lets go of the controls
+58206 !wait-finish
+58312
+# the time result -> race result -> total ranking -> menu: Proceed to Next
+61112 A
+61122
+61512 A
+61522
+61912 A
+61922
+63512 A
+63522
+# race 5, AEROPOLIS Multiplex: course intro (expected at frame 63573) -> machine settings -> course view -> race
+63573 !wait-scene=SMD_GAME_COURSE_INTRO
+64312 A
+64322
+65012 A
+65022
+66112 A
+# FINISH of race 5 (expected at frame 77403; the frames below count from it): the pilot lets go of the controls
+77403 !wait-finish
+77509
+# the time result -> race result -> total ranking -> menu: Proceed to Next -> the winning ceremony
+80309 A
+80319
+80709 A
+80719
+81109 A
+81119
+82709 A
+82719
+# the winning ceremony (expected at frame 82742)
+82742 !wait-scene=MD_WINNING
+# the interview (expected at frame 87904): Z turns the captions on -> the question menu: A asks the first question
+87904 !wait-scene=MD_INTERVIEW
+89004 Z
+89014
+89104 !captions=interview
+90004 A
+90014
+# the notices after "Thanks for playing!": A every 300 frames up to the mode select
+90904 A:20/300
+91914 !wait-scene=SMD_SEL_MODE
+91914
+92014 !unlocks=end !progress=end !results=end
+92114 !end

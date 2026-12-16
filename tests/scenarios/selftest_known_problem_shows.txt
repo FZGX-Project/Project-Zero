@@ -1,0 +1,14 @@
+# Self-test of the known-problem markers of run_scenario.cmake (docs/PROBLEMS.md "Markers"; ctest
+# "scenario_known_problem_selftest_shows", quick, about 3 s): the run of fatal_log.txt (the memory card prompt, then
+# "!panic", an OSPanic of the development command, at frame 900: exit code 3). The made-up problem P-000's signature
+# is the panic on the standard error, so the failed run passes: "the run ended with exit 3: known problem P-000", the
+# checks that need the whole run (the "# expect:" lines below, EXPECT_FILE) "not checked (the run ended by P-000)",
+# the "expect-not" line still checked, and "known problem P-000 still there".
+# known-problem: P-000 expect: script: end
+# known-problem: P-000 shows: PANIC diag\.cpp:[0-9]+: !panic
+# expect: scene: MD_TITLE / SMD_TITLE_MEMCARD
+# expect-not: race: start
+# frame  buttons
+700 A
+710
+900 !panic

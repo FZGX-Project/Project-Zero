@@ -1,0 +1,17 @@
+# In-game menu UI script (check_ingame_menu.cmake, run by "!menu=menu_scale.txt" in the middle of a race): every page
+# is drawn over the paused game, the internal resolution is set to 3x on the Graphics page (the renderer makes its
+# targets again), the settings are saved, and the menu closes.
+page game
+page audio
+page controls
+page saves
+page diagnostics
+page hotkeys
+page about
+page graphics
+click graphics.internal_scale
+click graphics.internal_scale.3
+dump menu_graphics
+save
+expect-file settings.ini internal_scale = 3
+close

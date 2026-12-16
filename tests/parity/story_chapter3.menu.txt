@@ -1,0 +1,47 @@
+# Parity sweep (tests/parity/sweep.json): the menus to the mission of story chapter 3 "High Stakes in Mute City" on
+# Normal with Blue Falcon: reach the goal first: three laps of Mute City's casino course (course 39) against 11 racers.
+# boot_to_title.txt's start, then title -> START -> STORY -> RIGHT x3: Chapter 3 -> A (only NORMAL is playable: no
+# difficulty menu) -> the intro movie (movie/story03A.sfd) -> START: skipped -> the mission screen -> A: machine
+# settings -> A held from here on (the course intro; the race input holds it from race frame 0). No "!unlock-all": the
+# race input (race_story_chapter3.txt) pins the chapters playable on the difficulties in both programs from the start
+# (progress_story_n / _h / _vh). The frames after a "!wait-..." line count from that event (src/app/input_script.h).
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select: DOWN, RIGHT: STORY -> the chapter select (cursor on the Prologue)
+2100 START
+2110
+2400 DOWN
+2410
+2450 RIGHT
+2460
+2500 A
+2510
+# RIGHT x3: Chapter 3 -> A
+2900 RIGHT
+2910
+2940 RIGHT
+2950
+2980 RIGHT
+2990
+3040 A
+3050
+# the intro movie -> START: skipped -> the mission screen -> A -> machine settings -> A held
+3190 !wait-scene=SMD_MOVIE_MPEG
+3290 START
+3300
+3440 !wait-scene=SMD_STORY_MISSION
+3890 A
+3900
+4590 A

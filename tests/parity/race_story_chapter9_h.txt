@@ -1,0 +1,66 @@
+# Race input of the parity sweep's story scenario story_chapter9_h (chapter 9 on Hard against the story ghost
+# ghost01.bin, 1 machine; tests/parity/sweep.json).
+# The computer drives player 1 from GO (the original's debug keys: X on controller 2 in the
+# one frame car_debug_keys is set, as race_short.txt) and gives the machine back on the final straight (the same
+# keys: in a race without computer rivals the original hands it back), where the development pilot's steering,
+# recorded as controller lines, takes him over the line; the story ghost (ghost01.bin) has finished first: MISSION
+# FAILED (SMD_GAME_FAIL_RESULT), whose menu waits for a press (A stays held). Recorded with "!autopilot !pilot" in a
+# native run of the scenario's menus with the pins below (the run's presented frames converted to race frames), played
+# back here in both programs. The seeds are held until race frame 0, the frame counter and the effects' own seed set
+# at race frame 0, the measured model draw times held at 0 (as race_short.txt); pins hold the prologue and
+# chapters 1-9 playable on Normal and chapter 9 on Hard (story[0].chapters_unlocked 0xFFC0, story[1] 0x0040; bit
+# 0x8000 >> chapter) in both programs from the start, so that the menus offer the chapter and the difficulty without
+# "!unlock-all"; the optional state-log object "progress" (the game progress: tickets, unlocks, story clears and best
+# times; state_log.py OPTIONAL_OBJECTS) shows the mission's result. The scenario ends at its own race frame (sweep.json
+# "end"); this file's !end is the limit.
+0 !object progress
+0 !pin progress_story_n 0xFFC0
+0 !pin progress_story_h 0x0040
+0 !pin rand_seed 0x12345678
+0 !set frame_counter 0x100000
+0 !set effect_rand_seed 1
+0 !pin car_lod_cost 0
+0 !pin enemy_rand_seed 0x9ABCDEF0
+0 A
+0 P2:
+362 P2:X  # autopilot: the computer drives player 1
+362 !poke car_debug_keys 1
+362 A stick -8 0
+363 !poke car_debug_keys 0
+372 P2:
+9187 P2:X  # autopilot: player 1 drives again
+9187 !poke car_debug_keys 1
+9188 !poke car_debug_keys 0
+9188 A stick 40 0
+9190 A stick 36 0
+9191 A stick 40 0
+9195 A stick 36 0
+9197 P2:
+9199 A stick 32 0
+9201 A stick 28 0
+9203 A stick 24 0
+9204 A stick 20 0
+9206 A stick 16 0
+9207 A stick 12 0
+9208 A stick 8 0
+9209 A stick 4 0
+9210 A stick 0 0
+9212 A stick -4 0
+9213 A stick -12 0
+9214 A stick -16 0
+9215 A stick -20 0
+9216 A stick -28 0
+9217 A stick -32 0
+9218 A stick -36 0
+9219 A stick -44 0
+9220 A stick -48 0
+9222 A stick -52 0
+9224 A stick -56 0
+9233 A stick -52 0
+9238 A stick -48 0
+9242 A stick -44 0
+9247 A stick -40 0
+9251 A stick -36 0
+9256 A stick -32 0
+9260 A stick -28 0
+20000 !end

@@ -1,0 +1,59 @@
+# ctest scenario_ghost_from_card (tests/app/check_ghost_from_card.cmake), the runs with a ghost on memory card A whose
+# record says a frame count the game never writes (made by save_import_tool set-frames): boot_to_title.txt (no game
+# data on the card: create it, name entry "A", the title) -> START -> TIME ATTACK -> RUBY CUP -> course menu: RIGHT to
+# CASINO PALACE Split Oval -> Y "Load Ghost" -> slot A -> the card's ghost in the SELECT GHOST list -> X selects it ->
+# A -> machine select, machine settings -> course intro -> the race against the ghost (the game prints the ghost's
+# frame count, "frame1: N", when it loads it) -> 300 frames of the race -> "!end".
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select -> TIME ATTACK (popup: TIME ATTACK) -> RUBY CUP -> course menu: RIGHT -> Split Oval
+2100 START
+2110
+2400 RIGHT
+2410
+2440 RIGHT
+2450
+2500 A
+2510
+2650 A
+2660
+2800 A
+2810
+2950 RIGHT
+2960
+# Y "Load Ghost" -> the memory cards are searched for ghost data -> slot A
+3100 Y
+3110
+3750 A
+3760
+# the SELECT GHOST list shows the card's ghost: X selects it, A takes the course
+4200 X
+4210
+4250 A
+4260
+# machine select, machine settings (the extra presses fall on screen transitions)
+4400 A
+4410
+4550 A
+4560
+4700 A
+4710
+4850 A
+4860
+# course intro, countdown, the race against the ghost: player 1 holds A
+5000 A
+5394 !wait-race
+5694 !end

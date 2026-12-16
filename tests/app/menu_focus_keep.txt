@@ -1,0 +1,7 @@
+# In-game menu UI script (tests/app/check_focus.cmake, after the paused part of the race): the Game page's "When the
+# game window is not in front" set back to Keep running, saved, the menu closed.
+page game
+click game.not_in_front.keep
+save
+expect-file settings.ini when_not_in_front = keep_running
+close

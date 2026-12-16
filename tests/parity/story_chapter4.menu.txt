@@ -1,0 +1,50 @@
+# Parity sweep (tests/parity/sweep.json): the menus to the mission of story chapter 4 "Challenge of the Bloody Chain"
+# on Normal with Blue Falcon: crush Michael Chain's machine and hit the checkpoint first: one lap at night (course 40)
+# against 29 machines of the Bloody Chain gang. boot_to_title.txt's start, then title -> START -> STORY -> RIGHT x4:
+# Chapter 4 -> A (only NORMAL is playable: no difficulty menu) -> the intro movie (movie/story04A.sfd) -> START:
+# skipped -> the mission screen -> A: machine settings -> A held from here on (the course intro; the race input holds
+# it from race frame 0). No "!unlock-all": the race input (race_story_chapter4.txt) pins the chapters playable on the
+# difficulties in both programs from the start (progress_story_n / _h / _vh). The frames after a "!wait-..." line
+# count from that event (src/app/input_script.h).
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select: DOWN, RIGHT: STORY -> the chapter select (cursor on the Prologue)
+2100 START
+2110
+2400 DOWN
+2410
+2450 RIGHT
+2460
+2500 A
+2510
+# RIGHT x4: Chapter 4 -> A
+2900 RIGHT
+2910
+2940 RIGHT
+2950
+2980 RIGHT
+2990
+3020 RIGHT
+3030
+3080 A
+3090
+# the intro movie -> START: skipped -> the mission screen -> A -> machine settings -> A held
+3230 !wait-scene=SMD_MOVIE_MPEG
+3330 START
+3340
+3480 !wait-scene=SMD_STORY_MISSION
+3930 A
+3940
+4630 A

@@ -1,0 +1,5 @@
+# The in-game menu in a window that is never shown (ctest app_ingame_menu_window, tests/app/run_launcher.cmake MODE
+# menu): the launcher starts the game (FZGX_LAUNCHER_TEST=start:30), the game boots, "!menu" opens the menu as F1 does
+# (the real loop: window events, the UI over the game's last picture, Vulkan overlay into the swapchain) and
+# FZGX_MENU_TEST=close:60 presses "Back to the game" 60 menu frames later; the game goes on to frame 400.
+300 !menu

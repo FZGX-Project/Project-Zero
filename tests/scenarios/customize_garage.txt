@@ -1,0 +1,140 @@
+# The garage (fze.customize.rel): boot_to_title.txt, then title -> START -> mode select: DOWN DOWN to CUSTOMIZE ->
+# GARAGE -> "Please select the Memory Card Slot" -> Slot A -> no Garage Data: create it (YES, 18 blocks) -> saved -> the
+# four garage slots (NO DATA) -> A: "Create and Register an Original Machine" -> the parts screen (only the parts
+# unlocked at the start: body Funny Swallow, cockpit Blast Camel, booster Sunrise 140): R: the cockpit list, R: the
+# booster list, R: the pilots, RIGHT: Dr. STEWART -> A: "Selected parts and pilot. Save and return?" -> YES -> "OK to
+# save over this data?" -> YES -> saved -> the garage shows the machine BLAST SWALLOW -> A: Change Parts, Change
+# Color, Attach Emblem, Clear Registration -> Change Color: the body's red up to 180, green down to 20 -> A: save ->
+# YES, YES -> saved -> A: the menu (cursor on Change Color) -> RIGHT: Attach Emblem -> the emblem data list (NEWDATA)
+# -> A -> Body Parts -> A -> the sample emblems: A on the butterfly -> "Apply Emblem": A pastes it on the body -> B ->
+# Y: "Saving current changes. Is this OK?" -> YES -> overwrite: YES -> saved -> A -> garage -> B -> customize menu
+# -> B -> mode select (about frame 11300).
+# Run: fzgx --headless --virtual-time --frames 11400 (ctest "scenario_customize_garage", about 15 s headless; checks
+# the garage file on memory card A).
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select (cursor on GRAND PRIX): DOWN DOWN: CUSTOMIZE -> the customize menu (cursor on GARAGE)
+2100 START
+2110
+2400 DOWN
+2410
+2440 DOWN
+2450
+2500 A
+2510
+# GARAGE -> slot select -> Slot A -> create the Garage Data (YES) -> saved -> A
+2900 A
+2910
+3200 A
+3210
+3500 A
+3510
+3750 A
+3760
+# the empty first slot -> Create and Register an Original Machine -> the parts screen
+4000 A
+4010
+4250 A
+4260
+# R: cockpit, R: booster, R: pilot, RIGHT: the next pilot (Dr. STEWART)
+4550 R
+4560
+4600 DOWN
+4610
+4650 R
+4660
+4700 DOWN
+4710
+4750 R
+4760
+4800 RIGHT
+4810
+# A: save and return -> YES -> overwrite the Garage Data: YES -> saved -> A -> the garage with the machine
+4900 A
+4910
+4950 LEFT
+4960
+5000 A
+5010
+5150 LEFT
+5160
+5200 A
+5210
+5450 A
+5460
+# the machine's menu -> Change Color: stick right raises the body's red, DOWN: green, stick left lowers it
+5700 A
+5710
+5950 RIGHT
+5960
+6000 A
+6010
+6300 stick 127 0
+6360
+6400 DOWN
+6410
+6450 stick -127 0
+6490
+# A: save and return -> YES -> overwrite: YES -> saved -> A
+6550 A
+6560
+6650 LEFT
+6660
+6700 A
+6710
+7350 LEFT
+7360
+7400 A
+7410
+7650 A
+7660
+# the machine's menu (cursor on Change Color) -> RIGHT: Attach Emblem -> emblem data 1 -> Body Parts -> the butterfly
+8050 A
+8060
+8150 RIGHT
+8160
+8250 A
+8260
+8950 A
+8960
+9050 A
+9060
+9150 A
+9160
+# Apply Emblem: A pastes it -> B -> Y: save -> YES -> overwrite: YES -> saved -> A
+9350 A
+9360
+9500 B
+9510
+9650 Y
+9660
+9800 LEFT
+9810
+9850 A
+9860
+10550 LEFT
+10560
+10600 A
+10610
+10850 A
+10860
+# garage -> B: customize menu -> B: mode select
+10950 B
+10960
+11100 B
+11110
+11250 B
+11260

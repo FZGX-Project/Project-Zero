@@ -1,0 +1,104 @@
+# Story mode, chapter 9 "Finale: Enter the Creators" (Normal), after boot_to_title.txt, "!unlock-all" and
+# "!tickets=0" (so that the reward shows): STORY -> RIGHT x9: Chapter 9 -> A: the difficulty (NORMAL) -> A: its intro
+# movie (movie/story09A.sfd, about frames 3550-7200) -> "MISSION 9: Conquer the Staff Ghost! Make it to the goal first
+# and win!" -> A: machine settings -> A: course intro -> the mission (GO about frame 9525): three laps of the course
+# without guard rails (course 45) against the staff ghost of Normal (RIVAL marker, the time gap to it under the timer).
+# The computer drives player 1's machine from GO ("!autopilot": the original's debug keys) and beats the ghost; on the
+# final straight it gives the machine back and "!pilot" steers him over the line (about frame 18560) -> MISSION CLEAR
+# -> "You acquired 30 Tickets." -> A -> the ending (from about frame 19660): the chapter's movie (movie/story09B.sfd),
+# then the staff credits beside the after movies of chapters 1 to 8 at half size -> the chapter select (Chapter 9, about
+# frame 31870; the game data is saved) -> B -> mode select (about frame 32100).
+# The frames after a "!wait-..." line count from that event (src/app/input_script.h): GO, the finish, the ending, the
+# chapter select, the mode select; the run ends with "!end".
+# Checks ("# expect:"): the intro movie and the mission screen, the story race on course 45, player 1 over the line
+# (the staff ghost is no machine of the race: 1 of 1), the result of a cleared mission, the ending after it (the
+# chapter's movie played to its end, then the staff credits with the after movies of chapters 1 to 8 in order; the
+# credits show a part of each, so they stop before their end), the progress ("!unlocks": chapter 9 cleared on Normal,
+# 30 tickets), back in the chapter select, the mode select and the script's end.
+# Run: ctest scenario_story_chapter9 (full tier; about 70 s alone, 2-3 minutes at ctest -j 4; FRAMES 35200 is only the
+# limit): fzgx --headless --virtual-time --frames 35200.
+# expect: scene: MD_MOVIE / SMD_MOVIE_MPEG (was MD_STORY / SMD_STORY_SEL_SCN)
+# expect: scene: MD_STORY / SMD_STORY_MISSION (was MD_MOVIE / SMD_MOVIE_MPEG)
+# expect-regex: race: start: Story \(kind 5\), course 45 .*, 3 laps, 1 player\(s\), 1 machines
+# expect: race: P1 finished: Blue Falcon (machine 6), place 1 of 1
+# expect: race: state SMD_GAME_RACE_RESULT (was SMD_GAME_RACE)
+# expect: scene: MD_MOVIE / SMD_MOVIE_MPEG (was MD_STORY / SMD_STORY_NEXT)
+# expect: Sofdec: movie movie/story09B.sfd ended (780 frames)
+# expect-regex: Sofdec: movie movie/story09B.sfd ended.*movie/story01B.sfd started.*movie/story02B.sfd started.*movie/story03B.sfd started.*movie/story04B.sfd started.*movie/story05B.sfd started.*movie/story06B.sfd started.*movie/story07B.sfd started.*movie/story08B.sfd started.*scene: MD_STORY / SMD_STORY_SEL_SCN
+# expect-regex: unlocks end: .*cleared 0040 0000 0000 .*tickets 30
+# expect: scene: MD_STORY / SMD_STORY_SEL_SCN (was MD_MOVIE / SMD_MOVIE_MPEG)
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select: "!unlock-all" (every story chapter on every difficulty, dev_commands.c) -> DOWN, RIGHT: STORY ->
+# the chapter select (Prologue)
+2100 START
+2110
+2300 !unlock-all !tickets=0
+2400 DOWN
+2410
+2450 RIGHT
+2460
+2500 A
+2510
+# RIGHT x9: Chapter 9 -> A: the difficulty (cursor on NORMAL) -> A: the intro movie
+2900 RIGHT
+2910
+2940 RIGHT
+2950
+2980 RIGHT
+2990
+3020 RIGHT
+3030
+3060 RIGHT
+3070
+3100 RIGHT
+3110
+3140 RIGHT
+3150
+3180 RIGHT
+3190
+3220 RIGHT
+3230
+3280 A
+3290
+3340 A
+3350
+# the mission screen -> machine settings -> course intro: A held from here on
+7950 A
+7960
+8650 A
+8660
+9350 A
+# GO (expected at frame 9525): the computer drives player 1 ("!autopilot", src/app/dev_commands.c: the original's
+# debug keys) and gives the machine back on the final straight, where "!pilot" (src/app/dev_pilot.c) steers him over the
+# line (expected at frame 18561)
+9525 !wait-race !autopilot !pilot
+18561 !wait-finish !autopilot-off !pilot-off
+# MISSION CLEAR -> "You acquired 30 Tickets." (A held since the race: release, then A) -> the ending
+19536
+19636 A
+19646
+# the ending (the chapter's movie from about frame 19700, then the staff credits), then the chapter select (Chapter 9;
+# expected at frame 19655): the progress, then B -> mode select
+19655 !wait-scene=SMD_MOVIE_MPEG
+31867 !wait-scene=SMD_STORY_SEL_SCN
+31917 !unlocks=end
+32067 B
+32077
+32100 !wait-scene=SMD_SEL_MODE
+32200 !end

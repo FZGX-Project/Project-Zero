@@ -1,0 +1,17 @@
+module,symbol,name
+replay,fn_13_BCC,replay_menu_init
+replay,fn_13_CDC,replay_menu_update
+replay,fn_13_E8C,replay_menu_exit
+replay,fn_13_EF0,replay_wait_init
+replay,fn_13_F00,replay_wait_update
+replay,lbl_13_data_48,s_file_name
+replay,lbl_13_data_98,s_help_texts
+replay,lbl_13_bss_4C,g_replay_copied
+replay,lbl_13_bss_50,s_wait_timer
+replay,fn_13_0,replay_read_header
+replay,fn_13_3FC,replay_read_racers
+replay,lbl_13_bss_0,s_replay_buf
+replay,lbl_13_bss_4,s_bit_pos
+replay,lbl_13_bss_8,s_machines
+replay,lbl_13_bss_44,s_events
+replay,lbl_13_bss_48,s_exit_timer

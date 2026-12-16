@@ -1,0 +1,365 @@
+# Staff ghosts of the SAPPHIRE CUP bought, chosen and raced (0.8.0, docs/STATUS.md "Checklist (phase 6)" SG-02): Drift Highway (14), Aero Dive (7), Mobius Ring (11), Long Pipe (13), Serial Gaps (3).
+# A new game data (boot_to_title.txt) -> mode select: "!unlock-master-class" (the computer's level for player 1: MASTER
+# chosen in the Grand Prix class popup, then B, as unlock_staff_ghost.txt does), "!tickets=125" and "!staff-ghost=C" for
+# each course (src/app/dev_commands.c: the staff ghost on sale without the time attack that puts it there, which the
+# computer-driven player cannot reach on most courses: SG-01) -> CUSTOMIZE -> F-ZERO SHOP -> ITEMS: the staff ghosts
+# in the shop's order, each bought with A for 25 tickets (spline.c s_shop_items), DOWN to the next -> B: the shop -> B:
+# the customize menu (the game data is saved) -> B: mode select -> for each course: TIME ATTACK -> SAPPHIRE CUP -> the
+# course: Y "Load Ghost" -> slot A -> the SELECT GHOST list (the bought staff ghost is its first entry, ghost.c
+# ghost_list_count) -> X chooses it -> A -> machine select (Blue Falcon; the cursor stays for the later races) ->
+# machine settings -> course intro -> the race against the staff ghost (its STAFF name plate; the time gap under the
+# timer), the computer driving player 1 from GO ("!autopilot") -> the finish, slower than the staff (the computer
+# at the master level is 7-35 s slower: SG-01) -> result -> name entry of the course record (START, A) -> ranking ->
+# the result menu: UP: Quit -> LEFT: YES -> mode select. The frames after a "!wait-..." line count from that event.
+# Checks: the start state and the ghosts bought (flags 07: on sale, seen, bought; the tickets taken: 0 left), each
+# race against its course's staff ghost ("!ghosts" at the race and at the goal: one ghost, the STAFF plate, the
+# staff time; at the goal the result 3: not faster, staff result 3: not beaten) and nothing paid after it (no 25
+# tickets, flags still 07; tests/scenarios/check_rewards.py ta-check (POST_CHECK) checks each "!unlocks" print
+# against the one before it: the shop's prices, the rules of game_record_time_attack), the mode select at the end.
+# A frame dump of each race ("!window-dump": the staff ghost race in the picture) for the look.
+# Run: ctest scenario_staff_ghost_sapphire (the sweep tier, a build with -DFZGX_SWEEP_TESTS=ON; FRAMES 96863 is only the limit; the script ends at its "!end").
+# expect-regex: unlocks before: [^|]*\|[^|]*\|[^|]*\| staff 000000000000010101010100000000000000000000000000000000000000 \|[^|]*\|[^|]*\|[^|]*\|[^|]*\| tickets 125[^0-9]
+# expect-regex: unlocks bought: [^|]*\|[^|]*\|[^|]*\| staff 000000000000070707070700000000000000000000000000000000000000 \|[^|]*\|[^|]*\|[^|]*\|[^|]*\| tickets 0[^0-9]
+# expect: ghosts race1: count 1 visible 1 plates STAFF | result 0 | staff result 0 | course 14 staff 07 time 1'07"331
+# expect: ghosts goal1: count 1 visible 1 plates STAFF | result 3 | staff result 3 | course 14 staff 07 time 1'07"331
+# expect: ghosts race2: count 1 visible 1 plates STAFF | result 0 | staff result 0 | course 7 staff 07 time 2'25"689
+# expect: ghosts goal2: count 1 visible 1 plates STAFF | result 3 | staff result 3 | course 7 staff 07 time 2'25"689
+# expect: ghosts race3: count 1 visible 1 plates STAFF | result 0 | staff result 0 | course 11 staff 07 time 1'35"169
+# expect: ghosts goal3: count 1 visible 1 plates STAFF | result 3 | staff result 3 | course 11 staff 07 time 1'35"169
+# expect: ghosts race4: count 1 visible 1 plates STAFF | result 0 | staff result 0 | course 13 staff 07 time 2'26"802
+# expect: ghosts goal4: count 1 visible 1 plates STAFF | result 3 | staff result 3 | course 13 staff 07 time 2'26"802
+# expect: ghosts race5: count 1 visible 1 plates STAFF | result 0 | staff result 0 | course 3 staff 07 time 1'26"549
+# expect: ghosts goal5: count 1 visible 1 plates STAFF | result 3 | staff result 3 | course 3 staff 07 time 1'26"549
+# expect-regex: unlocks end: [^|]*\|[^|]*\|[^|]*\| staff 000000000000070707070700000000000000000000000000000000000000 \|[^|]*\|[^|]*\|[^|]*\|[^|]*\| tickets 0[^0-9]
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+2100 START
+2110
+2300 !unlock-master-class !tickets=125 !staff-ghost=14 !staff-ghost=7 !staff-ghost=11 !staff-ghost=13 !staff-ghost=3 !unlocks=before
+2400 A
+2410
+2450 DOWN
+2460
+2490 DOWN
+2500
+2530 DOWN
+2540
+2600 B
+2610
+2700 DOWN
+2710
+2740 DOWN
+2750
+2800 A
+2810
+3200 RIGHT
+3210
+3250 RIGHT
+3260
+3300 A
+3310
+3820 DOWN
+3830
+3860 DOWN
+3870
+3900 A
+3910
+4250 A
+4260
+4390 DOWN
+4400
+4450 A
+4460
+4590 DOWN
+4600
+4650 A
+4660
+4790 DOWN
+4800
+4850 A
+4860
+4990 DOWN
+5000
+5050 A
+5060
+5250 B
+5270
+5550 !unlocks=bought
+5570 B
+5580
+5990 B
+6000
+6450 UP
+6460
+6490 UP
+6500
+6530 RIGHT
+6540
+6570 RIGHT
+6580
+6650 A
+6660
+7000 A
+7010
+7100 RIGHT
+7110
+7250 A
+7260
+7500 Y
+7510
+8150 A
+8160
+8600 X
+8610
+8650 A
+8660
+8800 A
+8810
+8950 A
+8960
+9100 A
+9110
+9250 A
+9260
+9400 A
+9794 !wait-race !autopilot
+10094 !ghosts=race1
+10394 !window-dump=drift_highway
+14201 !wait-finish|out
+14202 !ghosts=goal1
+15267 A
+15277
+15467 START
+15477
+15567 A
+15577
+15667 START A
+15677
+16067 A
+16077
+16217 UP
+16227
+16317 A
+16327
+16467 LEFT
+16477
+16517 A
+16527
+16550 !wait-scene=SMD_SEL_MODE
+16610 !unlocks=ta1
+16750 A
+16760
+17100 A
+17110
+17350 A
+17360
+17500 RIGHT
+17510
+17600 Y
+17610
+18250 A
+18260
+18700 X
+18710
+18750 A
+18760
+18900 A
+18910
+19050 A
+19060
+19200 A
+19210
+19350 A
+19360
+19500 A
+19894 !wait-race !autopilot
+20194 !ghosts=race2
+20494 !window-dump=aero_dive
+29805 !wait-finish|out
+29806 !ghosts=goal2
+30871 A
+30881
+31071 START
+31081
+31171 A
+31181
+31271 START A
+31281
+31671 A
+31681
+31821 UP
+31831
+31921 A
+31931
+32071 LEFT
+32081
+32121 A
+32131
+32154 !wait-scene=SMD_SEL_MODE
+32214 !unlocks=ta2
+32354 A
+32364
+32704 A
+32714
+32954 A
+32964
+33104 RIGHT
+33114
+33204 Y
+33214
+33854 A
+33864
+34304 X
+34314
+34354 A
+34364
+34504 A
+34514
+34654 A
+34664
+34804 A
+34814
+34954 A
+34964
+35104 A
+35498 !wait-race !autopilot
+35798 !ghosts=race3
+36098 !window-dump=mobius_ring
+42058 !wait-finish|out
+42059 !ghosts=goal3
+43124 A
+43134
+43324 START
+43334
+43424 A
+43434
+43524 START A
+43534
+43924 A
+43934
+44074 UP
+44084
+44174 A
+44184
+44324 LEFT
+44334
+44374 A
+44384
+44407 !wait-scene=SMD_SEL_MODE
+44467 !unlocks=ta3
+44607 A
+44617
+44957 A
+44967
+45207 A
+45217
+45357 RIGHT
+45367
+45457 Y
+45467
+46107 A
+46117
+46557 X
+46567
+46607 A
+46617
+46757 A
+46767
+46907 A
+46917
+47057 A
+47067
+47207 A
+47217
+47357 A
+47751 !wait-race !autopilot
+48051 !ghosts=race4
+48351 !window-dump=long_pipe
+58282 !wait-finish|out
+58283 !ghosts=goal4
+59348 A
+59358
+59548 START
+59558
+59648 A
+59658
+59748 START A
+59758
+60148 A
+60158
+60298 UP
+60308
+60398 A
+60408
+60548 LEFT
+60558
+60598 A
+60608
+60631 !wait-scene=SMD_SEL_MODE
+60691 !unlocks=ta4
+60831 A
+60841
+61181 A
+61191
+61431 A
+61441
+61581 RIGHT
+61591
+61681 Y
+61691
+62331 A
+62341
+62781 X
+62791
+62831 A
+62841
+62981 A
+62991
+63131 A
+63141
+63281 A
+63291
+63431 A
+63441
+63581 A
+63975 !wait-race !autopilot
+64275 !ghosts=race5
+64575 !window-dump=serial_gaps
+69777 !wait-finish|out
+69778 !ghosts=goal5
+70843 A
+70853
+71043 START
+71053
+71143 A
+71153
+71243 START A
+71253
+71643 A
+71653
+71793 UP
+71803
+71893 A
+71903
+72043 LEFT
+72053
+72093 A
+72103
+72126 !wait-scene=SMD_SEL_MODE
+72186 !unlocks=end
+72426 !end

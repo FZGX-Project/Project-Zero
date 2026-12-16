@@ -1,0 +1,76 @@
+# Grand Prix, Ruby cup, novice class: boot_to_title.txt, then title -> START -> GRAND PRIX -> NOVICE -> RUBY CUP ->
+# machine (Blue Falcon) -> cup intro -> course (MUTE CITY Twist Road) -> machine settings (balance graph) -> course
+# intro -> race against 29 computer rivals (GO about frame 6027). Player 1 holds A from the start grid on;
+# "!autopilot" (src/app/dev_commands.c: the original's debug keys, with the port's return-only mode on the final
+# straight, car.h CAR_DEBUG_KEYS_RETURN_ONLY) lets the computer drive his machine through the three laps and gives it
+# back on the final straight, where player 1 crosses the line holding A (FINISH expected at frame 11194; the frames
+# after it count from the finish, src/app/input_script.h). Then: the "time" result (lap times, top 6) -> A -> race
+# result (30 racers) -> A -> total ranking (points) -> A -> menu "Proceed to Next" -> A -> course (CASINO PALACE Split
+# Oval) -> machine settings -> course intro -> the second race (GO expected at frame 19377; the computer drives) ->
+# "!car" after 1200 frames of it -> "!end".
+# Checks ("# expect:"): the first race (Ruby cup race 1, Twist Road) started, player 1 finished it (any place of 30),
+# its result came, the second race's countdown (Ruby cup race 2, Split Oval) and start came, and the script ran to its
+# end with the machine racing in the second race.
+# Run: fzgx --headless --virtual-time --frames 22000 (about 45 s headless; ctest "scenario_grand_prix").
+# expect: race: start: Grand Prix (kind 1), Ruby Cup race 1, course 1
+# expect-regex: race: P1 finished: Blue Falcon \(machine 6\), place [0-9]+ of 30
+# expect: race: state SMD_GAME_RACE_RESULT (was SMD_GAME_RACE)
+# expect: Grand Prix (kind 1), Ruby Cup race 2, course 16
+# expect-regex: car race-2: speed [1-9][0-9][0-9]+\.[0-9] lap 0
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select (cursor on GRAND PRIX) -> difficulty popup (cursor on NOVICE) -> cup (cursor on RUBY CUP)
+2100 START
+2110
+2400 A
+2410
+2650 A
+2660
+2900 A
+2910
+# machine select (cursor on Blue Falcon) -> cup intro -> course screen
+3200 A
+3210
+3950 A
+3960
+# machine settings (balance graph) -> course intro -> start grid, countdown (about frame 6000-6180): accelerate
+4650 A
+4660
+5900 A
+5910 !autopilot
+# FINISH (expected at frame 11194; the frames below count from it)
+11194 !wait-finish
+# the time result (from about frame 13300) -> race result -> total ranking -> menu: Proceed to Next
+13900
+14100 A
+14110
+14500 A
+14510
+14900 A
+14910
+16500 A
+16510
+# second race: course screen (about frame 17000) -> machine settings -> course intro -> race (computer drives)
+17300 A
+17310
+18000 A
+18010
+19100 A
+# GO of the second race (expected at frame 19377): the computer drives ("!autopilot" goes on)
+19377 !wait-race
+20577 !car=race-2
+20600 !end

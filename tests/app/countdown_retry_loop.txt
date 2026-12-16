@@ -1,0 +1,84 @@
+# Four race starts in a row (docs/PROBLEMS.md P-921; ctest app_gl_countdown_memory,
+# tests/app/check_gl_countdown_memory.cmake): boot -> title -> TIME ATTACK -> Twist Road -> Blue Falcon -> the race
+# starts (frame 4194, "!wait-race" moves with it), then three times: START (pause) -> DOWN -> A (Retry) -> LEFT -> A
+# (YES) -> the countdown again -> "!wait-race". Each race start runs the gate panel's picture decoder (bg_common.c),
+# which starts a game thread for every frame of the race start's 420-frame sequence (the countdown and the first frames
+# after GO).
+# Run: fzgx --virtual-time --frames 7600 --input tests/app/countdown_retry_loop.txt (the test: OpenGL in a never-shown
+#      window, --mem-log)
+# expect: race: start: Time Attack (kind 2), course 1 "Twist Road"
+# expect: script: end
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+2100 START
+2110
+2400 RIGHT
+2410
+2440 RIGHT
+2450
+2500 A
+2510
+2650 A
+2660
+2800 A
+2810
+3050 A
+3060
+3200 A
+3210
+3350 A
+3360
+3500 A
+3510
+3650 A
+3660
+4194 !wait-race
+4284 START
+4294
+4344 DOWN
+4354
+4394 A
+4404
+4444 LEFT
+4454
+4494 A
+4504 A
+4514
+4907 !wait-race
+4997 START
+5007
+5057 DOWN
+5067
+5107 A
+5117
+5157 LEFT
+5167
+5207 A
+5217 A
+5227
+5620 !wait-race
+5710 START
+5720
+5770 DOWN
+5780
+5820 A
+5830
+5870 LEFT
+5880
+5920 A
+5930 A
+5940
+6333 !wait-race
+6453 !end

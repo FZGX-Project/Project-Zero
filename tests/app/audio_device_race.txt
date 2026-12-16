@@ -1,0 +1,63 @@
+# A sound card chosen by its name unplugged and plugged in again in the middle of a race (docs/AUDIO.md "The sound
+# card"; ctest app_audio_device_follow, tests/app/check_audio_device.cmake): tests/app/ingame_menu_race.txt's time
+# attack race (boot_to_title.txt, then title -> TIME ATTACK -> RUBY CUP -> CASINO PALACE Split Oval -> Blue Falcon, the
+# computer driving player 1) in a window that is never shown, on SDL's silent dummy sound driver, whose one playback
+# device is chosen by its name in settings.ini. The lines marked "# DEVICE-n" and "# MENU-n" only print the
+# controllers ("!pad"): check_audio_device.cmake makes its two runs' scripts from this one by adding commands there -
+# the device "unplugged" and "plugged in" again ("!audio-device=gone" / "back") and the in-game menu's Audio page after
+# each ("!menu=FILE", a UI script that checks the page's line under Output device) in one run, the same menus without
+# the device commands in the other - so both play the same frames.
+# Run: FZGX_HIDDEN_WINDOW=1 SDL_AUDIO_DRIVER=dummy fzgx --virtual-time --frames 5100 --input <the made script>
+# expect: race: start: Time Attack (kind 2), course 16
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select -> TIME ATTACK (popup: TIME ATTACK) -> RUBY CUP -> course: RIGHT -> Split Oval
+2100 START
+2110
+2400 RIGHT
+2410
+2440 RIGHT
+2450
+2500 A
+2510
+2650 A
+2660
+2800 A
+2810
+2950 RIGHT
+2960
+3050 A
+3060
+# machine select, machine settings (the extra presses fall on screen transitions)
+3200 A
+3210
+3350 A
+3360
+3500 A
+3510
+3650 A
+3660
+# course intro, countdown (about frame 3960-4140), race: accelerate; the computer drives player 1's machine
+3800 A
+3810 !autopilot
+# the race runs: the device goes (4400), the menu shows the Audio page (4420), the device comes back (4600), the menu
+# again (4620)
+4400 !pad=d1 # DEVICE-1
+4420 !pad=m1 # MENU-1
+4600 !pad=d2 # DEVICE-2
+4620 !pad=m2 # MENU-2
+5000 !end

@@ -1,0 +1,236 @@
+# The Master-class ending of an AX machine, Bunny Flash (machine 37; 0.8.0, docs/STATUS.md "Checklist (phase 6)"
+# EN-02: the branch "machines 31-40 keep their number -> movie No. 37 LIL" of interview.c interview_movie_number), with
+# the machine bought in the F-ZERO shop instead of "!unlock-all" (which sets every ending movie's bit, so the bit this
+# cup gives would prove nothing). boot_to_title.txt, then title -> START -> mode select, "!unlock-master-class" (the
+# Master class, nothing else) -> DOWN DOWN: CUSTOMIZE -> RIGHT RIGHT: F-ZERO SHOP -> ITEMS ("There is no item") -> B,
+# UP UP: MACHINE -> the shop's button codes 0 (the AX machines) and 1 (Dark Schneider) of shop_codes.txt ->
+# "!tickets=500" -> DOWN x3, RIGHT x5: DARK SCHNEIDER, DOWN: BUNNY FLASH -> A: bought -> B, B (the game data is saved),
+# B -> mode select -> UP UP: GRAND PRIX -> DOWN x3: MASTER -> RUBY CUP -> the machine select of this game data (only
+# the four first machines and the bought one can be taken): DOWN x3, RIGHT x5 -> Bunny Flash. How player 1 wins:
+# "!autopilot" (the computer drives his machine at the class's level), "!pilot-resume" (the pilot steers him over the
+# line), "!rivals-weak=1" (the rivals have at most 1 energy; the ranking, the points and the rewards stay the game's
+# own); A pulsed 20 frames of every 300 through the menus until the winner ceremony. From the ceremony on no A
+# (gp_ending_captures.txt) but one, on the interview's first question once its menu waits (question 13 of the Ruby
+# cup's Master row, interview.c: "!interviews" bit 12 of pilot 37). Then the reporter's photo (the sixth), the movie
+# mode: the champion's picture BMP37, movie/ending/LIL.sfd (only START skips it), the staff roll with the six photos on
+# CAP01..CAP06 ("!captures"), the notices (A pulsed), the title.
+# Checks: POST_CHECK tests/scenarios/check_rewards.py check --won (the cup's courses and class at every race start,
+# the points, the rewards from the progress before the cup - among them his ending movie's bit, bit 37 of "movies" -,
+# LIL.sfd played to its end); the lines below.
+# expect: progress after-codes: pilots avail 000001ffffffffff unlocked 0000000000000074 new 000001ffc0000000 | parts avail bdeeafbffbbdf6fd 00000000000005bf unlocked 0020000400000200 0000000000000000 new 9dcc8f9afba594fd 0000000000000596 | ax 00000000 ax_avail 00000000 | rewards 00000000 bgm 00000000 | tickets 0
+# expect: progress bought: pilots avail 000001ffffffffff unlocked 0000002000000074 new 000001dfc0000000 | parts avail bdeeafbffbbdf6fd 00000000000005bf unlocked 0020000400000200 0000000000000000 new 9dcc8f9afba594fd 0000000000000596 | ax 00000000 ax_avail 00000000 | rewards 00000000 bgm 00000000 | tickets 480
+# expect-regex: unlocks before: .* movies 00000000000 \|
+# expect: P1 Bunny Flash (machine 37): place 1 of 30, lap 1 of 3, race timer 0'00"000, speed 0.0 km/h, energy 100.0
+# expect: script: scene=MD_WINNING
+# expect: script: scene=SMD_INT_INTERVIEW
+# expect: interviews end: 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 1000 0000 0000 0000
+# expect: captures: count 6
+# expect-regex: Sofdec: movie movie/ending/LIL\.sfd started
+# expect: script: scene=MD_TITLE
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> START -> mode select: the Master class open; DOWN DOWN: CUSTOMIZE -> RIGHT RIGHT: F-ZERO SHOP
+2100 START
+2110
+2300 !unlock-master-class !progress=fresh
+2400 DOWN
+2410
+2440 DOWN
+2450
+2500 A
+2510
+2900 RIGHT
+2910
+2950 RIGHT
+2960
+3000 A
+3010
+# the shop top: ITEMS ("There is no item") -> B, UP UP: MACHINE (as shop_codes.txt)
+3520 DOWN
+3530
+3560 DOWN
+3570
+3600 A
+3610
+3950 B
+3970
+4250 UP
+4260
+4290 UP
+4300
+# code 0 (ax-machines, controller 1): X Y LEFT RIGHT Z Z RIGHT LEFT Y X Z Z Y Y RIGHT RIGHT RIGHT
+4330 X
+4340
+4350 Y
+4360
+4370 LEFT
+4380
+4390 RIGHT
+4400
+4410 Z
+4420
+4430 Z
+4440
+4450 RIGHT
+4460
+4470 LEFT
+4480
+4490 Y
+4500
+4510 X
+4520
+4530 Z
+4540
+4550 Z
+4560
+4570 Y
+4580
+4590 Y
+4600
+4610 RIGHT
+4620
+4630 RIGHT
+4640
+4650 RIGHT
+4660
+4670
+# code 1 (dark-schneider, controller 1): Z Z Z X X X X Y Y LEFT LEFT RIGHT RIGHT RIGHT Y Y
+4840 Z
+4850
+4860 Z
+4870
+4880 Z
+4890
+4900 X
+4910
+4920 X
+4930
+4940 X
+4950
+4960 X
+4970
+4980 Y
+4990
+5000 Y
+5010
+5020 LEFT
+5030
+5040 LEFT
+5050
+5060 RIGHT
+5070
+5080 RIGHT
+5090
+5100 RIGHT
+5110
+5120 Y
+5130
+5140 Y
+5150
+5160
+5310 !progress=after-codes
+# 500 tickets; MACHINE: DOWN x3, RIGHT x5: DARK SCHNEIDER -> DOWN: BUNNY FLASH -> A: bought
+5330 !tickets=500
+5350 A
+5360
+5650 DOWN
+5660
+5690 DOWN
+5700
+5730 DOWN
+5740
+5770 RIGHT
+5780
+5810 RIGHT
+5820
+5850 RIGHT
+5860
+5890 RIGHT
+5900
+5930 RIGHT
+5940
+6030 DOWN
+6040
+6090 A
+6100
+6350 !progress=bought
+# B: the shop top -> B: the game data is saved -> customize menu -> B: mode select
+6450 B
+6460
+6750 B
+6760
+7170 B
+7180
+# back at the mode select (cursor on CUSTOMIZE): UP UP: GRAND PRIX; the progress before the cup
+7191 !wait-scene=SMD_SEL_MODE
+7391 UP
+7401
+7431 UP
+7441
+7471 !unlocks=before !progress=before !interviews=before
+# GRAND PRIX -> the class popup: DOWN x3: MASTER -> the cup (cursor on RUBY CUP) -> A
+7571 A
+7581
+7621 DOWN
+7631
+7661 DOWN
+7671
+7701 DOWN
+7711
+7821 A
+7831
+8071 A
+8081
+# machine select (cursor on Blue Falcon): DOWN DOWN DOWN RIGHT RIGHT RIGHT RIGHT RIGHT -> Bunny Flash; the drivers
+8431 DOWN
+8441
+8471 DOWN
+8481
+8511 DOWN
+8521
+8551 RIGHT
+8561
+8591 RIGHT
+8601
+8631 RIGHT
+8641
+8671 RIGHT
+8681
+8711 RIGHT
+8721
+8951 A
+8961
+8961 !autopilot !pilot-resume !rivals-weak=1
+9671 A
+9681
+10371 A:20/300
+# the cup won: the winner ceremony; from here on no A; the cup results
+59304 !wait-scene=MD_WINNING
+59305
+59305 !results=end
+# the interview: A on the first question once the menu waits
+64467 !wait-scene=SMD_INT_INTERVIEW
+66267 A
+66277
+66854 !wait-capture=6
+68090 !wait-scene=MD_MOVIE !captures
+78818 !wait-scene=SMD_INT_MENU
+78918 A:20/300
+79028 !wait-scene=MD_TITLE
+79029
+79029 !unlocks=end !progress=end !interviews=end
+79048 !end

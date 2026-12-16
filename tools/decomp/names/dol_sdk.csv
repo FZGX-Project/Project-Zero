@@ -1,0 +1,54 @@
+address,name,evidence
+0x80031FF4,GXSaveCPUFifo,wrapper of __GXSaveCPUFifoAux
+0x80032360,GXGetCPUFifo,returns CPU fifo pointer global (after GXGetFifoPtrs)
+0x80032368,GXGetGPFifo,returns GP fifo pointer global
+0x80033E7C,GXResetWriteGatherPipe,waits PPCMfwpar bit then PPCMtwpar(0x0C008000)
+0x8003401C,GXSetDrawSync,BP 0x48/0x47 token writes then fifo flush
+0x8003432C,GXPeekARGB,reads EFB at 0xC8000000|y<<12|x<<2
+0x80034444,GXSetDrawSyncCallback?,swaps a callback global under interrupt disable (token or draw-done; confirm via handler)
+0x800347EC,GXSetPointSize,lpSize bits 8-15 and 19-21
+0x80035420,GXInitLightSpot,cutoff 0..90 then cosf(pi*cutoff/180) and 7-way switch on spot function
+0x80035680,GXInitLightPos,stores x/y/z at light+0x28
+0x800356AC,GXInitLightColor,stores color at light+0xC
+0x8003591C,GXSetNumChans,XF 0x1009
+0x80036058,GXInitTexObjData,image pointer >>5 into texobj+0xC
+0x80036070,GXGetTexObjAll,returns ptr/size/format/wrap/mip
+0x800360D8,GXGetTexObjData,image pointer from texobj+0xC
+0x80036104,GXGetTexObjFmt,texobj+0x14
+0x800370E4,GXSetTevAlphaIn,3-bit a/b/c/d fields of the alpha combiner
+0x80037190,GXSetTevAlphaOp,op/bias/scale/clamp/out of the alpha combiner
+0x800372E0,GXSetTevKColor,BP 0xE0+2n/0xE1+2n with konst bit
+0x80088624,cosf,MSL (called by GXInitLightSpot with pi*x/180)
+0x80037B94,GXSetAlphaUpdate,cmode0 bit 4
+0x80037D14,GXSetDither,cmode0 bit 2
+0x80037E30,GXDrawCylinder?,GXDraw.c primitive generator (confirm with callers)
+0x800384FC,GXDrawSphere?,GXDraw.c primitive generator taking two u8 (confirm)
+0x8003887C,GXBeginDisplayList,saves gx state (0x4f8 bytes) and points the fifo at the list
+0x80038944,GXEndDisplayList,restores the CPU fifo and gx state
+0x80038B3C,GXSetProjectionv,7 floats into gx+0x420 and XF 0x1020
+0x80038BFC,GXGetProjectionv,reads gx+0x420
+0x80038F10,GXGetViewportv,reads 6 floats at gx+0x43c
+0x80038FD8,GXGetScissor,scissor registers minus 342
+0x80039AFC,GXClearGPMetric,CP reg 2 = 4
+0x8000B334,OSAllocFromArenaLo,aligns and bumps __OSArenaLo
+0x8000B360,OSAllocFromArenaHi,aligns and lowers __OSArenaHi
+0x8000CEBC,OSInitFont,reads the IPL ROM font (SJIS 0x1AFF00 size 0x4D000)
+0x8000D1F0,OSGetFontTexture,5 args string/image/x/y/width; returns next char
+0x8000DD68,OSSetStringTable,stores 0x800030D0
+0x8000E794,OSGetPhysicalMemSize,reads 0x80000028
+0x8000E7A0,OSGetConsoleSimulatedMemSize,reads 0x800000F0
+0x8000EE50,OSSetSaveRegion,stores start/end globals
+0x8000F5F0,OSGetResetSwitchState,wrapper of OSGetResetButtonState
+0x80013428,SIResetSteeringAsync?,per-channel steering-wheel state (0x28 stride) with default callback; SI steering library
+0x800137C4,SIReadSteering?,steering library read (chan, status)
+0x80013994,SISetSteeringCallback?,swaps a global callback and (un)registers an SI polling handler
+0x800139E8,SIControlSteering?,(chan, control & 0x600, level clamped -128..127)
+0x80015B78,PSMTXQuat,paired-single quaternion -> matrix (fres of norm)
+0x80015C1C,C_MTXLightFrustum,9 float args
+0x80015CB0,C_MTXLightPerspective,fovy/aspect + scale/trans
+0x80015D7C,C_MTXLightOrtho,8 float args
+0x800175C0,DVDReadPrio,bounds check against fileInfo->length then synchronous read
+0x80019C48,DVDGetCurrentDiskID,returns 0x80000000
+0x8001A7D0,VISetPreRetraceCallback?,swaps a VI callback global (pre or post; confirm in the retrace handler)
+0x8001BE6C,VIGetRetraceCount,returns the retrace counter
+0x8001D32C,PADControlAllMotors,loops over 4 channels with an array of commands

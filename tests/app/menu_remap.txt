@@ -1,0 +1,21 @@
+# In-game menu UI script (check_ingame_menu.cmake, run by "!menu=menu_remap.txt" in the middle of a race): controller
+# 1's A gets the key J (its first key was X), the edge smoothing becomes supersampling 4x and the post-process smoothing
+# SMAA (Graphics page; docs/RENDERER.md "Anti-aliasing": the Vulkan worker makes their pipelines while the game is
+# paused, and the menu waits for them before the game goes on), and the menu closes; the controller layer reads
+# input.ini again. (Not in menu_scale.txt: tools/render/vk_guard.py plays that one, and its pictures must stay as
+# recorded.)
+page graphics
+click graphics.edge_smoothing
+click graphics.edge_smoothing.5
+click graphics.post_smoothing
+click graphics.post_smoothing.2
+page controls
+click controls.a.key
+expect-capturing 1
+key J
+expect-capturing 0
+save
+expect-file input.ini a.key = J
+expect-file settings.ini edge_smoothing = ssaa4
+expect-file settings.ini post_smoothing = smaa
+close

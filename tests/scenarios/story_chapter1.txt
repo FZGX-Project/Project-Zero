@@ -1,0 +1,82 @@
+# Story mode, chapter 1: boot_to_title.txt, then title -> START -> mode select: DOWN, RIGHT to STORY -> the chapter
+# select (Prologue "Black Shadow's Disgrace") -> A: the prologue movie (movie/story00.sfd, 70 s: MPEG-1 video and ADX
+# audio of the native Sofdec player, src/port/cri/mwsfd.cpp) -> the chapter select again, now at "Chapter 1 Captain
+# Falcon Trains" (NEW!) -> A: its intro movie (movie/story01A.sfd, 50 s) -> "MISSION 1: Get all the capsules on the
+# track and finish within 80 seconds!" -> A: machine settings (Blue Falcon) -> A: course intro (the green preview)
+# -> the mission on MUTE CITY (capsule counter 00/25, the remaining time in big digits; GO about frame 15425).
+# Player 1 holds A and never steers: three capsules on the first straight, then the walls of the first curves take
+# all the energy and the machine blows up (about frame 17490) -> MISSION FAILED (about frame 17610), menu (Retry,
+# Settings, Quit) -> Quit -> "Quitting this scenario. Is this OK?" -> LEFT: YES -> the chapter select (about frame
+# 18200) -> B -> mode select (about frame 18730).
+# The frames after a "!wait-..." line count from that event (src/app/input_script.h): GO, the machine destroyed
+# ("!wait-out"), MISSION FAILED, the chapter select, the mode select; the run ends with "!end".
+# Checks ("# expect:"): both movies played and the mission screen came, the story race on chapter 1's course started,
+# player 1's machine destroyed, the failed result, back in the chapter select, the mode select and the script's end.
+# Run: fzgx --headless --virtual-time --frames 21000 (ctest "scenario_story_chapter1", about 20 s headless).
+# expect-regex: scene: MD_MOVIE / SMD_MOVIE_MPEG \(was MD_STORY / SMD_STORY_SEL_SCN\).*scene: MD_MOVIE / SMD_MOVIE_MPEG \(was MD_STORY / SMD_STORY_SEL_SCN\)
+# expect: scene: MD_STORY / SMD_STORY_MISSION (was MD_MOVIE / SMD_MOVIE_MPEG)
+# expect-regex: race: start: Story \(kind 5\), course 37 .*, 3 laps, 1 player\(s\), 1 machines
+# expect: race: P1 out of the race: Blue Falcon (machine 6), lap 1
+# expect: race: state SMD_GAME_FAIL_RESULT (was SMD_GAME_RACE)
+# expect: scene: MD_STORY / SMD_STORY_SEL_SCN (was MD_STORY / SMD_STORY_RACE)
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select (cursor on GRAND PRIX): DOWN, RIGHT: STORY -> the chapter select (Prologue)
+2100 START
+2110
+2400 DOWN
+2410
+2450 RIGHT
+2460
+2500 A
+2510
+# the prologue movie (about frame 2960-7160), then the chapter select at Chapter 1 -> its intro movie (about frame
+# 7900-10900) -> the mission screen -> machine settings
+2900 A
+2910
+7700 A
+7710
+12100 A
+12110
+14550 A
+14560
+# course intro (A held from here on), the mission (GO expected at frame 15425): accelerate without steering until the
+# machine is destroyed (expected at frame 17490)
+15300 A
+15425 !wait-race
+17490 !wait-out
+17590
+# MISSION FAILED (expected at frame 17612), menu (Retry, Settings, Quit): DOWN DOWN to Quit -> "Quitting this
+# scenario. Is this OK?" (cursor on NO) -> LEFT: YES -> the chapter select (Chapter 1; expected at frame 18196)
+# -> B -> mode select
+17612 !wait-scene=SMD_GAME_FAIL_RESULT
+17862 DOWN
+17872
+17912 DOWN
+17922
+17962 A
+17972
+18112 LEFT
+18122
+18162 A
+18172
+18196 !wait-scene=SMD_STORY_SEL_SCN
+18696 B
+18706
+18729 !wait-scene=SMD_SEL_MODE
+18829 !end

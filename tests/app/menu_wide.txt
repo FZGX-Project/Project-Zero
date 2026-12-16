@@ -1,0 +1,12 @@
+# In-game menu UI script (tests/app/ingame_menu_wide.txt, "!menu=menu_wide.txt" at the title): on the Graphics page
+# the aspect ratio 21:9 (the game's own Wide Screen option is switched on at the game's next frame where it may switch
+# it) and the race HUD at the screen's edges; saved; closed.
+page graphics
+click graphics.aspect
+click graphics.aspect.2
+click graphics.hud.edges
+dump menu_wide_graphics
+save
+expect-file settings.ini aspect_ratio = 21:9
+expect-file settings.ini hud_position = edges
+close

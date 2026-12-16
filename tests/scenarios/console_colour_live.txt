@@ -1,0 +1,64 @@
+# Console colours switched during a race (docs/RENDERER.md "Console colours"; ctests scenario_console_colour_live, _gl,
+# tests/scenarios/check_console_colour.cmake): post_smoothing.txt (practice on SAND OCEAN Lateral Shift) with
+# "!console-colour=on" at frame 5045 and "=off" at 5095 (5 frames away from the dumped frames 5000, 5010, ...), as the
+# in-game menu switches it, and "!expect-console-colour" checking what the renderer runs. check_console_colour.cmake:
+# the race pictures dumped while on have every channel of every pixel on the 64 six-bit values and differ from those of
+# post_smoothing.txt's run, those before and after it are the same; the game does not notice (cards, sound); a second
+# run gives the same pictures (the dither is fixed).
+# expect: race: start: Practice (kind 3), course 25
+# expect: race: state SMD_GAME_RACE (was SMD_GAME_RACE_START)
+# expect-regex: car running: speed [1-9][0-9]+\.[0-9] lap 0
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select: unlock everything, DOWN to PRACTICE -> cup: three times RIGHT to DIAMOND CUP -> course
+2100 START
+2110
+2300 !unlock-all
+2400 DOWN
+2410
+2450 A
+2460
+2750 RIGHT
+2760
+2790 RIGHT
+2800
+2830 RIGHT
+2840
+2900 A
+2910
+# course select (cursor on COSMO TERMINAL Trident): RIGHT -> SAND OCEAN Lateral Shift
+3100 RIGHT
+3110
+3150 A
+3160
+# machine select (Blue Falcon) -> machine settings -> practice options (cursor on OK)
+3300 A
+3310
+3450 A
+3460
+3600 A
+3610
+# course intro -> countdown -> race: accelerate
+3800 A
+# GO (expected at frame 5023): the machine runs; console colours on, then off again
+5023 !wait-race
+5045 !console-colour=on
+5046 !expect-console-colour=on
+5093 !car=running
+5095 !console-colour=off
+5096 !expect-console-colour=off
+5130 !end

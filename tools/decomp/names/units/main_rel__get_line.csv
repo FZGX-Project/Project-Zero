@@ -1,0 +1,7 @@
+module,symbol,name
+main_rel,fn_1_106EB0,get_line_record
+main_rel,fn_1_1071C0,get_line_release
+main_rel,fn_1_1071E8,get_line_calc_point
+main_rel,fn_1_10780C,get_line_get_frame
+main_rel,lbl_1_bss_86EC0,s_get_line
+main_rel,lbl_1_data_3F428,s_get_line_unk_3F428

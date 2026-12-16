@@ -1,0 +1,220 @@
+# Story mode: the pause, a mission failed and retried, a chapter bought in the shop (0.8.0 story tests, docs/STATUS.md
+# "Checklist (phase 6)" ST-14). boot_to_title.txt on a new game data, then at the mode select "!story-unlock=0-1"
+# (chapter 1 playable; no "!unlock-all"); STORY -> the chapter select (Prologue) -> RIGHT: Chapter 1 -> A -> the intro
+# movie (START skips it) -> the mission screen -> A: machine settings -> A: course intro -> the mission (MUTE CITY,
+# three laps, the capsules) with A held. The story pause (game.c game_menu_open: Continue, Retry, Mission Display,
+# Settings, Quit): START -> DOWN: Retry -> "Starting race over. Is this OK?" (cursor on NO) -> LEFT, A: YES -> the race
+# starts again from the grid; START -> DOWN x3: Settings -> "Entering Settings screen. Is this OK?" -> YES -> machine
+# settings (the race state SMD_GAME_CUSTOMIZE) -> A -> the race starts again; from that GO the development pilot drives
+# ("!pilot", src/app/dev_pilot.c) and collects every capsule -> MISSION CLEAR -> "You acquired 15 Tickets." -> A ->
+# "Chapter 2 Goroh: The Vengeful Samurai has arrived." -> A -> the chapter's movie -> the chapter select -> B -> mode
+# select -> DOWN, LEFT: CUSTOMIZE -> RIGHT RIGHT: F-ZERO SHOP (15 tickets) -> DOWN DOWN: ITEMS -> "NEW Story Chapter 2
+# Goroh: The Vengeful Samurai" for 20 tickets -> A: refused (15 tickets: nothing changes, "!unlocks=refused") ->
+# "!tickets=40" -> A: bought (20 tickets left; chapter 2 playable, no longer new) -> B (held): the shop -> B: customize
+# menu (the game data is saved) -> B: mode select -> UP, RIGHT: STORY -> the chapter select (Prologue) -> RIGHT RIGHT:
+# Chapter 2 -> A (only Normal) -> the intro movie (START skips it) -> the mission screen -> A -> A -> the mission (the
+# canyon road against Goroh) with A held, no steering: player 1 falls off the road -> MISSION FAILED -> the menu (Retry,
+# Settings, Quit; after the race the items act at once, game.c game_menu_handle: no question) -> A: Retry -> the race
+# starts again from the grid -> START -> DOWN x4: Quit -> "Quitting this scenario. Is this OK?" -> LEFT, A: YES -> the
+# chapter select -> B -> mode select. The frames after a "!wait-..." line count from that event
+# (src/app/input_script.h).
+# Checks: the progress at the start, after the clear (the rules: check_rewards.py story-expect), after the refused
+# purchase (unchanged), after the purchase (chapter 2 unlocked and not new, 20 tickets less) and at the end (exact
+# lines); both restarts of chapter 1 (the race left, the countdown again: after Retry from the race, after Settings from
+# SMD_GAME_CUSTOMIZE); the clear and its after movie played to its end; chapter 2's race, MISSION FAILED, the restart
+# from the failed result, the race left by Quit; back in the chapter select, the mode select, the script's end and the
+# saved game data (EXPECT_FILE). Long group (tests/cmake/v080_story.cmake).
+# expect: unlocks before: cups 00 00 00 00 diamond 0 master 0 | story unlocked c000 0000 0000 cleared 0000 0000 0000 available 0000 new 0000 | movies 00000000000 | staff 000000000000000000000000000000000000000000000000000000000000 | parts avail 2022202500186200 0000000000000029 | pilots avail 000000003fffff8b | ax 00000000 ax_avail 00000000 | rewards 00000000 | tickets 0
+# expect: race: P1 did not finish: Blue Falcon (machine 6), lap 1 of 3, no finish time
+# expect: race: state SMD_GAME_RACE_START (was SMD_GAME_RACE): Story (kind 5), course 37
+# expect: race: state SMD_GAME_CUSTOMIZE (was SMD_GAME_RACE)
+# expect: race: state SMD_GAME_RACE_START (was SMD_GAME_CUSTOMIZE): Story (kind 5), course 37
+# expect: race: P1 finished: Blue Falcon (machine 6), place 1 of 1
+# expect: race: state SMD_GAME_RACE_RESULT (was SMD_GAME_RACE)
+# expect-regex: Sofdec: movie movie/story01B[.]sfd (ended [(]750 frames[)]|stopped at frame 749 of 750)
+# expect: unlocks cleared: cups 00 00 00 00 diamond 0 master 0 | story unlocked c000 4000 0000 cleared 4000 0000 0000 available 2000 new 2000 | movies 00000000000 | staff 000000000000000000000000000000000000000000000000000000000000 | parts avail 2022202500186200 0000000000000029 | pilots avail 000000003fffff8b | ax 00000000 ax_avail 00000000 | rewards 00000000 | tickets 15
+# expect: unlocks refused: cups 00 00 00 00 diamond 0 master 0 | story unlocked c000 4000 0000 cleared 4000 0000 0000 available 2000 new 2000 | movies 00000000000 | staff 000000000000000000000000000000000000000000000000000000000000 | parts avail 2022202500186200 0000000000000029 | pilots avail 000000003fffff8b | ax 00000000 ax_avail 00000000 | rewards 00000000 | tickets 15
+# expect: unlocks bought: cups 00 00 00 00 diamond 0 master 0 | story unlocked e000 4000 0000 cleared 4000 0000 0000 available 2000 new 0000 | movies 00000000000 | staff 000000000000000000000000000000000000000000000000000000000000 | parts avail 2022202500186200 0000000000000029 | pilots avail 000000003fffff8b | ax 00000000 ax_avail 00000000 | rewards 00000000 | tickets 20
+# expect: scene: MD_CUSTOMIZE / SMD_CUST_ITEM_SHOP (was MD_CUSTOMIZE / SMD_CUST_SHOP_TOP)
+# expect-regex: race: start: Story \(kind 5\), course 38 .*, 1 laps, 1 player\(s\), 2 machines
+# expect: race: P1 out of the race: Blue Falcon (machine 6), lap 1
+# expect: race: state SMD_GAME_FAIL_RESULT (was SMD_GAME_RACE)
+# expect: race: state SMD_GAME_RACE_START (was SMD_GAME_FAIL_RESULT): Story (kind 5), course 38
+# expect: race: P1 did not finish: Blue Falcon (machine 6), lap 1 of 1, no finish time
+# expect: unlocks end: cups 00 00 00 00 diamond 0 master 0 | story unlocked e000 4000 0000 cleared 4000 0000 0000 available 2000 new 0000 | movies 00000000000 | staff 000000000000000000000000000000000000000000000000000000000000 | parts avail 2022202500186200 0000000000000029 | pilots avail 000000003fffff8b | ax 00000000 ax_avail 00000000 | rewards 00000000 | tickets 20
+# expect: scene: MD_STORY / SMD_STORY_SEL_SCN (was MD_STORY / SMD_STORY_RACE)
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+# boot_to_title.txt: logo -> memory card: no game data, create it -> name entry "A" -> title
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> START -> mode select: the start state, DOWN, RIGHT: STORY -> A: the chapter select (Prologue)
+2100 START
+2110
+2300 !story-unlock=0-1 !unlocks=before
+2400 DOWN
+2410
+2450 RIGHT
+2460
+2500 A
+2510
+# RIGHT: Chapter 1 -> A (only Normal) -> the intro movie -> START skips it -> the mission screen -> A: machine
+# settings -> A: course intro -> A held into the race
+2900 RIGHT
+2910
+3000 A
+3010
+3034 !wait-scene=SMD_MOVIE_MPEG
+3094 START
+3104
+3104 !wait-scene=SMD_STORY_MISSION
+3604 A
+3614
+4304 A
+4314
+5004 A
+5179 !wait-race
+# the pause -> DOWN: Retry -> A -> "Starting race over. Is this OK?" -> LEFT, A: YES (A held on)
+5379 START
+5389
+5439 DOWN
+5449
+5489 A
+5499
+5549 LEFT
+5559
+5599 A
+5609 A
+6022 !wait-race !car=restart1
+# the race again (GO expected at frame 6022): the pause -> DOWN x3: Settings -> A -> LEFT, A: YES -> machine
+# settings -> A
+6222 START
+6232
+6282 DOWN
+6292
+6332 DOWN
+6342
+6382 DOWN
+6392
+6432 A
+6442
+6492 LEFT
+6502
+6542 A
+6552
+7022 A
+# the race again: the development pilot drives from GO
+7559 !wait-race !pilot !car=restart2
+# MISSION CLEAR: two notices (15 tickets, chapter 2 on sale), one A each; then the movie, no press
+12174 !wait-scene=SMD_GAME_RACE_RESULT !pilot-off
+12175
+12274 A
+12284
+12334 A
+12344
+12353 !wait-scene=SMD_MOVIE_MPEG
+13856 !wait-scene=SMD_STORY_SEL_SCN
+13906 !unlocks=cleared
+14056 B
+14066
+14089 !wait-scene=SMD_SEL_MODE
+# mode select (cursor on STORY) -> DOWN, LEFT: CUSTOMIZE -> RIGHT RIGHT: F-ZERO SHOP -> DOWN DOWN: ITEMS ->
+# chapter 2 for 20 tickets: A with 15 tickets (refused), "!tickets=40", A (bought) -> B held -> B -> B
+14389 DOWN
+14399
+14439 LEFT
+14449
+14489 A
+14499
+14889 RIGHT
+14899
+14939 RIGHT
+14949
+14989 A
+14999
+15789 DOWN
+15799
+15889 DOWN
+15899
+15989 A
+15999
+16589 A
+16599
+16889 !unlocks=refused !tickets=40
+17089 A
+17099
+17389 !unlocks=bought
+17589 B
+17689
+19089 B
+19099
+19589 B
+19599
+19610 !wait-scene=SMD_SEL_MODE
+# mode select (cursor on CUSTOMIZE) -> UP, RIGHT: STORY -> the chapter select (Prologue) -> RIGHT RIGHT:
+# Chapter 2 -> A (only Normal) -> the intro movie -> START -> the mission screen -> A -> A -> A held, no steering
+19910 UP
+19920
+19960 RIGHT
+19970
+20010 A
+20020
+20410 RIGHT
+20420
+20460 RIGHT
+20470
+20570 A
+20580
+20604 !wait-scene=SMD_MOVIE_MPEG
+20664 START
+20674
+20674 !wait-scene=SMD_STORY_MISSION
+21174 A
+21184
+21874 A
+21884
+22574 A
+22749 !wait-race !car=ch2go
+# player 1 falls off the road: MISSION FAILED -> the menu (cursor on Retry) -> A: the race again at once
+23637 !wait-scene=SMD_GAME_FAIL_RESULT !car=fail1
+23638
+23888 A
+23898 A
+24311 !wait-race !car=retry
+# the race again (GO expected at frame 24311): the pause -> DOWN x4: Quit -> A -> "Quitting this scenario.
+# Is this OK?" -> LEFT, A: YES -> the chapter select: the progress, B -> mode select
+24511 START
+24521
+24571 DOWN
+24581
+24621 DOWN
+24631
+24671 DOWN
+24681
+24721 DOWN
+24731
+24771 A
+24781
+24831 LEFT
+24841
+24881 A
+24891
+24915 !wait-scene=SMD_STORY_SEL_SCN
+24965 !unlocks=end
+25115 B
+25125
+25148 !wait-scene=SMD_SEL_MODE
+25248 !end

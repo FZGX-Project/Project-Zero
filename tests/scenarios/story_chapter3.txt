@@ -1,0 +1,93 @@
+# Story mode, chapter 3 "High Stakes in Mute City" (Normal), after boot_to_title.txt and "!unlock-all": STORY ->
+# RIGHT x3: Chapter 3 -> A: the difficulty (NORMAL) -> A: its intro movie (movie/story03A.sfd, about frames
+# 3300-7500) -> "MISSION 3: Reach the goal first!" -> A: machine settings -> A: course intro -> the mission (GO about
+# frame 9775): Mute City's casino course (course 39) with 12 racers and the jump plates. The computer drives player 1's
+# machine from GO ("!autopilot": the original's debug keys); 3650 units into the lap (about frame 10550, before a jump)
+# player 1 gets it back ("!wait-at=0-3650|out", "!debug-keys-return"; "!car=handback"), holds A without steering and
+# goes off the course at the jump -> MISSION FAILED (about frame 10800) -> Quit -> YES -> the chapter select -> B ->
+# mode select (about frame 11620).
+# The frames after a "!wait-..." line count from that event (src/app/input_script.h): GO, the point of the hand-back,
+# MISSION FAILED, the chapter select, the mode select; the run ends with "!end".
+# Checks ("# expect:"): the intro movie and the mission screen, the story race on course 39 with 12 machines, the
+# hand-back, player 1's machine out of the race, the failed result, back in the chapter select, the mode select and the
+# script's end.
+# Run: fzgx --headless --virtual-time --frames 13900 (ctest "scenario_story_chapter3", about 30 s headless).
+# expect: scene: MD_MOVIE / SMD_MOVIE_MPEG (was MD_STORY / SMD_STORY_SEL_SCN)
+# expect: scene: MD_STORY / SMD_STORY_MISSION (was MD_MOVIE / SMD_MOVIE_MPEG)
+# expect-regex: race: start: Story \(kind 5\), course 39 .*, 3 laps, 1 player\(s\), 12 machines
+# expect-regex: car handback: speed [0-9.]+ lap 0 distance
+# expect: race: P1 out of the race: Blue Falcon (machine 6), lap 1
+# expect: race: state SMD_GAME_FAIL_RESULT (was SMD_GAME_RACE)
+# expect: scene: MD_STORY / SMD_STORY_SEL_SCN (was MD_STORY / SMD_STORY_RACE)
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select: "!unlock-all" (every story chapter on every difficulty, dev_commands.c) -> DOWN, RIGHT: STORY ->
+# the chapter select (Prologue)
+2100 START
+2110
+2300 !unlock-all
+2400 DOWN
+2410
+2450 RIGHT
+2460
+2500 A
+2510
+# RIGHT x3: Chapter 3 -> A: the difficulty (cursor on NORMAL) -> A: the intro movie
+2900 RIGHT
+2910
+2940 RIGHT
+2950
+2980 RIGHT
+2990
+3040 A
+3050
+3100 A
+3110
+# the mission screen -> machine settings -> course intro: A held from here on
+8200 A
+8210
+8900 A
+8910
+9600 A
+# GO (expected at frame 9775): the computer drives player 1 ("!autopilot", src/app/dev_commands.c: the original's
+# debug keys; it gives the machine back at once if it is out of the race)
+9775 !wait-race !autopilot
+# player 1 drives again (holding A) 3650 units into the lap (expected at frame 10552; or at once when the machine is out
+# of the race before): "!debug-keys-return P2:X" - with computer rivals the key only hands machines back
+10552 P2:X !wait-at=0-3650|out !autopilot-off !debug-keys-return !car=handback
+10553 !debug-keys-off
+10562 P2:stick 0 0
+# MISSION FAILED (expected at frame 10804), menu (Retry, Settings, Quit): DOWN DOWN to Quit -> "Quitting this
+# scenario. Is this OK?" (cursor on NO) -> LEFT: YES -> the chapter select (Chapter 3; expected at frame 11388)
+# -> B -> mode select
+10804 !wait-scene=SMD_GAME_FAIL_RESULT
+11054 DOWN
+11064
+11104 DOWN
+11114
+11154 A
+11164
+11304 LEFT
+11314
+11354 A
+11364
+11388 !wait-scene=SMD_STORY_SEL_SCN
+11588 B
+11598
+11621 !wait-scene=SMD_SEL_MODE
+11721 !end

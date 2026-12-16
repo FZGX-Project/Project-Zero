@@ -1,0 +1,7 @@
+# The sweep tier's own check (0.8.0; tests/CMakeLists.txt "The sweep", tests/cmake/v080_scaffold.cmake): a start-up of
+# 300 frames run by the sweep test scenario_sweep_selftest, which exists only in a build with FZGX_SWEEP_TESTS=ON
+# (`ctest -L "^sweep$"`). With the option on it proves that a sweep script under tests/scenarios/sweep is registered
+# and run and that its test has the label sweep only; sweep_tier_check looks at the labels in either build.
+# expect: script: end
+# frame  buttons
+250 !end

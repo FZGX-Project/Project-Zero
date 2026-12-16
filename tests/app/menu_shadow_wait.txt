@@ -1,0 +1,13 @@
+# The in-game menu waits for the shadow pass's pipelines (0.4.0; docs/RENDERER.md "Shadow pass"; ctest
+# app_ingame_menu_shadow_wait, tests/cmake/v040_textures.cmake with tests/render/check_pipelines.cmake): the boot,
+# started with MSAA 4x and Normal shadows (the pipeline worker has made only the multisampled pipelines), headless,
+# with FZGX_PIPELINE_DELAY_MS=40 (each pipeline the worker makes takes 40 ms more, as with a cold driver shader cache)
+# and FZGX_PIPELINES=wait; the menu at frame 200 (menu_shadow_wait_menu.txt) sets the shadow quality to High. The shadow
+# pass draws single-sampled, so closing the menu must wait for the worker to make sample mode 0's pipelines ("menu:
+# prepared the graphics of the new options", "pipelines: the shadow pass's single-sample ones: N made"), and the game
+# thread must make no pipeline ("[perf] pipelines created 0").
+# Run: FZGX_PIPELINES=wait FZGX_PIPELINE_DELAY_MS=40 fzgx --headless --virtual-time --null-audio --frames 400 --perf
+#      --edge-smoothing msaa4 --input tests/app/menu_shadow_wait.txt
+# expect: script: end
+200 !menu=menu_shadow_wait_menu.txt
+390 !end

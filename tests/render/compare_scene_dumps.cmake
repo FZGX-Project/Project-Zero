@@ -1,0 +1,45 @@
+# ctest render_gx_scene_gl_same (+ _wide, _plain41): the render test scenes drawn by Vulkan and by OpenGL must be the same
+# pictures, byte for byte (docs/RENDERER.md "OpenGL backend"):
+#   cmake -DEXE=<test_gx_scene> -DOUT=<fresh folder> [-DARGS=--wide] -P compare_scene_dumps.cmake
+# Runs test_gx_scene with FZGX_TEST_DUMP twice (Vulkan, then --opengl) and compares every picture of the Vulkan run with
+# the OpenGL run's picture of the same name (the OpenGL run has a few more: its scene of another thread's present).
+# Skipped (exit 77 of either run) without Vulkan 1.3 or OpenGL 4.1.
+file(REMOVE_RECURSE "${OUT}")
+file(MAKE_DIRECTORY "${OUT}/vulkan" "${OUT}/opengl")
+foreach(api IN ITEMS vulkan opengl)
+  set(extra ${ARGS})
+  if(api STREQUAL "opengl")
+    list(APPEND extra --opengl)
+  endif()
+  execute_process(COMMAND "${CMAKE_COMMAND}" -E env "FZGX_TEST_DUMP=${OUT}/${api}" "${EXE}" ${extra}
+                  RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE out)
+  if(rc EQUAL 77)
+    message("scene comparison skipped: ${api} not available")
+    return()
+  endif()
+  if(NOT rc EQUAL 0)
+    message(FATAL_ERROR "test_gx_scene ${extra} failed (exit ${rc}):\n${out}")
+  endif()
+endforeach()
+file(GLOB pictures RELATIVE "${OUT}/vulkan" "${OUT}/vulkan/*.png")
+list(LENGTH pictures n)
+if(n EQUAL 0)
+  message(FATAL_ERROR "no pictures from the Vulkan run")
+endif()
+set(differ "")
+foreach(p IN LISTS pictures)
+  if(NOT EXISTS "${OUT}/opengl/${p}")
+    list(APPEND differ "${p} (missing)")
+    continue()
+  endif()
+  file(SHA256 "${OUT}/vulkan/${p}" a)
+  file(SHA256 "${OUT}/opengl/${p}" b)
+  if(NOT a STREQUAL b)
+    list(APPEND differ "${p}")
+  endif()
+endforeach()
+if(differ)
+  message(FATAL_ERROR "OpenGL draws these scenes differently from Vulkan (python -I tools/render/compare_dumps.py "
+                      "${OUT}/vulkan ${OUT}/opengl --diff-dir D shows where): ${differ}")
+endif()
+message("${n} pictures identical")

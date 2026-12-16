@@ -1,0 +1,6 @@
+module,symbol,name
+main_rel,lbl_1_bss_64710,g_font_order_nodes
+main,lbl_801A66A4,g_frame_counter_b
+main,lbl_801A66A8,g_frame_counter_c
+main,lbl_801A66BB,g_main_skip_frame
+main,lbl_801A66C4,g_main_data_unk_66C4

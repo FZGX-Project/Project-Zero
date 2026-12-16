@@ -1,0 +1,14 @@
+module,symbol,name
+replay,fn_13_A40,replay_race_check_end
+replay,fn_13_A48,replay_race_on_start
+replay,fn_13_A6C,replay_race_setup
+replay,_prolog,replay_prolog
+replay,fn_13_AFC,replay_frame
+replay,fn_13_B00,replay_run_tasks
+replay,_epilog,replay_epilog
+replay,fn_13_B08,replay_scene_start
+replay,fn_13_B64,replay_watch_init
+replay,fn_13_B78,replay_watch_exit
+replay,fn_13_B7C,replay_watch_update
+replay,lbl_13_bss_3C,g_replay_watch_done
+replay,lbl_13_bss_40,g_replay_next_submode

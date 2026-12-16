@@ -1,0 +1,109 @@
+# Time attack race to the end: boot_to_title.txt, then title -> START -> TIME ATTACK -> RUBY CUP -> CASINO PALACE Split
+# Oval (second course) -> machine (Blue Falcon) -> machine settings -> 3 laps. Player 1 holds A from the course intro
+# on; "!autopilot" (src/app/dev_commands.c: the original's debug keys, X on controller 2) hands his machine to the
+# computer when the race runs (about frame 4195) and gives it back on the final straight of the third lap, where player
+# 1 crosses the line holding A. The frames after "!wait-finish" count from the finish (src/app/input_script.h: the
+# script moves with it when the race ends sooner or later, e.g. after a change of the physics): FINISH (expected at
+# frame 9256) -> result -> A -> new record name entry ("A", START, A) -> time attack ranking -> A -> result menu ->
+# Save Ghost -> slot A, create a new file -> saved -> A -> Quit -> YES -> mode select (about frame 12483) -> "!end".
+# Checks ("# expect:"): the time attack race on Split Oval started, player 1 finished it (1st of 1), its result came,
+# the ghost file was created on memory card A, the mode select came after it and the script ran to its end. Run: fzgx
+# --headless --virtual-time --frames 14000 (ctest "scenario_title_to_race" also checks the ghost file on memory card A;
+# it runs twice and "scenario_title_to_race_same" compares both runs' memory cards, last frames and audio).
+# expect: race: start: Time Attack (kind 2), course 16
+# expect: race: P1 finished: Blue Falcon (machine 6), place 1 of 1
+# expect: race: state SMD_GAME_RACE_RESULT (was SMD_GAME_RACE)
+# expect: card: create slot A fzg
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select -> TIME ATTACK (popup: TIME ATTACK) -> RUBY CUP -> course: RIGHT -> Split Oval
+2100 START
+2110
+2400 RIGHT
+2410
+2440 RIGHT
+2450
+2500 A
+2510
+2650 A
+2660
+2800 A
+2810
+2950 RIGHT
+2960
+3050 A
+3060
+# machine select, machine settings (the extra presses fall on screen transitions)
+3200 A
+3210
+3350 A
+3360
+3500 A
+3510
+3650 A
+3660
+# course intro, countdown (about frame 3960-4140), race: accelerate
+3800 A
+# the computer drives player 1's machine from the start ("!autopilot") and gives it back on the final straight
+3810 !autopilot
+# FINISH (expected at frame 9256; the frames below count from it)
+9256 !wait-finish
+# result ("time" screen from about frame 9660) -> name entry of the new record -> ranking -> result menu
+9800
+9900 A
+9910
+10100 START
+10110
+10200 A
+10210
+10400 A
+10410
+# result menu: Retry, Settings, Select Course, Replay, Save Replay, Save Ghost, Quit
+10560 DOWN
+10570
+10600 DOWN
+10610
+10640 DOWN
+10650
+10680 DOWN
+10690
+10720 DOWN
+10730
+10800 A
+10810
+# the memory cards are searched for ghost data; file list on slot B -> LEFT: slot A, "Create a New File"
+11600 LEFT
+11610
+11700 A
+11710
+11900 A
+11910
+# "Ghost Data was saved to the Memory Card in Slot A." -> A; menu again (at Save Ghost) -> Quit -> YES
+12000 A
+12010
+12150 DOWN
+12160
+12250 A
+12260
+12400 LEFT
+12410
+12450 A
+12460
+# mode select (about frame 12483); the end
+12483 !wait-scene=SMD_SEL_MODE
+12600 !end

@@ -1,0 +1,6 @@
+module,symbol,name
+main_rel,fn_1_D3214,reset_check
+main_rel,fn_1_D332C,reset_watch_input
+main_rel,fn_1_D3474,reset_now
+main_rel,fn_1_D357C,reset_is_requested
+main_rel,lbl_1_bss_7AD48,s_reset

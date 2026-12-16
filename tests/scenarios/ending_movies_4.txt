@@ -1,0 +1,214 @@
+# Every pilot's ending movie, part 4 of 4: the pilots No. 40 to 31 of PILOT PROFILES (0.8.0: docs/STATUS.md "Checklist
+# (phase 6)" EN-01; written by tools/scenario/make_ending_sweep.py movies; ctest scenario_ending_movies_4, long, A/V
+# sync). boot_to_title.txt, then title -> START -> mode select, where "!unlock-all" unlocks every pilot and every
+# pilot's ending movie (normally a Master-class Grand Prix won with the pilot) -> DOWN DOWN RIGHT RIGHT: PILOT
+# PROFILES -> the character list (Dark Schneider's pilot first as No. 00, the cursor on No. 07; it wraps around) ->
+# for each pilot: LEFT / RIGHT to him -> A: his page -> Y: the profile module starts the movie mode with his picture
+# BMPnn (5 s) and movie/ending/<code>.sfd (the movie skips only on B, which is not pressed) -> back on his page -> B:
+# the character list. At the end B: mode select. The movies, in this order: No. 40 PEX, No. 39 QQQ, No. 38 PJ, No. 37
+# LIL, No. 36 PRI, No. 35 DGR, No. 34 SPD, No. 33 DSG, No. 32 DBY, No. 31 DGE. Run with --null-audio --movie-sync:
+# every movie's picture must follow its sound at the speaker (docs/AUDIO.md "Checking movie A/V sync"). POST_CHECK
+# tests/scenarios/check_endings.py movies --sync: each movie started once, in this order, and played to its end (the
+# movie mode stops the player itself at the last frame: "stopped at frame N-1 of N"), no other movie, and each movie
+# in sync (run_scenario.cmake MOVIE_SYNC's rules and the sound's speed; the ctest runs MOVIE_SYNC as well).
+# expect-regex: Sofdec: movie movie/ending/PEX\.sfd started
+# expect-regex: Sofdec: movie movie/ending/QQQ\.sfd started
+# expect-regex: Sofdec: movie movie/ending/PJ\.sfd started
+# expect-regex: Sofdec: movie movie/ending/LIL\.sfd started
+# expect-regex: Sofdec: movie movie/ending/PRI\.sfd started
+# expect-regex: Sofdec: movie movie/ending/DGR\.sfd started
+# expect-regex: Sofdec: movie movie/ending/SPD\.sfd started
+# expect-regex: Sofdec: movie movie/ending/DSG\.sfd started
+# expect-regex: Sofdec: movie movie/ending/DBY\.sfd started
+# expect-regex: Sofdec: movie movie/ending/DGE\.sfd started
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select (cursor on GRAND PRIX); everything unlocked; DOWN DOWN RIGHT RIGHT: PILOT PROFILES
+2100 START
+2110
+2300 !unlock-all
+2400 DOWN
+2410
+2440 DOWN
+2450
+2480 RIGHT
+2490
+2520 RIGHT
+2530
+2600 A
+2610
+2663 !wait-scene=SMD_PROFILE_MENU
+# No. 40 Rainbow Phoenix (PEX): LEFT x8 -> A: his page -> Y: the movie
+2863 LEFT
+2873
+2903 LEFT
+2913
+2943 LEFT
+2953
+2983 LEFT
+2993
+3023 LEFT
+3033
+3063 LEFT
+3073
+3103 LEFT
+3113
+3143 LEFT
+3153
+3243 A
+3253
+3261 !wait-scene=SMD_DRIVER_PROFILE
+3621 Y
+3631
+3641 !wait-scene=MD_MOVIE
+# after the movie: his page -> B: the character list
+6065 !wait-scene=SMD_DRIVER_PROFILE
+6365 B
+6375
+6383 !wait-scene=SMD_PROFILE_MENU
+# No. 39 Rolling Turtle (QQQ): LEFT x1 -> A: his page -> Y: the movie
+6583 LEFT
+6593
+6683 A
+6693
+6701 !wait-scene=SMD_DRIVER_PROFILE
+7061 Y
+7071
+7081 !wait-scene=MD_MOVIE
+# after the movie: his page -> B: the character list
+9505 !wait-scene=SMD_DRIVER_PROFILE
+9805 B
+9815
+9823 !wait-scene=SMD_PROFILE_MENU
+# No. 38 Groovy Taxi (PJ): LEFT x1 -> A: his page -> Y: the movie
+10023 LEFT
+10033
+10123 A
+10133
+10141 !wait-scene=SMD_DRIVER_PROFILE
+10501 Y
+10511
+10521 !wait-scene=MD_MOVIE
+# after the movie: his page -> B: the character list
+12926 !wait-scene=SMD_DRIVER_PROFILE
+13226 B
+13236
+13244 !wait-scene=SMD_PROFILE_MENU
+# No. 37 Bunny Flash (LIL): LEFT x1 -> A: his page -> Y: the movie
+13444 LEFT
+13454
+13544 A
+13554
+13562 !wait-scene=SMD_DRIVER_PROFILE
+13922 Y
+13932
+13942 !wait-scene=MD_MOVIE
+# after the movie: his page -> B: the character list
+16132 !wait-scene=SMD_DRIVER_PROFILE
+16432 B
+16442
+16450 !wait-scene=SMD_PROFILE_MENU
+# No. 36 Spark Moon (PRI): LEFT x1 -> A: his page -> Y: the movie
+16650 LEFT
+16660
+16750 A
+16760
+16768 !wait-scene=SMD_DRIVER_PROFILE
+17128 Y
+17138
+17148 !wait-scene=MD_MOVIE
+# after the movie: his page -> B: the character list
+19592 !wait-scene=SMD_DRIVER_PROFILE
+19892 B
+19902
+19910 !wait-scene=SMD_PROFILE_MENU
+# No. 35 Silver Rat (DGR): LEFT x1 -> A: his page -> Y: the movie
+20110 LEFT
+20120
+20210 A
+20220
+20228 !wait-scene=SMD_DRIVER_PROFILE
+20588 Y
+20598
+20608 !wait-scene=MD_MOVIE
+# after the movie: his page -> B: the character list
+22747 !wait-scene=SMD_DRIVER_PROFILE
+23047 B
+23057
+23065 !wait-scene=SMD_PROFILE_MENU
+# No. 34 Magic Seagull (SPD): LEFT x1 -> A: his page -> Y: the movie
+23265 LEFT
+23275
+23365 A
+23375
+23383 !wait-scene=SMD_DRIVER_PROFILE
+23743 Y
+23753
+23763 !wait-scene=MD_MOVIE
+# after the movie: his page -> B: the character list
+26188 !wait-scene=SMD_DRIVER_PROFILE
+26488 B
+26498
+26506 !wait-scene=SMD_PROFILE_MENU
+# No. 33 Pink Spider (DSG): LEFT x1 -> A: his page -> Y: the movie
+26706 LEFT
+26716
+26806 A
+26816
+26824 !wait-scene=SMD_DRIVER_PROFILE
+27184 Y
+27194
+27204 !wait-scene=MD_MOVIE
+# after the movie: his page -> B: the character list
+29629 !wait-scene=SMD_DRIVER_PROFILE
+29929 B
+29939
+29947 !wait-scene=SMD_PROFILE_MENU
+# No. 32 Cosmic Dolphin (DBY): LEFT x1 -> A: his page -> Y: the movie
+30147 LEFT
+30157
+30247 A
+30257
+30265 !wait-scene=SMD_DRIVER_PROFILE
+30625 Y
+30635
+30645 !wait-scene=MD_MOVIE
+# after the movie: his page -> B: the character list
+33070 !wait-scene=SMD_DRIVER_PROFILE
+33370 B
+33380
+33388 !wait-scene=SMD_PROFILE_MENU
+# No. 31 Fat Shark (DGE): LEFT x1 -> A: his page -> Y: the movie
+33588 LEFT
+33598
+33688 A
+33698
+33706 !wait-scene=SMD_DRIVER_PROFILE
+34066 Y
+34076
+34086 !wait-scene=MD_MOVIE
+# after the movie: his page -> B: the character list
+36222 !wait-scene=SMD_DRIVER_PROFILE
+36522 B
+36532
+36540 !wait-scene=SMD_PROFILE_MENU
+# B: mode select; the end
+36740 B
+36750
+36760 !wait-scene=SMD_SEL_MODE
+36780 !end

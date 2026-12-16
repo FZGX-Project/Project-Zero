@@ -1,0 +1,7 @@
+# In-game menu UI script (tests/app/check_focus.cmake, "!menu=menu_focus_pause.txt" in the middle of a race): the Game
+# page's "When the game window is not in front" set to Pause, saved, the menu closed (the setting applies at once).
+page game
+click game.not_in_front.pause
+save
+expect-file settings.ini when_not_in_front = pause
+close

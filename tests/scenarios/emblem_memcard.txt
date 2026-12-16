@@ -1,0 +1,176 @@
+# The emblem editor (fze.customize.rel SMD_CUST_EMB_MAKER) and the memory card screens of OPTIONS (fze.option.rel):
+# boot_to_title.txt, then title -> START -> mode select: DOWN DOWN to CUSTOMIZE -> RIGHT: EMBLEM EDITOR -> the palette
+# of commands (cursor on "Draw a Dot") -> DOWN DOWN RIGHT: "Draw and Fill a Circle" -> A, A at the centre, the stick
+# right, A: a red filled circle -> B: the commands -> the C stick right: the orange of the colour grid -> UP LEFT:
+# "Draw a Line" -> A, the stick up left, A, the stick down right, A: an orange line -> B -> DOWN x4, RIGHT: "Save
+# Emblem" -> the card list (slot B, then LEFT: slot A, "Create a New File", 3 blocks) -> A: SAVE -> "Emblem Data was
+# saved to the Memory Card in Slot A." -> A -> RIGHT: END -> "Is it OK to quit?" -> YES -> customize menu -> B -> mode
+# select -> RIGHT: OPTIONS -> DOWN: Memory Card -> "Manage All Forms of Game Data" -> the file list (slot B) -> LEFT:
+# slot A, the emblem with its picture -> A: COPY -> "Create a New File" -> A: the copy -> A -> DOWN: the copy -> A:
+# ERASE -> "Are you sure you want to delete this?" -> YES -> "1 Emblem Data was erased" -> A -> B -> "Manage Game
+# Data" -> Save Game Data -> overwrite: YES -> "Game Data was saved" -> A -> Manage Game Data -> Load Game Data ->
+# "The Game Data has been loaded" -> A -> B -> B -> mode select (about frame 11600).
+# Run: fzgx --headless --virtual-time --frames 11800 (ctest "scenario_emblem_memcard", about 20 s headless; checks the
+# emblem file on memory card A).
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select (cursor on GRAND PRIX): DOWN DOWN: CUSTOMIZE -> RIGHT: EMBLEM EDITOR
+2100 START
+2110
+2400 DOWN
+2410
+2440 DOWN
+2450
+2500 A
+2510
+2900 RIGHT
+2910
+3000 A
+3010
+# the commands: DOWN DOWN RIGHT: Draw and Fill a Circle -> A (the drawing area) -> A: the centre, stick right, A
+3300 DOWN
+3310
+3330 DOWN
+3340
+3360 RIGHT
+3370
+3400 A
+3410
+3440 A
+3450
+3460 stick 127 0
+3510
+3520 A
+3530
+# B: the commands -> C stick right: orange -> UP LEFT: Draw a Line -> A: start (stick up left), A, stick down right, A
+3560 B
+3570
+3600 cstick 70 0
+3610
+3640 UP
+3650
+3670 LEFT
+3680
+3700 A
+3710
+3730 stick -127 127
+3760
+3780 A
+3790
+3800 stick 127 -127
+3880
+3900 A
+3910
+3940 B
+3950
+# DOWN x4, RIGHT: Save Emblem -> the card list (slot B) -> LEFT: slot A -> A: SAVE -> saved -> A
+4000 DOWN
+4010
+4030 DOWN
+4040
+4060 DOWN
+4070
+4090 DOWN
+4100
+4130 RIGHT
+4140
+4200 A
+4210
+4700 LEFT
+4710
+4760 A
+4770
+4900 A
+4910
+5150 A
+5160
+# RIGHT: END -> "Is it OK to quit?" -> LEFT: YES -> customize menu -> B: mode select
+5300 RIGHT
+5310
+5350 A
+5360
+5450 LEFT
+5460
+5500 A
+5510
+5800 B
+5810
+# RIGHT: OPTIONS -> DOWN: Memory Card -> Manage All Forms of Game Data -> slot B list -> LEFT: slot A
+6200 RIGHT
+6210
+6260 A
+6270
+6500 DOWN
+6510
+6550 A
+6560
+6750 A
+6760
+7250 LEFT
+7260
+# the emblem: A -> COPY -> A on "Create a New File" -> saved -> A
+7350 A
+7360
+7450 A
+7460
+7600 A
+7610
+7750 A
+7760
+# DOWN: the copy -> A -> DOWN: ERASE -> A -> "Are you sure?" -> LEFT: YES -> A -> erased -> A
+7900 DOWN
+7910
+7950 A
+7960
+8000 DOWN
+8010
+8050 A
+8060
+8150 LEFT
+8160
+8200 A
+8210
+8850 A
+8860
+# B: the memory card menu -> DOWN: Manage Game Data -> DOWN: Save Game Data -> overwrite: LEFT: YES -> saved
+9000 B
+9010
+9200 DOWN
+9210
+9250 A
+9260
+9500 DOWN
+9510
+9550 A
+9560
+9800 LEFT
+9810
+9850 A
+9860
+# A -> the memory card menu -> Manage Game Data -> Load Game Data -> loaded -> A
+10450 A
+10460
+10650 A
+10660
+10900 A
+10910
+11200 A
+11210
+# B: the options menu -> B: mode select
+11350 B
+11360
+11500 B
+11510

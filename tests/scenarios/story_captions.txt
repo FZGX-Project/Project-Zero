@@ -1,0 +1,50 @@
+# Captions of the story mode's movies (a hidden feature of the fan list: "in story-mode cutscene movies, Z turns the
+# subtitles on and off"; movie.c movie_mpeg_update, fze.movie.rel 0x4C8: Z of the movie's controller toggles the
+# captions shown and the caption option of the game data, spline.c progress_toggle_captions; English captions follow
+# that option, which a new game data has off: spline.c main_rel 0xF7A20 progress_clear_captions): story_chapter1.txt
+# up to the prologue movie (movie/story00.sfd, about frame 2960-7160) -> Z at 4500: captions on (the first caption
+# line about frames 5450-5750) -> Z at 5650: off -> Z at 5700: on again (the reply's caption line
+# about frame 5800) -> the chapter select (Chapter 1, frame 7300).
+# Run: fzgx --headless --virtual-time --frames 7300 (ctest "scenario_story_captions", about 15 s headless).
+# expect: captions start: 0
+# expect: captions z1: 1
+# expect: captions z2: 0
+# expect: captions z3: 1
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select (cursor on GRAND PRIX): DOWN, RIGHT: STORY -> the chapter select (Prologue)
+2100 START
+2110
+2400 DOWN
+2410
+2450 RIGHT
+2460
+2500 A
+2510
+# the prologue movie (about frame 2960-7160), then the chapter select at Chapter 1 -> its intro movie (about frame
+# 7900-10900) -> the mission screen -> machine settings
+2900 A
+2910
+2950 !captions=start
+4500 Z
+4505
+4520 !captions=z1
+5650 Z
+5655
+5670 !captions=z2
+5700 Z
+5705
+5720 !captions=z3

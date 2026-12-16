@@ -1,0 +1,10 @@
+# Race input (the state log, docs/TESTING.md): the title's attract demo (a recorded race played back), no controller
+# input.
+# The game's random seed is held at one value until race frame 0, so both programs pick the same demo.
+0 !align title
+0 !pin rand_seed 0x12345678
+0 !set frame_counter 0x100000
+0 !set effect_rand_seed 1
+0 !pin car_lod_cost 0
+0
+1800 !end

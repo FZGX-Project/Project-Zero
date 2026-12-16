@@ -1,0 +1,26 @@
+address,name,evidence
+0x80031D60,GXInitFifoLimits,(fifo, hi, lo): stores hi/lo watermarks at fifo+0xC / fifo+0x10; between GXInitFifoPtrs and GXSetCPUFifo
+0x800321D8,GXSetBreakPtCallback,swaps the callback global lbl_801A6C04 under OSDisableInterrupts and returns the old one; GXFifo.c before __GXFifoInit
+0x8003228C,__GXFifoReadDisable,clears bit 0 of the CP enable shadow (gx+0x8) and writes CP register 1; follows __GXFifoReadEnable (sets the bit)
+0x80032324,__GXWriteFifoIntReset,(u8 hi, u8 lo): bits 0/1 of the CP clear shadow (gx+0x10) written to CP register 2; follows __GXWriteFifoIntEnable
+0x80032EB8,GXGetVtxDescv,loops attributes 0..20 then 25 (GX_VA_NBT) calling GXGetVtxDesc into a list and terminates it with 0xFF; GXDrawCylinder calls it first
+0x800336EC,GXGetVtxAttrFmt,correction: funcdb names it GXSetVtxAttrFmt (duplicate of 0x80032F80); it stores cnt/type/frac through its pointer arguments and GXGetVtxAttrFmtv calls it
+0x800341EC,GXPokeAlphaMode,correction: funcdb says GXPokeAlphaUpdate; writes PE register 3 = func << 8 | threshold
+0x80034214,GXPokeAlphaUpdate,PE register 1 (cmode0) bit 4 from a u8
+0x800342B8,GXPokeColorUpdate,PE register 1 (cmode0) bit 3 from a u8
+0x800342E8,GXPokeDither,PE register 1 (cmode0) bit 2 from a u8
+0x80034304,GXPokeZMode,(enable, func, update): PE register 0 = enable | func << 1 | update << 4
+0x80034378,GXSetDrawSyncCallback,swaps lbl_801A6C10 under interrupts; GXTokenInterruptHandler (0x800343BC) calls lbl_801A6C10
+0x80034444,GXSetDrawDoneCallback,swaps lbl_801A6C14 under interrupts; GXFinishInterruptHandler (0x80034488) calls lbl_801A6C14 (dol_sdk.csv had it as GXSetDrawSyncCallback?)
+0x80034834,GXEnableTexOffsets,(coord, line, point): bits 18/19 of the per-coordinate SU size register shadow (gx+0xB8+4*coord) sent as a BP write; GXGeometry.c between GXSetPointSize and GXSetCullMode
+0x80035734,GXSetChanAmbColor,switch on GXChannelID 0..5 merging colour/alpha with the shadow at gx+0xA8/0xAC; XF register 0x100A + chan
+0x80035828,GXSetChanMatColor,same shape as GXSetChanAmbColor with the shadow at gx+0xB0/0xB4; XF register 0x100C + chan
+0x8003610C,GXGetTexObjLODAll,reads min filter (via the HW->API table lbl_801A6578) / mag filter / min and max LOD (u8 / 16) / LOD bias (s8 / 32) / bias clamp / edge LOD / max aniso from a texture object through 8 pointer arguments
+0x800365A0,GXSetTlutRegionCallback,swaps the callback at gx+0x414 and returns the old one; follows GXSetTexRegionCallback (gx+0x410)
+0x80036F24,__GXUpdateBPMask,ORs 1 << texmap of every active indirect stage (gx+0x120 orders, count in gx+0x204) and writes BP 0x0F when the mask (gx+0x124) changed
+0x80037E30,GXDrawCylinder,confirms dol_sdk.csv: one u8 argument; saves the vertex description (GXGetVtxDescv / GXGetVtxAttrFmtv on GX_VTXFMT3) then draws with GX_VTXFMT3 like the SDK debug shapes
+0x800384FC,GXDrawSphere,confirms dol_sdk.csv: (u8 numMajor, u8 numMinor) nested loops of sin/cos on GX_VTXFMT3
+0x80038878,__GXSetRange,empty function (GXStubs.c); GXSetViewportJitter calls it with (nearz, gx+0x458) when fog range adjustment is on (gx+0x454)
+0x80038DE8,GXSetViewportJitter,(left, top, wd, ht, nearz, farz, field): top -= 0.5 when field == 0, stores the 6 floats at gx+0x43C and writes XF 0x101A (6 values); GXSetViewport (0x80038EEC) calls it with field = 1
+0x80039B0C,GXReadGP1Metric,calls GXReadGPMetric(&cnt0, &cnt1) and returns cnt1
+0x80039B38,GXInitXfRasMetric,BP write 0x2402C022 and XF 0x1006 = 0x31000 then bpSentNot = 1

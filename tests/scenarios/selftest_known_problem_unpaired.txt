@@ -1,0 +1,7 @@
+# Self-test of the known-problem markers of run_scenario.cmake (docs/PROBLEMS.md "Markers"; ctest
+# "scenario_known_problem_selftest_unpaired", quick, under a second: it fails before the run). The made-up problem
+# P-000 has an "expect:" marker but no "shows:" signature of the wrong output: the runner must refuse the script
+# (every marker is paired with the signature of the wrong output, so a changed wrong value fails too).
+# known-problem: P-000 expect: scene: MD_SEL
+# frame  buttons
+400 !end

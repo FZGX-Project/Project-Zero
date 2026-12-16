@@ -1,0 +1,8 @@
+module,symbol,name
+main,fn_80007CDC,vec_is_not_finite
+main,fn_80007D58,mtx_is_not_finite
+main,fn_80008BA8,mem_copy_fast
+main,fn_80008BEC,mem_set_fast
+main,fn_80008C20,mtxa_from_pos_dir_up
+main,fn_80008DB4,mtx_slerp_rotation
+main,fn_80008E30,debug_nop

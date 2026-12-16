@@ -1,0 +1,33 @@
+# Race input of the parity sweep's story scenario story_chapter2 (chapter 2 on Normal, 2 machines;
+# tests/parity/sweep.json): the sweep's computer drive
+# (the seeds held until race frame 0, the frame counter and the effects' own seed set at race frame 0, the measured
+# model draw times held at 0; player 1 holds A, the original's debug keys hand his machine to the computer at race
+# frame 480, which drives it from then on), plus:
+# - pins that hold the prologue and chapters 1-9 playable on Normal (GameProgress.story[0].chapters_unlocked 0xFFC0, bit
+#   0x8000 >> chapter) in both programs from the start, so that the menus offer the chapter and
+#   the difficulty without "!unlock-all";
+# - the rivals' start delays (machine 1, CarCpu.start_delay) set to "not drawn" (0xFF) at race frame 0: the race
+#   start seeds the computer drivers' random numbers from the clock (game.c game_start_race -> enemy_ctrl_reset) and in
+#   a story mission the rivals draw their start delay and course marks in that same frame, before the pins of race
+#   frame 0 act; set back, both programs draw them again in race frame 0 from the pinned seed (docs/TESTING.md "The
+#   sweep");
+# - the optional state-log object "progress" (the game progress: tickets, unlocks, story clears and best times;
+#   state_log.py OPTIONAL_OBJECTS).
+# A machine the computer drives never ends the player's mission (the original's debug keys cannot hand it back in a
+# race with computer rivals, car.h car_set_debug_keys), so the race goes on after the mission's end; the scenario ends
+# at its own race frame (sweep.json "end"); this file's !end is the limit.
+0 !object progress
+0 !pin progress_story_n 0xFFC0
+0 !pin rand_seed 0x12345678
+0 !set frame_counter 0x100000
+0 !set effect_rand_seed 1
+0 !pin car_lod_cost 0
+0 !pin enemy_rand_seed 0x9ABCDEF0
+0 !set cpu_start_delay_1 255
+0 A
+0 P2:
+480 P2:X
+480 !poke car_debug_keys 1
+481 !poke car_debug_keys 0
+490 P2:
+20000 !end

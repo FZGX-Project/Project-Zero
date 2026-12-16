@@ -1,0 +1,85 @@
+# The bonus spare machine for knocking out five rivals in one race (a hidden feature of the fan list: "retiring at
+# least 5 other racers in a single race gives an extra spare machine, once per race attempt"): game.c main_rel 0x32A40
+# (game_car_update) gives a player's machine in a Grand Prix race GameSettings.spare_machines (the spare machines) +=
+# Car.ko_count / 5 (its knock-outs, stcoli.c coli_car_ko_bonus) while the marker GameSettings.ko_bonus_count is 0; the
+# marker becomes that count (so only once) and the sound 0xA9092800 plays; game_start_race (main_rel 0x35BC4) clears the
+# marker when a race starts or starts again. grand_prix.txt to the race (Ruby cup novice, 5 spare machines, MUTE CITY
+# Twist Road, GO about frame 6027); then (src/app/dev_commands.c, dev_pilot.c) "!rivals-energy=1" (every computer
+# machine with 1 energy: one hit destroys it), "!ko=4" (player 1 has already knocked out four) and "!pilot-hunt" (the
+# development pilot chases the nearest rival and spin-attacks it). Knocking out all five by playing works too (one such
+# drive: knock-outs at about frames 6060, 6330, 8560, 9820 and 10130, spares 05 -> 06, the 6th at 11800 gave nothing
+# more), but a recorded drive of 4000 frames among 29 machines changes with every change of the physics; with "!ko=4"
+# one knock-out by playing is enough and the pilot's live drive gets one in the first seconds.
+# - The 5th knock-out: spare machines 05 -> 06 (bottom left of the HUD); a 6th gives nothing more (once per race).
+# - 60 frames after the 6th knock-out: START -> DOWN: Retry -> "Starting race over. Is this OK?" -> LEFT, A: YES (a
+#   spare machine: 06 -> 05) -> the race again from the grid (GO about 650 frames after the pause), knock-outs and
+#   marker cleared; "!ko=4" again, the next knock-out: 05 -> 06.
+# "!spares=LABEL" prints the spare machines, player 1's knock-outs, the marker and the computer machines still racing.
+# The frames after a "!wait-..." line count from that event (src/app/input_script.h): each GO, the 5th and the 6th
+# knock-out ("!wait-ko=N"); the run ends with "!end".
+# Run: fzgx --headless --virtual-time --frames 12500 (ctest "scenario_gp_ko_bonus", about 30 s headless).
+# expect: spares start: 5 ko 0 bonus 0 rivals 29
+# expect-regex: spares fifth: 6 ko [5-9] bonus 1
+# expect-regex: spares sixth: 6 ko [6-9] bonus 1
+# expect: spares retry: 5 ko 0 bonus 0 rivals 29
+# expect-regex: spares retry-fifth: 6 ko [5-9] bonus 1
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select (cursor on GRAND PRIX) -> difficulty popup (cursor on NOVICE) -> cup (cursor on RUBY CUP)
+2100 START
+2110
+2400 A
+2410
+2650 A
+2660
+2900 A
+2910
+# machine select (cursor on Blue Falcon) -> cup intro -> course screen
+3200 A
+3210
+3950 A
+3960
+# machine settings (balance graph) -> course intro -> start grid, countdown (about frame 6000-6180): accelerate
+4650 A
+4660
+5900 A
+5990 !spares=start
+# GO (expected at frame 6027): the rivals' energy, four knock-outs, the hunting pilot; the 5th and 6th knock-outs
+6027 !wait-race
+6040 !rivals-energy=1 !ko=4 !pilot-hunt
+6590 !wait-ko=5
+6600 !spares=fifth
+8890 !wait-ko=6
+8900 !spares=sixth
+# pause -> Retry -> YES
+8950 !pilot-off
+8960 START
+8970
+9020 DOWN
+9030
+9070 A
+9080
+9130 LEFT
+9140
+9180 A
+9190
+9400 A !spares=retry
+9603 !wait-race
+9610 !rivals-energy=1 !ko=4 !pilot-hunt
+10890 !wait-ko=5
+10900 !spares=retry-fifth
+11000 !end

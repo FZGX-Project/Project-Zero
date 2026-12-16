@@ -1,0 +1,224 @@
+# VS battle with 4 players on PHANTOM ROAD (Diamond cup; dark course full of glowing effects): every player's
+# view, HUD, pause menu and camera, the results, a retry and the 4-player winner ceremony.
+# boot_to_title.txt, then title -> START -> mode select -> "!unlock-all" (the Diamond cup) -> VS. BATTLE -> DOWN DOWN:
+# 4 PLAYERS -> three times RIGHT: DIAMOND CUP -> four times RIGHT: PHANTOM ROAD Slim-line Slits -> machine select
+# (player 1: DOWN to Great Star; player 2 on controller 2: Golden Fox; player 3: DOWN DOWN to Space Angler; player 4:
+# Fire Stingray; each cursor starts on its own machine) -> machine settings of the four players -> VS options (4
+# players: LAP(S), Handicap, Restore; no CPU and no fourth monitor rows): LAP(S) 03 -> 01, OK -> course intro -> the
+# screen in four quarters (P1 top left, P2 top right, P3 bottom left, P4 bottom right), countdown (GO about frame 6880).
+# - Race 1: all four hold A. START on controller 4: one pause menu in the middle of the screen -> player 4's A:
+#   Continue. Each player changes his camera (UP/DOWN of his control pad, PadConfig.dir; camera.c, only his own
+#   quarter): player 1 UP, player 2 DOWN, player 3 DOWN DOWN, player 4 UP UP. Then the original's debug keys (X on
+#   controller 2, see versus_2p.txt) hand the four machines to the computer, which drives them over the line (about
+#   frame 10770); "!debug-keys-return" gives them back 60 frames after the last one is over ("!wait-finish-all") -> VS
+#   RESULTS (four places, about frame 11250) -> A -> VS TOTAL RANKING (10, 5, 3, 0 points) -> A -> menu at the bottom
+#   right (Retry, Settings, Select Course, Quit) -> A: Retry.
+# - Race 2 (GO about frame 12590): START on controller 3 -> DOWN: Retry -> "Starting race over. Is this OK?" -> LEFT,
+#   A: YES -> race 3.
+# - Race 3 (GO about frame 13460): START on controller 4 -> UP (the cursor wraps round to Quit) -> player 4's A ->
+#   "Quitting the race. Is this OK?" -> LEFT, A: YES -> the VS winner ceremony (winning module, about frame 13820):
+#   four pilots on four podiums (winning.c: places 1-3 next to bg_win's WINNER0n points, the fourth beside the third),
+#   the camera visits them one by one. A race quit in the middle puts the pilots on the podiums by
+#   GameRacerResult.rank, not by the points (game.c game_hook_end_race, as on the console): after the pause's Retry
+#   that holds the starting grid of race 2 (game_sum_cup_results runs again at the restart and copies the prev_rank it
+#   took from the grid), so the player last on points, first on that grid, stands on the winner's podium; a Quit from
+#   the result menu uses the points (versus_3p.txt) -> A -> mode select (about frame 15410). Music: course_view,
+#   phantom road, selector, goal, winingrun, selector.
+# The frames after a "!wait-..." line count from that event (src/app/input_script.h): each GO, the machines over the
+# line, the result, the ceremony, the mode select; the run ends with "!end".
+# Checks ("# expect:"): the VS race on Slim-line Slits with 4 players, the four players finished (any place of 4), the
+# VS result, the total ranking ("!standings": 10, 5, 3 and 0 points), the restart from the result menu's Retry and from
+# the pause's Retry, the ceremony, the mode select and the script's end.
+# Run: fzgx --headless --virtual-time --frames 18000 (ctest "scenario_versus_4p").
+# expect-regex: race: start: Versus \(kind 0\), course 28 .Slim-line Slits., Standard class, 1 laps, 4 player\(s\), 4 machines
+# expect-regex: race: P1 finished: Great Star \(machine 8\), place [1-4] of 4
+# expect-regex: race: P2 finished: Golden Fox \(machine 2\), place [1-4] of 4
+# expect-regex: race: P3 finished: Space Angler \(machine 18\), place [1-4] of 4
+# expect-regex: race: P4 finished: Fire Stingray \(machine 4\), place [1-4] of 4
+# expect: race: state SMD_GAME_RACE_RESULT (was SMD_GAME_RACE)
+# expect-regex: standings: 1\. P[1-4] [A-Za-z ]+ 10, 2\. P[1-4] [A-Za-z ]+ 5, 3\. P[1-4] [A-Za-z ]+ 3, 4\. P[1-4] [A-Za-z ]+ 0
+# expect: race: state SMD_GAME_RACE_START (was SMD_GAME_RACE_RESULT)
+# expect: race: state SMD_GAME_RACE_START (was SMD_GAME_RACE)
+# expect: scene: MD_WINNING / SMD_WIN_WINNING (was MD_GAME / SMD_GAME_TOP)
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> mode select (cursor on GRAND PRIX) -> "!unlock-all" -> RIGHT to VS. BATTLE -> DOWN DOWN: 4 PLAYERS
+2100 START
+2110
+2300 !unlock-all
+2400 RIGHT
+2410
+2450 A
+2460
+2550 DOWN
+2560
+2600 DOWN
+2610
+2650 A
+2660
+# cup: three times RIGHT to DIAMOND CUP; course: four times RIGHT to PHANTOM ROAD
+2800 RIGHT
+2810
+2840 RIGHT
+2850
+2880 RIGHT
+2890
+2950 A
+2960
+3150 RIGHT
+3160
+3190 RIGHT
+3200
+3230 RIGHT
+3240
+3270 RIGHT
+3280
+3350 A
+3360
+# machine select: player 1 DOWN to Great Star, A; player 2 A (Golden Fox); player 3 DOWN DOWN to Space Angler, A;
+# player 4 A (Fire Stingray)
+3850 DOWN
+3860
+3900 A
+3910 P2:A
+3911
+3920 P2:stick 0 0
+3950 P3:DOWN
+3960 P3:stick 0 0
+3990 P3:DOWN
+4000 P3:stick 0 0
+4030 P3:A
+4040 P3:stick 0 0
+4060 P4:A
+4070 P4:stick 0 0
+# machine settings: the four players A -> VS options (cursor on OK): three times UP to LAP(S), LEFT LEFT: 03 -> 01,
+# three times DOWN to OK, A
+4650 A
+4660 P2:A
+4661
+4670 P2:stick 0 0
+4680 P3:A
+4690 P3:stick 0 0
+4700 P4:A
+4710 P4:stick 0 0
+5100 UP
+5110
+5140 UP
+5150
+5180 UP
+5190
+5320 LEFT
+5330
+5360 LEFT
+5370
+5400 DOWN
+5410
+5440 DOWN
+5450
+5480 DOWN
+5490
+5650 A
+5660
+# race 1 (GO expected at frame 6879): the four players accelerate; player 4 pauses (START) and continues (A)
+6879 !wait-race
+7349 A
+7349 P2:A
+7349 P3:A
+7349 P4:A
+7499 P4:A START
+7509 P4:A
+7549 P4:stick 0 0
+7559 P4:A
+# each player's camera: player 1 UP, player 2 DOWN, player 3 DOWN DOWN, player 4 UP UP (A held)
+7599 A UP
+7609 A
+7629 P2:A DOWN
+7639 P2:A
+7659 P3:A DOWN
+7669 P3:A
+7699 P3:A DOWN
+7709 P3:A
+7729 P4:A UP
+7739 P4:A
+7769 P4:A UP
+7779 P4:A
+# the computer drives the four machines (player 2 keeps holding A on the X press)
+7849 P2:A X !debug-keys
+7850 !debug-keys-off
+7859 P2:A
+# the four machines are over the line (expected at frame 10766): the players take them back 60 frames later, the
+# result starts (expected at frame 11248)
+10766 !wait-finish-all
+10826 P2:A X !debug-keys-return
+10827 !debug-keys-off
+10836 P2:A
+11248 !wait-scene=SMD_GAME_RACE_RESULT
+11268
+11268 P2:stick 0 0
+11268 P3:stick 0 0
+11268 P4:stick 0 0
+# VS RESULTS -> A -> VS TOTAL RANKING -> A -> menu: A = Retry (race 2, GO expected at frame 12591)
+11418 A
+11428
+11818 A
+11828
+12118 !standings
+12168 A
+12178
+12518 A
+12518 P2:A
+12518 P3:A
+12518 P4:A
+12591 !wait-race
+# race 2: START on controller 3 -> DOWN: Retry -> A -> "Starting race over. Is this OK?" -> LEFT, A: YES
+12771 P3:A START
+12781 P3:A
+12821 P3:A DOWN
+12831 P3:A
+12871 P3:stick 0 0
+12921 P3:A
+12931 P3:stick 0 0
+12981 P3:LEFT
+12991 P3:stick 0 0
+13041 P3:A
+13051 P3:stick 0 0
+# race 3 (GO expected at frame 13464): START on controller 4 -> UP: Quit -> A -> "Quitting the race. Is this OK?" ->
+# LEFT, A: YES -> the VS winner ceremony -> A -> mode select
+13371 A
+13371 P2:A
+13371 P3:A
+13464 !wait-race
+13574 P4:A START
+13584 P4:A
+13624 P4:A UP
+13634 P4:A
+13674 P4:stick 0 0
+13684 P4:A
+13694 P4:stick 0 0
+13734 P4:LEFT
+13744 P4:stick 0 0
+13784 P4:A
+13794 P4:stick 0 0
+13804
+13804 P2:stick 0 0
+13804 P3:stick 0 0
+13818 !wait-scene=SMD_WIN_WINNING
+15378 A
+15388
+15410 !wait-scene=SMD_SEL_MODE
+15510 !end

@@ -1,0 +1,274 @@
+# The cover versions of the F-ZERO shop's sound items: fresh game data (boot_to_title.txt) -> TIME ATTACK -> RUBY
+# CUP -> MUTE CITY Twist Road: Z does nothing yet -> back to the mode select -> CUSTOMIZE -> F-ZERO SHOP -> the codes
+# "Sounds of MUTE CITY" and "Sounds of BIG BLUE" -> 198 tickets -> both bought -> saved -> TIME ATTACK -> RUBY CUP ->
+# MUTE CITY Twist Road: the music icon, Z lights it (archive.c sel_update_bgm_alt) -> CASINO PALACE: off, Z does
+# nothing -> MUTE CITY: Z -> the race plays secret_mc.adx (sound.c) -> pause -> Select Course -> SAPPHIRE CUP ->
+# BIG BLUE Drift Highway: Z -> the race plays secret_bb.adx -> pause -> Quit -> mode select. "!music=LABEL" prints
+# the cover version flags the race music follows (checked by the "# expect:" lines below).
+# "!bgm=LABEL" prints the file the music player plays in each race. The pauses come 650 frames after each GO
+# ("!wait-race", src/app/input_script.h: the frames after it count from GO); the run ends at the mode select ("!end").
+# Run: fzgx --headless --virtual-time --frames 15500 (ctest "scenario_shop_cover_music", about 30 s headless).
+# expect: music before-purchase: cover mute city 0 big blue 0
+# expect: progress bought: pilots avail 000000003fffff8b unlocked 0000000000000074 new 0000000000000000 | parts avail 2022202500186200 0000000000000029 unlocked 0020000400000200 0000000000000000 new 0000000000000000 0000000000000000 | ax 00000000 ax_avail 00000000 | rewards 00000005 bgm 00000003 | tickets 0
+# expect: music mute-city: cover mute city 0 big blue 0
+# expect: music mute-city-z: cover mute city 1 big blue 0
+# expect: music casino-palace: cover mute city 0 big blue 0
+# expect: music casino-palace-z: cover mute city 0 big blue 0
+# expect: music mute-city-z-again: cover mute city 1 big blue 0
+# expect: music mute-city-race: cover mute city 1 big blue 0
+# expect: music big-blue: cover mute city 0 big blue 0
+# expect: music big-blue-z: cover mute city 0 big blue 1
+# expect: music big-blue-race: cover mute city 0 big blue 1
+# expect: race: start: Time Attack (kind 2), course 1
+# expect-regex: bgm mute-city-race: [^ ]*secret_mc\.adx
+# expect: race: start: Time Attack (kind 2), course 14
+# expect-regex: bgm big-blue-race: [^ ]*secret_bb\.adx
+# expect: script: scene=SMD_SEL_MODE
+# expect: script: end
+# frame  buttons
+# boot_to_title.txt: logo -> memory card: no game data, create it -> name entry "A" -> title
+700 A
+710
+1000 A
+1010
+1040 LEFT
+1050
+1080 A
+1090
+1150 LEFT
+1160
+1190 A
+1200
+1440 A
+1450
+# title -> START -> mode select: RIGHT RIGHT: TIME ATTACK -> A -> A -> RUBY CUP -> A -> MUTE CITY Twist Road
+2100 START
+2110
+2400 RIGHT
+2410
+2440 RIGHT
+2450
+2500 A
+2510
+2650 A
+2660
+2800 A
+2810
+# Z before the cover versions were bought: nothing (no music icon) -> B: cup screen -> B: mode select
+3100 Z
+3110
+3160 !music=before-purchase
+3180 B
+3190
+3430 B
+3440
+# mode select: DOWN DOWN LEFT LEFT: CUSTOMIZE -> A -> RIGHT RIGHT: F-ZERO SHOP -> A
+3730 DOWN
+3740
+3790 DOWN
+3800
+3850 LEFT
+3860
+3910 LEFT
+3920
+3970 A
+3980
+4370 RIGHT
+4380
+4420 RIGHT
+4430
+4470 A
+4480
+# code 9 (sounds-of-mute-city, controller 1): X X X Y X X X Y Z Z LEFT RIGHT LEFT RIGHT LEFT RIGHT
+4970 X
+4980
+4990 X
+5000
+5010 X
+5020
+5030 Y
+5040
+5050 X
+5060
+5070 X
+5080
+5090 X
+5100
+5110 Y
+5120
+5130 Z
+5140
+5150 Z
+5160
+5170 LEFT
+5180
+5190 RIGHT
+5200
+5210 LEFT
+5220
+5230 RIGHT
+5240
+5250 LEFT
+5260
+5270 RIGHT
+5280
+5290
+# code 8 (sounds-of-big-blue, controller 1): Z LEFT RIGHT LEFT Z Y X Z LEFT RIGHT LEFT RIGHT Z X Z X Z
+5440 Z
+5450
+5460 LEFT
+5470
+5480 RIGHT
+5490
+5500 LEFT
+5510
+5520 Z
+5530
+5540 Y
+5550
+5560 X
+5570
+5580 Z
+5590
+5600 LEFT
+5610
+5620 RIGHT
+5630
+5640 LEFT
+5650
+5660 RIGHT
+5670
+5680 Z
+5690
+5700 X
+5710
+5720 Z
+5730
+5740 X
+5750
+5760 Z
+5770
+5780
+# 198 tickets; ITEMS: Sounds of MUTE CITY -> A, DOWN: Sounds of BIG BLUE -> A -> B -> B: saved -> B
+5930 !tickets=198
+5950 DOWN
+5960
+5990 DOWN
+6000
+6030 A
+6040
+6380 A
+6390
+6440 DOWN
+6450
+6500 A
+6510
+6560 B
+6580
+6860 !progress=bought
+6880 B
+6890
+7280 B
+7290
+# mode select: UP UP RIGHT RIGHT: TIME ATTACK -> A -> A -> RUBY CUP -> MUTE CITY Twist Road (music icon)
+7680 UP
+7690
+7740 UP
+7750
+7800 RIGHT
+7810
+7860 RIGHT
+7870
+7920 A
+7930
+8070 A
+8080
+8220 A
+8230
+8520 !music=mute-city
+# Z: the cover version (icon lit) -> RIGHT: CASINO PALACE (another venue: off, Z does nothing) -> LEFT: MUTE CITY -> Z
+8540 Z
+8550
+8600 !music=mute-city-z
+8620 RIGHT
+8630
+8720 !music=casino-palace
+8740 Z
+8750
+8800 !music=casino-palace-z
+8820 LEFT
+8830
+8920 Z
+8930
+8980 !music=mute-city-z-again
+# A: machine -> machine settings -> course intro -> race (A held): secret_mc.adx
+9000 A
+9010
+9150 A
+9160
+9300 A
+9310
+9450 A
+9460
+9600 A
+9610
+9750 A
+# GO (expected at frame 10144)
+10144 !wait-race
+10540 !bgm=mute-city-race
+10550 !music=mute-city-race
+10750
+# pause -> Select Course -> YES -> cup screen: RIGHT: SAPPHIRE CUP -> A -> BIG BLUE Drift Highway -> Z
+10800 START
+10810
+10850 DOWN
+10860
+10890 DOWN
+10900
+10930 DOWN
+10940
+10970 A
+10980
+11040 LEFT
+11050
+11090 A
+11100
+11390 RIGHT
+11400
+11440 A
+11450
+11690 !music=big-blue
+11710 Z
+11720
+11790 !music=big-blue-z
+# A: machine -> machine settings -> course intro -> race (A held): secret_bb.adx
+11810 A
+11820
+11960 A
+11970
+12110 A
+12120
+12260 A
+12270
+12410 A
+12420
+12560 A
+# GO (expected at frame 12954)
+12954 !wait-race
+13350 !bgm=big-blue-race
+13360 !music=big-blue-race
+13560
+# pause -> UP: Quit -> "Quitting Time Attack. OK?" -> LEFT, A: YES -> mode select
+13610 START
+13620
+13660 UP
+13670
+13710 A
+13720
+13780 LEFT
+13790
+13830 A
+13840
+# mode select (about frame 13863); the end
+13863 !wait-scene=SMD_SEL_MODE
+14000 !end
