@@ -23,6 +23,11 @@
 #else
 #include <dlfcn.h>
 #endif
+#if defined(__linux__)
+#include <elf.h>
+#include <link.h>
+#include <unistd.h>
+#endif
 
 #include "card/storage.h"
 
@@ -157,6 +162,64 @@ bool SymbolTable::load_pe(const std::string& path_utf8) {
   return !symbols_.empty();
 }
 
+#if defined(__linux__)
+bool SymbolTable::load_elf(const std::string& path_utf8) {
+  symbols_.clear();
+  code_sections_.clear();
+  std::FILE* f = std::fopen(path_utf8.c_str(), "rb");
+  if (!f) return false;
+  struct Closer {
+    std::FILE* f;
+    ~Closer() { std::fclose(f); }
+  } closer{f};
+  Elf64_Ehdr eh;
+  if (!read_at(f, 0, &eh, sizeof eh) || std::memcmp(eh.e_ident, ELFMAG, SELFMAG) != 0 ||
+      eh.e_ident[EI_CLASS] != ELFCLASS64 || eh.e_ident[EI_DATA] != ELFDATA2LSB ||
+      eh.e_shentsize != sizeof(Elf64_Shdr) || eh.e_phentsize != sizeof(Elf64_Phdr)) {
+    return false;
+  }
+  // the image's start, where dladdr's base is: the page of the lowest loaded address (0 for a position-independent
+  // program or a library, whose symbols count from the image's start; the link address for a program at a fixed one)
+  const uint64_t page = static_cast<uint64_t>(sysconf(_SC_PAGESIZE));
+  uint64_t image_start = UINT64_MAX;
+  for (uint16_t i = 0; i < eh.e_phnum; i++) {
+    Elf64_Phdr ph;
+    if (!read_at(f, eh.e_phoff + uint64_t{i} * sizeof ph, &ph, sizeof ph)) return false;
+    if (ph.p_type == PT_LOAD) image_start = std::min(image_start, ph.p_vaddr & ~(page - 1));
+  }
+  if (image_start == UINT64_MAX) return false;
+  std::vector<Elf64_Shdr> sections(eh.e_shnum);
+  if (sections.empty() || !read_at(f, eh.e_shoff, sections.data(), sections.size() * sizeof(Elf64_Shdr))) return false;
+  for (const Elf64_Shdr& s : sections) {
+    if ((s.sh_flags & SHF_EXECINSTR) != 0 && s.sh_addr >= image_start) {
+      code_sections_.emplace_back(static_cast<uint32_t>(s.sh_addr - image_start),
+                                  static_cast<uint32_t>(s.sh_addr - image_start + s.sh_size));
+    }
+  }
+  for (const Elf64_Shdr& s : sections) {
+    if (s.sh_type != SHT_SYMTAB || s.sh_entsize != sizeof(Elf64_Sym) || s.sh_link >= sections.size()) continue;
+    const Elf64_Shdr& names = sections[s.sh_link];
+    constexpr uint64_t kMaxTableBytes = 256u << 20;  // (a damaged header must not make the report allocate gigabytes)
+    if (s.sh_size > kMaxTableBytes || names.sh_size > kMaxTableBytes) return false;
+    std::vector<Elf64_Sym> syms(s.sh_size / sizeof(Elf64_Sym));
+    std::vector<char> strings(names.sh_size);
+    if (!read_at(f, s.sh_offset, syms.data(), syms.size() * sizeof(Elf64_Sym)) ||
+        !read_at(f, names.sh_offset, strings.data(), strings.size())) {
+      return false;
+    }
+    // the defined functions, global and file-local (static)
+    for (const Elf64_Sym& sym : syms) {
+      if (ELF64_ST_TYPE(sym.st_info) != STT_FUNC || sym.st_shndx == SHN_UNDEF || sym.st_value < image_start) continue;
+      if (sym.st_name >= strings.size()) continue;
+      std::string name(&strings[sym.st_name], strnlen(&strings[sym.st_name], strings.size() - sym.st_name));
+      if (!name.empty()) symbols_.emplace_back(static_cast<uint32_t>(sym.st_value - image_start), std::move(name));
+    }
+  }
+  std::stable_sort(symbols_.begin(), symbols_.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+  return !symbols_.empty();
+}
+#endif
+
 const std::string* SymbolTable::find(uint64_t rva, uint64_t& offset) const {
   bool in_code = false;
   for (const auto& [lo, hi] : code_sections_) in_code |= rva >= lo && rva < hi;
@@ -200,6 +263,55 @@ std::string pe_build_id(const void* base) {
 #endif
   return {};
 }
+
+#if defined(__linux__)
+namespace {
+
+// The name and the contents of an ELF note are each padded to a multiple of 4 bytes (the ELF spec's note layout).
+constexpr size_t kElfNoteAlign = 4;
+
+// `bytes` rounded up to the note's padding.
+size_t elf_note_padded(size_t bytes) { return (bytes + kElfNoteAlign - 1) & ~(kElfNoteAlign - 1); }
+
+}  // namespace
+
+std::string elf_build_id() {
+  std::string id;
+  // the first object dl_iterate_phdr reports is the program itself
+  dl_iterate_phdr(
+      [](dl_phdr_info* info, size_t, void* out) -> int {
+        auto* result = static_cast<std::string*>(out);
+        for (int i = 0; i < info->dlpi_phnum && result->empty(); i++) {
+          const ElfW(Phdr)& ph = info->dlpi_phdr[i];
+          if (ph.p_type != PT_NOTE) continue;
+          const auto* p = reinterpret_cast<const uint8_t*>(info->dlpi_addr + ph.p_vaddr);
+          size_t at = 0;
+          while (at + sizeof(ElfW(Nhdr)) <= ph.p_memsz) {
+            ElfW(Nhdr) note;
+            std::memcpy(&note, p + at, sizeof note);
+            const size_t name_at = at + sizeof note;
+            const size_t desc_at = name_at + elf_note_padded(note.n_namesz);
+            const size_t next = desc_at + elf_note_padded(note.n_descsz);
+            if (next > ph.p_memsz) break;
+            // the note's name "GNU" with its terminating zero
+            if (note.n_type == NT_GNU_BUILD_ID && note.n_namesz == sizeof "GNU" &&
+                std::memcmp(p + name_at, "GNU", sizeof "GNU") == 0) {
+              static const char kHex[] = "0123456789abcdef";
+              for (size_t k = 0; k < note.n_descsz; k++) {  // each byte as two hex digits, the high one first
+                result->push_back(kHex[p[desc_at + k] >> 4]);
+                result->push_back(kHex[p[desc_at + k] & 15]);
+              }
+              break;
+            }
+            at = next;
+          }
+        }
+        return 1;  // only the program
+      },
+      &id);
+  return id;
+}
+#endif
 
 const char* exception_text(uint32_t code) {
   static const struct {
@@ -374,6 +486,46 @@ CodeAddress Symbolizer::describe(uint64_t address) {
     IMAGEHLP_MODULE64 mi{};
     mi.SizeOfStruct = sizeof mi;
     a.guessed = SymGetModuleInfo64(GetCurrentProcess(), address, &mi) && mi.SymType == SymExport;
+  }
+#elif defined(__linux__)
+  Dl_info info{};
+  if (!dladdr(reinterpret_cast<void*>(address), &info) || !info.dli_fbase) return a;
+  const uint64_t base = reinterpret_cast<uint64_t>(info.dli_fbase);
+  Module* m = nullptr;
+  for (Module* x : modules_) {
+    if (x->base == base) m = x;
+  }
+  if (!m) {
+    m = new Module;
+    m->base = base;
+    m->path = info.dli_fname ? info.dli_fname : "?";
+    // the program itself: dladdr gives the name it was started by (maybe relative to a folder left since)
+    Dl_info own{};
+    if (dladdr(reinterpret_cast<void*>(&format_address), &own) && own.dli_fbase == info.dli_fbase) {
+      char buf[4096];
+      const ssize_t n = readlink("/proc/self/exe", buf, sizeof buf - 1);
+      if (n > 0) m->path.assign(buf, static_cast<size_t>(n));
+    }
+    m->name = fs::path(m->path).filename().string();
+    m->has_table = m->table.load_elf(m->path);
+    modules_.push_back(m);
+  }
+  a.module = m->name;
+  a.module_path = m->path;
+  a.module_base = base;
+  a.offset = address - base;
+  uint64_t off = 0;
+  if (m->has_table) {
+    if (const std::string* name = m->table.find(a.offset, off)) {
+      a.function = demangle(*name);
+      a.function_offset = off;
+      return a;
+    }
+  }
+  if (info.dli_sname && info.dli_saddr) {
+    a.function = demangle(info.dli_sname);
+    a.function_offset = address - reinterpret_cast<uint64_t>(info.dli_saddr);
+    a.guessed = true;
   }
 #else
   Dl_info info{};

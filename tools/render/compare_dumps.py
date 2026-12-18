@@ -4,7 +4,7 @@ with Vulkan and with OpenGL (docs/RENDERER.md "OpenGL backend").
 
 usage:
   python -I tools/render/compare_dumps.py <dir a> <dir b> [--diff-dir DIR] [--worst N] [--tolerance T] [--csv FILE]
-                                         [--jobs N]
+                                         [--jobs N] [--max-over-share P]
 
 Per frame (the PNG files both folders have): the share of pixels that differ in any of R, G, B; the share that differ
 by more than the tolerance (default 8 of 255); the largest and the mean channel difference (over all pixels). With
@@ -12,7 +12,8 @@ by more than the tolerance (default 8 of 255); the largest and the mean channel 
 differing pixels): <name>.diff.png = |a - b| per channel times 8, and <name>.mask.png = white where the pixel differs
 by more than the tolerance. Plain Python (no numpy / PIL): frames whose files are byte-identical are not decoded, the
 others are compared by --jobs processes at a time (default: the number of processors). Exit code 0, 1 when there is
-nothing to compare or a frame's size differs.
+nothing to compare or a frame's size differs; with --max-over-share P, 2 when a frame has more than P % of its pixels
+over the tolerance (tests/scenarios/compare_gl_runs.cmake: OpenGL and Vulkan pictures that may differ by rounding).
 """
 import concurrent.futures
 import os
@@ -149,7 +150,8 @@ def compare_files(da, db, name, tol):
 
 def main(argv):
     args = [a for a in argv[1:]]
-    opts = {"--diff-dir": None, "--worst": "5", "--tolerance": "8", "--csv": None, "--jobs": str(os.cpu_count() or 4)}
+    opts = {"--diff-dir": None, "--worst": "5", "--tolerance": "8", "--csv": None, "--jobs": str(os.cpu_count() or 4),
+            "--max-over-share": None}
     pos = []
     i = 0
     while i < len(args):
@@ -208,7 +210,15 @@ def main(argv):
             write_png(stem + ".diff.png", w, h, full["diff_rows"])
             write_png(stem + ".mask.png", w, h, full["mask_rows"])
             print(f"wrote {stem}.diff.png / .mask.png")
-    return 1 if bad else 0
+    if bad:
+        return 1
+    if opts["--max-over-share"] is not None:
+        limit = float(opts["--max-over-share"])
+        too_far = [r["name"] for r in results if 100 * r["over"] > limit]
+        if too_far:
+            print(f"more than {limit} % of the pixels differ by more than {tol} levels in: {' '.join(too_far)}")
+            return 2
+    return 0
 
 
 if __name__ == "__main__":

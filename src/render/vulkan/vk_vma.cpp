@@ -11,4 +11,8 @@
 #pragma clang diagnostic ignored "-Wunused-variable"
 #pragma clang diagnostic ignored "-Wunused-function"
 #endif
+#if defined(__clang__) && !defined(_WIN32)
+// (the placeholder class of VmaWin32Handle, without VMA_EXTERNAL_MEMORY_WIN32)
+#pragma clang diagnostic ignored "-Wunused-private-field"
+#endif
 #include "vk_mem_alloc.h"

@@ -11,8 +11,11 @@ add_test(NAME extract COMMAND test_extract ${CMAKE_CURRENT_BINARY_DIR}/extract_s
 #     (check_*.cmake, compare runs, a script the check file uses by default) that does not read the markers; a test of
 #     this kind that shows a known problem gets WILL_FAIL (or a check of its own) and the label known_problem where it
 #     is added, with the P-NNN in a comment (docs/PROBLEMS.md).
+#   fzgx_scenario_scripts_elsewhere(<system> <script>...): the tests that run these scripts exist only in <system>'s
+#     build (Windows: they test Windows' own parts); another system's build lists them in fzgx_scenarios.txt as
+#     "(<system> only)" instead of stopping the configure step.
 # <script> is a file name in tests/scenarios or a full path. The labeller's every-scenario check wants every
-# tests/scenarios/*.txt registered by one of the two (0.7.0; the end of this file).
+# tests/scenarios/*.txt registered by one of these (0.7.0; the end of this file).
 function(fzgx_register_scenario_script test kind script)
   if(NOT IS_ABSOLUTE "${script}")
     set(script "${PROJECT_SOURCE_DIR}/tests/scenarios/${script}")
@@ -31,6 +34,18 @@ endfunction()
 function(fzgx_scenario_scripts_used test)
   foreach(script IN LISTS ARGN)
     fzgx_register_scenario_script("${test}" check "${script}")
+  endforeach()
+endfunction()
+function(fzgx_scenario_scripts_elsewhere system)
+  foreach(script IN LISTS ARGN)
+    if(NOT IS_ABSOLUTE "${script}")
+      set(script "${PROJECT_SOURCE_DIR}/tests/scenarios/${script}")
+    endif()
+    get_filename_component(script "${script}" ABSOLUTE)
+    if(NOT EXISTS "${script}")
+      message(FATAL_ERROR "the scenario script ${script} (${system} only) does not exist")
+    endif()
+    set_property(GLOBAL PROPERTY "FZGX_SCRIPT_ELSEWHERE_${script}" "${system}")
   endforeach()
 endfunction()
 
@@ -123,7 +138,8 @@ if(TARGET fzgx)
   # The same session with the OpenGL backend (--renderer opengl; docs/RENDERER.md "OpenGL backend"), with the
   # driver's optional features and as plain OpenGL 4.1 (FZGX_GL_PLAIN41=1): the game must not notice the graphics API -
   # the memory cards (the ghost), the settings, the last frame and the audio equal the Vulkan run's
-  # (scenario_title_to_race_gl_same). Skipped without OpenGL 4.1. Each OpenGL run is the fixture of its own comparison
+  # (scenario_title_to_race_gl_same; on Linux the last frame within rounding: compare_gl_runs.cmake). Skipped without
+  # OpenGL 4.1. Each OpenGL run is the fixture of its own comparison
   # only (scenario_title_to_race_gl_runs, scenario_title_to_race_gl_plain41_runs), so that `ctest -L quick` runs the
   # OpenGL session without the plain 4.1 one (the test tiers at the end of this file).
   foreach(plain IN ITEMS 0 1)
@@ -141,9 +157,21 @@ if(TARGET fzgx)
                          ENVIRONMENT FZGX_GL_PLAIN41=${plain} FIXTURES_SETUP ${name}_runs)
     fzgx_scenario_timeout(${name} 14000)
     fzgx_scenario_test(${name} title_to_race.txt)
-    add_test(NAME ${name}_same
-             COMMAND ${CMAKE_COMMAND} -DA=${ttr}/run1 -DB=${ttr}/gl${plain}
-                     -P ${CMAKE_CURRENT_SOURCE_DIR}/scenarios/compare_runs.cmake)
+    if(LINUX)
+      # Linux: the pictures may differ by rounding (Mesa's two drivers; compare_gl_runs.cmake), the rest is identical
+      find_package(Python3 COMPONENTS Interpreter QUIET)
+      set(gl_rounding_levels 8)        # a pixel's difference that still counts as rounding
+      set(gl_rounding_max_share 0.01)  # % of a picture's pixels that may differ more (the Steam Deck: 0.001 %)
+      add_test(NAME ${name}_same
+               COMMAND ${CMAKE_COMMAND} -DA=${ttr}/run1 -DB=${ttr}/gl${plain} -DPYTHON=${Python3_EXECUTABLE}
+                       -DCOMPARE=${PROJECT_SOURCE_DIR}/tools/render/compare_dumps.py -DTOLERANCE=${gl_rounding_levels}
+                       -DMAX_OVER_SHARE=${gl_rounding_max_share}
+                       -P ${CMAKE_CURRENT_SOURCE_DIR}/scenarios/compare_gl_runs.cmake)
+    else()
+      add_test(NAME ${name}_same
+               COMMAND ${CMAKE_COMMAND} -DA=${ttr}/run1 -DB=${ttr}/gl${plain}
+                       -P ${CMAKE_CURRENT_SOURCE_DIR}/scenarios/compare_runs.cmake)
+    endif()
     set_tests_properties(${name}_same PROPERTIES SKIP_REGULAR_EXPRESSION "scenario skipped"
                          FIXTURES_REQUIRED "scenario_title_to_race_runs;${name}_runs")
   endforeach()
@@ -949,6 +977,8 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/v0110_fixes.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/v0120_clean.cmake)
 # 1.0.0: the long texts read from the player's data folder (the loader and the data folder's check)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/v100_texts.cmake)
+# Linux: the play folder (tools/package/make_play_folder_linux.sh; Linux only)
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/linux_package.cmake)
 # The every-scenario check (0.7.0, in fzgx_label_test_tiers below): every tests/scenarios/*.txt must be run by a test,
 # or the configure step of the full development build stops (a new script is registered where its test is added:
 # fzgx_scenario_test / fzgx_scenario_scripts_used, the top of this file); since 0.8.0 also every
@@ -1175,10 +1205,13 @@ function(fzgx_label_test_tiers)
       set(name "sweep/${name}")
     endif()
     get_property(tests GLOBAL PROPERTY "FZGX_SCRIPT_TESTS_${file}")
+    get_property(elsewhere GLOBAL PROPERTY "FZGX_SCRIPT_ELSEWHERE_${file}")
     if(tests)
       list(REMOVE_DUPLICATES tests)
       string(REPLACE ";" "," tests "${tests}")
       string(APPEND listing "${name} ${tests}\n")
+    elseif(elsewhere)
+      string(APPEND listing "${name} (${elsewhere} only)\n")
     else()
       string(APPEND listing "${name} -\n")
       list(APPEND unrun "${name}")

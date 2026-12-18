@@ -5,7 +5,8 @@
 # - app_version_text (tools/package/check_version_text.py): the program names the version text of this build
 #   (FZGX_VERSION_TEXT) in its data and in its version information, and no release candidate's version besides it;
 #   so a release built after a candidate cannot keep the candidate's version information (--any-commit: a build of a
-#   tree with changes passes too; the release check runs it without);
+#   tree with changes passes too; the release check runs it without; on Linux --no-resource: the program has no
+#   version information);
 # - app_version_text_selftest (check_version_text.py --self-test): its rules on made-up bytes.
 add_test(NAME app_version_suffix
          COMMAND ${CMAKE_COMMAND} -DSRC=${PROJECT_SOURCE_DIR} -DOUT=${CMAKE_CURRENT_BINARY_DIR}/app_version_suffix
@@ -19,9 +20,13 @@ if(Python3_FOUND)
                        PASS_REGULAR_EXPRESSION "check_version_text self-test: ok")
   list(APPEND fzgx_quick_tests app_version_text_selftest)
   if(TARGET fzgx)
+    set(fzgx_version_text_options --any-commit)
+    if(NOT WIN32)
+      list(APPEND fzgx_version_text_options --no-resource)  # (version information is Windows' own)
+    endif()
     add_test(NAME app_version_text
-             COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/package/check_version_text.py --any-commit
-                     $<TARGET_FILE:fzgx> ${FZGX_VERSION_TEXT})
+             COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/package/check_version_text.py
+                     ${fzgx_version_text_options} $<TARGET_FILE:fzgx> ${FZGX_VERSION_TEXT})
     set_tests_properties(app_version_text PROPERTIES TIMEOUT 60)
     list(APPEND fzgx_quick_tests app_version_text)
   endif()

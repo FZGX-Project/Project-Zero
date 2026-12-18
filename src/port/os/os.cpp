@@ -102,6 +102,8 @@ uint8_t* place_arena(size_t bytes) {
   std::printf("arena: at 0x%llx (FZGX_ARENA_AT, development)\n", static_cast<unsigned long long>(want));
   return static_cast<uint8_t*>(p);
 #else
+  (void)bytes;
+  (void)want;
   std::fprintf(stderr, "FZGX_ARENA_AT=%s: only on Windows so far\n", at);
   std::exit(1);
 #endif

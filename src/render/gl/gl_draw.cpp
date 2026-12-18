@@ -26,7 +26,11 @@ const char kGxVert[] =
 #include "gl_gx_vert.inc"
     ;
 const char kGxFrag[] =
+#if defined(__linux__)
+#include "gl_gx_linux_frag.inc"  // (gx_linux.frag: the TEV inputs without arrays, its first lines say why)
+#else
 #include "gl_gx_frag.inc"
+#endif
     ;
 const char kGxLineGeom[] =
 #include "gl_gx_line_geom.inc"

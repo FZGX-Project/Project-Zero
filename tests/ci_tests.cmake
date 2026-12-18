@@ -21,9 +21,12 @@
 # The checks of GitHub Actions' own steps, tested here (seconds each, also quick):
 # - ci_results_selftest (tools/test/check_ci_results.py --self-test): made-up ctest results (JUnit) in the build folder:
 #   all passed is ok; a skipped, failed, missing or extra test, no tests and an empty list fail;
-# - ci_artifacts_selftest (tools/ci/check_artifacts.sh --self-test, Git Bash): made-up results folders: only *.xml,
-#   *.log and *.txt directly in the folder pass; a program, library, archive, debug file, save, other file or subfolder
-#   fails.
+# - ci_artifacts_selftest (tools/ci/check_artifacts.sh --self-test, Git Bash; on Linux the system's bash): made-up
+#   results folders: only *.xml, *.log and *.txt directly in the folder pass; a program, library, archive, debug file,
+#   save, other file or subfolder fails.
+#
+# On Linux (docs/BUILDING.md "Linux") the list leaves out the tests of Windows' own parts, which a Linux build does not
+# have (the end of this file).
 if(Python3_FOUND)
   add_test(NAME ci_results_selftest
            COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/test/check_ci_results.py
@@ -32,9 +35,16 @@ if(Python3_FOUND)
                        PASS_REGULAR_EXPRESSION "check_ci_results self-test: ok")
   list(APPEND fzgx_quick_tests ci_results_selftest)
 endif()
-if(fzgx_package_bash)
+set(fzgx_ci_bash "${fzgx_package_bash}")
+if(NOT WIN32)
+  find_program(FZGX_BASH bash)
+  if(FZGX_BASH)
+    set(fzgx_ci_bash "${FZGX_BASH}")
+  endif()
+endif()
+if(fzgx_ci_bash)
   add_test(NAME ci_artifacts_selftest
-           COMMAND ${fzgx_package_bash} ${PROJECT_SOURCE_DIR}/tools/ci/check_artifacts.sh
+           COMMAND ${fzgx_ci_bash} ${PROJECT_SOURCE_DIR}/tools/ci/check_artifacts.sh
                    --self-test ${CMAKE_CURRENT_BINARY_DIR}/ci_artifacts_selftest)
   set_tests_properties(ci_artifacts_selftest PROPERTIES TIMEOUT 60
                        PASS_REGULAR_EXPRESSION "check_artifacts self-test: ok")
@@ -66,6 +76,18 @@ set(fzgx_ci_tests
   # the play folder (Git Bash and Python 3; the release layout, the licences, updating a player's folder)
   package_licenses_table package_play_folder package_play_folder_update
 )
+if(NOT WIN32)
+  # Windows' own parts (tests/cmake/v090_window.cmake, v091_boxes.cmake, v0100_import.cmake): the console and window
+  # subsystems, the program's resource and manifest, message boxes and the box probe that reads them (also the save
+  # import's questions), the C runtime's error boxes; and the play folder (tests/cmake/v090_package.cmake), until a
+  # Linux play folder exists; and same_code_selftest (tests/cmake/v0120_clean.cmake: the Windows build's object
+  # formats).
+  list(REMOVE_ITEM fzgx_ci_tests
+    app_bad_option_console app_bad_option_detached app_console_switch_pipes app_import_saves app_log_without_console
+    app_manifest app_message_box_buttons app_unattended_crt_errors app_version_resource app_window_subsystem
+    box_probe_selftest package_licenses_table package_play_folder package_play_folder_update
+    same_code_selftest)
+endif()
 
 # Gives every test of fzgx_ci_tests the label ci and checks the rules above; writes <build>/fzgx_ci_tests.txt.
 function(fzgx_label_ci_tests)

@@ -39,6 +39,17 @@ else()
   set_target_properties(fzgx PROPERTIES ENABLE_EXPORTS ON)
   target_link_libraries(fzgx PRIVATE ${CMAKE_DL_LIBS})
 endif()
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  # The Linux play folder (tools/package/make_play_folder_linux.sh): the program finds SDL 3 in lib/ next to itself
+  # (run path $ORIGIN/lib, no folder of the build machine), and the build puts SDL's library there too, so the program
+  # starts the same way from the build folder and from a play folder.
+  set_target_properties(fzgx PROPERTIES BUILD_WITH_INSTALL_RPATH ON INSTALL_RPATH "$ORIGIN/lib")
+  add_custom_command(TARGET fzgx POST_BUILD
+                     COMMAND ${CMAKE_COMMAND} -E make_directory $<TARGET_FILE_DIR:fzgx>/lib
+                     COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:SDL3::SDL3>
+                             $<TARGET_FILE_DIR:fzgx>/lib/$<TARGET_SONAME_FILE_NAME:SDL3::SDL3>
+                     VERBATIM)
+endif()
 
 # The program version (version.h, docs/DIAGNOSTICS.md): version.cmake writes version.c at every build from git (the
 # commit, uncommitted changes) and the date; the file only changes (and the program only relinks) when the text does.

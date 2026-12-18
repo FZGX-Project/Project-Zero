@@ -154,6 +154,9 @@ std::atomic<pthread_t> g_presenter_pthread{};
 std::atomic<bool> g_presenter_known{false};
 std::atomic<bool> g_hang_captured{false};
 pthread_t g_main_pthread{};
+#if defined(__linux__)
+char g_build_id[48] = "";  // the program's ELF build id (elf_build_id), read once at install
+#endif
 #endif
 
 uint64_t current_thread_id() {
@@ -538,6 +541,9 @@ void step_stack() {
     char buf[4096];
     const ssize_t n = readlink("/proc/self/exe", buf, sizeof buf - 1);
     exe_path = n > 0 ? std::string(buf, static_cast<size_t>(n)) : "ProjectZero";
+#if defined(__linux__)
+    build_id = g_build_id;
+#endif
   }
   uint64_t frames[kMaxFrames];
   const size_t n = static_cast<size_t>(std::max(0, g_job.nframes));
@@ -549,12 +555,20 @@ void step_stack() {
     s += "where: " + format_address(sym.describe(at == 0 ? frames[0] : frames[at] - 1)) + "  (frame #" +
          std::to_string(at) + ": the first one outside the fatal error's own path)\n";
   }
-  std::snprintf(line, sizeof line, "thread: %s\n", thread_note(g_job.thread_id).c_str());
+  // the thread as the Windows reports name it: "thread: <id> (<role>)", a hang's stack under "thread <id> (<role>):"
+  const std::string note = thread_note(g_job.thread_id);
+  const char* role_open = note.empty() ? "" : " (";
+  const char* role_close = note.empty() ? "" : ")";
+  const auto thread_id = static_cast<unsigned long long>(g_job.thread_id);
+  std::snprintf(line, sizeof line, "thread: %llu%s%s%s\n", thread_id, role_open, note.c_str(), role_close);
   s += line;
-  add_stack(s, sym,
-            g_job.kind == Kind::kHang ? "\nstack of the thread that presented the last picture:"
-                                      : "\nstack (the first frames are the signal handler's own):",
-            frames, n, own);
+  if (g_job.kind == Kind::kHang) {
+    s += "\nthe stack of the thread that presented the last picture (the other threads' stacks: Windows only):\n";
+    std::snprintf(line, sizeof line, "\nthread %llu%s%s%s:", thread_id, role_open, note.c_str(), role_close);
+    add_stack(s, sym, line, frames, n, own);
+  } else {
+    add_stack(s, sym, "\nstack (the first frames are the signal handler's own):", frames, n, own);
+  }
 #endif
   // how to get the source lines (docs/DIAGNOSTICS.md "Reading a crash report"): the full program in symbols/<build id>
   // next to the program (a play folder updated without a symbols archive), else the program itself, which is right for
@@ -870,7 +884,9 @@ void install_signals() {
 }
 #endif
 
+#ifdef _WIN32
 void on_abort_signal(int) { fatal("the program aborts (SIGABRT)"); }
+#endif
 
 void on_terminate() {
   std::string what = "std::terminate";
@@ -1049,6 +1065,9 @@ void install(const std::string& save_dir, bool unattended) {
   SetThreadStackGuarantee(&guarantee);
 #else
   g_main_pthread = pthread_self();
+#if defined(__linux__)
+  std::snprintf(g_build_id, sizeof g_build_id, "%s", elf_build_id().c_str());
+#endif
   if (pipe(g_go) == 0) {
     fcntl(g_go[0], F_SETFD, FD_CLOEXEC);
     fcntl(g_go[1], F_SETFD, FD_CLOEXEC);

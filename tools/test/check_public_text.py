@@ -96,6 +96,7 @@ CODE_IDENTIFIERS = [
     ("tools/decomp/build_unitdb.py",
      r"\b" + W_ + r" = |, " + W_ + r", |\(module, " + W_ + r"\)|the " + W_ + r"s appear"),
     ("tools/decomp/unit_overrides.csv", r"\(" + W_ + r" [a-z_]+,"),
+    ("tools/package/make_play_folder_linux.sh", r"--(?:numeric-)?" + W_ + r"\b"),  # tar's options
 ]
 CODE_IDENTIFIER_FILES = {path for path, _text in CODE_IDENTIFIERS}
 # A bare id in brackets ("(M4)", "(F4; ...)", "(F5: ...)") counts only on a line that speaks of a decision, a review

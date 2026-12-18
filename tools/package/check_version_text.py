@@ -1,6 +1,6 @@
 """Checks that a program file is the version it should be, in every place it names its version.
 
-    python -I tools/package/check_version_text.py [--any-commit] <ProjectZero.exe> <x.y.z[-rcN]>
+    python -I tools/package/check_version_text.py [--any-commit] [--no-resource] <ProjectZero.exe> <x.y.z[-rcN]>
     python -I tools/package/check_version_text.py --self-test
 
 The program names its version twice: in its data as ASCII ("<x.y.z[-rcN]> <commit> <date>", src/app/version.cmake)
@@ -8,7 +8,8 @@ and in its version information as UTF-16 (Explorer's Properties > Details: the t
 ProductVersion, src/app/version_resource.h.in). This check passes only when
 - an ASCII string is exactly "<version> <commit> <date>" (the commit 7 to 64 hex digits, never "-dirty"; with
   --any-commit, as the ctest app_version_text checks a development build, also "<hash>-dirty.<hash>" or "nogit");
-- the UTF-16 text of the version is in the file;
+- the UTF-16 text of the version is in the file (not with --no-resource: a program of a system without version
+  information, Linux);
 - no ASCII or UTF-16 string names another version with a release candidate's suffix (x.y.z-rcN): a release (no
   suffix) holds no "-rc" version at all, so a resource left over from a candidate's build fails here.
 Prints "check_version_text: ok (...)" (exit code 0) or every problem (exit code 1); 2 for a file that cannot be read.
@@ -33,7 +34,7 @@ def utf16_strings(data, minlen=5):
     return out
 
 
-def check(data, version, any_commit=False):
+def check(data, version, any_commit=False, no_resource=False):
     problems = []
     if not VERSION_RE.match(version):
         return ["the expected version %r is not x.y.z or x.y.z-rcN" % version]
@@ -45,7 +46,7 @@ def check(data, version, any_commit=False):
         problems.append("no version text \"%s <commit> <date>\" (version texts found: %s)" % (
             version, ", ".join(named) or "none"))
     wide = utf16_strings(data)
-    if version not in wide:
+    if version not in wide and not no_resource:
         problems.append("no UTF-16 text %s (the version information)" % version)
     for kind, strings in (("ASCII", texts), ("UTF-16", wide)):
         for s in sorted(set(strings)):
@@ -73,11 +74,14 @@ def self_test():
         ("dirty, --any-commit", blob("1.0.0 abcdef0-dirty.123456 2026-12-20", "1.0.0"), "1.0.0", True),
         ("candidate left over, --any-commit", blob("1.0.0 nogit 1999-12-31", "1.0.0-rc1"), "1.0.0", False),
         ("no resource", blob("1.0.0 abcdef0 2026-12-20", "x"), "1.0.0", False),
+        ("no resource, --no-resource", blob("1.0.0 abcdef0 2026-12-20", "x"), "1.0.0", True),
+        ("candidate left over, --no-resource", blob("1.0.0 abcdef0 2026-12-20", "1.0.0-rc1"), "1.0.0", False),
         ("bad expectation", blob("1.0.0-beta abcdef0 1999-12-31", "1.0.0-beta"), "1.0.0-beta", False),
     ]
     failed = 0
     for name, data, version, want_ok in cases:
-        problems = check(data, version, any_commit=name.endswith("--any-commit"))
+        problems = check(data, version, any_commit=name.endswith("--any-commit"),
+                         no_resource=name.endswith("--no-resource"))
         ok = not problems
         print("check_version_text self-test: %s: %s (want %s)%s" % (
             name, "ok" if ok else "refused", "ok" if want_ok else "refused",
@@ -94,6 +98,9 @@ def main(argv):
     any_commit = len(argv) > 1 and argv[1] == "--any-commit"
     if any_commit:
         argv = argv[:1] + argv[2:]
+    no_resource = len(argv) > 1 and argv[1] == "--no-resource"
+    if no_resource:
+        argv = argv[:1] + argv[2:]
     if len(argv) != 3:
         print(__doc__)
         return 2
@@ -103,13 +110,13 @@ def main(argv):
     except OSError as e:
         print("check_version_text: cannot read %s: %s" % (argv[1], e))
         return 2
-    problems = check(data, argv[2], any_commit)
+    problems = check(data, argv[2], any_commit, no_resource)
     for p in problems:
         print("check_version_text: %s: %s" % (argv[1], p))
     if problems:
         return 1
-    print("check_version_text: ok (%s: the version %s in its data and its version information, no other "
-          "candidate's version)" % (argv[1], argv[2]))
+    print("check_version_text: ok (%s: the version %s in its data%s, no other candidate's version)" % (
+        argv[1], argv[2], "" if no_resource else " and its version information"))
     return 0
 
 

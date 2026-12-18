@@ -82,7 +82,7 @@ GlBackend::Scope::Scope(GlBackend* b) : b_(b) {
     return;
   }
   // another thread (the main thread waits meanwhile; docs: gl_internal.h)
-  if (!b->other_.ctx || !SDL_GL_MakeCurrent(b->win_, b->other_.ctx)) {
+  if (!b->other_.ctx || !SDL_GL_MakeCurrent(b->second_context_window(), b->other_.ctx)) {
     if (!b->reported_thread_) {
       b->reported_thread_ = true;
       std::fprintf(stderr, "render: OpenGL: a renderer call from another thread was skipped (no context: %s)\n",
@@ -145,6 +145,21 @@ bool GlBackend::create_contexts() {
     }
     win_ = own_window_;
   }
+#if defined(__linux__)
+  // the second context's own window (gl_internal.h, the top): made with the same attributes as the one above, so its
+  // surface fits the contexts; without it the second context shares that window, which EGL refuses on another thread
+  other_window_ = SDL_CreateWindow("fzgx OpenGL (second context)", 1, 1, SDL_WINDOW_OPENGL | SDL_WINDOW_HIDDEN);
+  if (!other_window_)
+    std::fprintf(stderr, "render: OpenGL: no window for the second context (%s): it shares the main one\n",
+                 SDL_GetError());
+  // the main context's own window while the presenter thread holds the game's (gl_internal.h, the top; a window only)
+  if (!headless_) {
+    home_window_ = SDL_CreateWindow("fzgx OpenGL (main context)", 1, 1, SDL_WINDOW_OPENGL | SDL_WINDOW_HIDDEN);
+    if (!home_window_)
+      std::fprintf(stderr, "render: OpenGL: no window for the main context (%s): the game's thread swaps\n",
+                   SDL_GetError());
+  }
+#endif
   home_.ctx = SDL_GL_CreateContext(win_);
   if (!home_.ctx && reset_notification) {
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_RESET_NOTIFICATION, SDL_GL_CONTEXT_RESET_NO_NOTIFICATION);
@@ -445,6 +460,12 @@ void GlBackend::shutdown() {
   cur_ = nullptr;
   if (own_window_) SDL_DestroyWindow(own_window_);
   own_window_ = nullptr;
+#if defined(__linux__)
+  if (other_window_) SDL_DestroyWindow(other_window_);
+  other_window_ = nullptr;
+  if (home_window_) SDL_DestroyWindow(home_window_);
+  home_window_ = nullptr;
+#endif
   win_ = nullptr;
   if (video_init_) SDL_QuitSubSystem(SDL_INIT_VIDEO);
   video_init_ = false;

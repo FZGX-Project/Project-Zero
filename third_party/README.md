@@ -26,7 +26,7 @@ docs/CREDITS.md). A new folder here needs a row in `src/app/ui/licenses_table.h`
 Local changes: `pl_mpeg.h` has `plm_video_set_intra_dc_precision()` (intra DC precision of 9-11 bits, which the game's
 movies use), and `plm_video_decode()` returns the last reference frame at the end of a stream also when B-frames follow
 it in coding order (it was lost); all changes are marked "fzgx-native" in the file. `pl_mpeg/pl_mpeg.c` only compiles
-the implementation.
+the implementation (it includes `<stddef.h>` first, for `size_t` on Linux).
 
 `fxaa/fxaa.glsl` is a GLSL port of Falcor's `FXAA.slang` with the changes listed at its top (the language, Falcor's
 `luminance()` replaced by `fxaa_luma()` with the same Rec. 709 weights, the pixel shader as a function, the macro names

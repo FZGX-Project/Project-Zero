@@ -13,7 +13,9 @@
 // Supersampling is multisampling with sample shading (minSampleShading 1): the pixel shader runs for every sample, so
 // that the edges an alpha test cuts out of a texture (fences, plants, the crowd) are smoothed too; it needs the device
 // feature sampleRateShading (else it is MSAA). The sample count and the sample shading are pipeline state: each sample
-// mode has its own table of pipelines (vk_pipelines.cpp).
+// mode has its own table of pipelines (vk_pipelines.cpp). Sample shading alone lets a driver interpolate the shader's
+// inputs once per pixel (Mesa's drivers do: every sample then reads the same texel); on Linux supersampling's pipelines
+// use gx.frag's PER_SAMPLE versions, whose inputs are interpolated at each sample (Windows: the same shaders as MSAA).
 //
 // A change (set_samples, then set_scale from render.cpp's apply_efb_size, which calls both between two frames or right
 // after a display copy) makes the EFB again with its contents lost, like a change of the internal resolution, and makes

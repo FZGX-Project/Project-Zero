@@ -1086,6 +1086,28 @@ WindowPlace window_place(SDL_Window* window) {
   return p;
 }
 
+#ifdef __linux__
+// The program's name on Linux desktops: the menu entry of tools/package/add-to-menu.sh is named by this application id,
+// and the desktop finds the entry (its name and icon) by the id of the window (Wayland's app id, X11's window class).
+constexpr char kLinuxAppName[] = "Project Zero";
+constexpr char kLinuxAppId[] = "io.github.FZGX_Project.ProjectZero";
+// The window's icon, next to the program in the play folder (tools/package/make_play_folder_linux.sh).
+constexpr char kLinuxIconFile[] = "ProjectZero.png";
+
+// Names the program for the desktop and the sound server (the mixer shows the name); before SDL_Init.
+void set_linux_app_metadata() { SDL_SetAppMetadata(kLinuxAppName, fzgx_version, kLinuxAppId); }
+
+// The window's icon from ProjectZero.png next to the program, where there is one (the play folder; a build folder has
+// none and keeps the desktop's own icon). On Windows the program's icon resource gives the window its icon.
+void set_linux_window_icon(SDL_Window* window) {
+  const char* base = SDL_GetBasePath();
+  SDL_Surface* icon = SDL_LoadPNG((fs::path(base ? base : ".") / kLinuxIconFile).string().c_str());
+  if (!icon) return;
+  SDL_SetWindowIcon(window, icon);
+  SDL_DestroySurface(icon);
+}
+#endif
+
 // The game's window for one graphics API (SDL makes a window for Vulkan or for OpenGL), hidden, in the mode, size and
 // display the settings say; with `place` (the window it replaces) at that window's position and size when it was not
 // fullscreen.
@@ -1094,6 +1116,9 @@ SDL_Window* create_window(const st::Settings& s, bool opengl, const WindowPlace&
                                    (opengl ? SDL_WINDOW_OPENGL : SDL_WINDOW_VULKAN) | SDL_WINDOW_RESIZABLE |
                                        SDL_WINDOW_HIDDEN);
   if (!w) return nullptr;
+#ifdef __linux__
+  set_linux_window_icon(w);
+#endif
   fzgx::app::ui::apply_window(w, s);
   if (place.valid && !(place.flags & SDL_WINDOW_FULLSCREEN) && !(place.flags & SDL_WINDOW_MAXIMIZED)) {
     SDL_SetWindowSize(w, place.w, place.h);
@@ -1603,6 +1628,9 @@ int main(int argc, char** argv) {
         player_run ? "the setting Older gamepads (DirectInput)" : "the default of scripted runs");
   }
   const SDL_InitFlags flags = opt.headless ? 0 : (SDL_INIT_VIDEO | SDL_INIT_GAMEPAD | SDL_INIT_AUDIO | SDL_INIT_EVENTS);
+#ifdef __linux__
+  set_linux_app_metadata();
+#endif
   if (!SDL_Init(flags)) {
     error_box(std::string("SDL_Init failed: ") + SDL_GetError(), opt.unattended);
     return 1;

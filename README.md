@@ -1,8 +1,8 @@
 <!--
 README.md is the repository's landing page on GitHub, written for players: what the program is, how to get it, start
 it and report a problem. Everything detailed lives in docs/ (FEATURES, SETTINGS, BUILDING, TESTING, ARCHITECTURE, ...)
-and is linked from here. Maintainers: describe only what the current code does: no plans (only the one line that Linux
-and macOS support is coming later), no version schedule, no private paths or names, no badges.
+and is linked from here. Maintainers: describe only what the current code does: no plans (only the one line that macOS
+support is coming later), no version schedule, no private paths or names, no badges.
 - When a version adds, removes or changes something a player sees, update "Features" here (one line per area),
   docs/FEATURES.md, tools/package/HOW_TO_PLAY.txt and docs/STATUS.md "Versions" in the same commit (docs/CODING.md).
 - Every new version: "Latest version" under "Download and install".
@@ -32,7 +32,7 @@ and macOS support is coming later), no version schedule, no private paths or nam
 ## What is Project Zero?
 
 Project Zero is a native PC port of F-Zero GX, made by decompiling the game: its code was turned back from the disc's
-GameCube program into C source code, and that source code is built as a normal Windows program. It is **not an
+GameCube program into C source code, and that source code is built as a normal Windows or Linux program. It is **not an
 emulator**: nothing imitates a GameCube. The game draws with Vulkan or OpenGL, plays every mode of the original, and
 adds PC options such as higher resolutions, ultrawide screens, anti-aliasing and unlocked frame rates, while races,
 times, ghosts and replays stay exactly as on the console.
@@ -59,7 +59,7 @@ All of it in detail: [docs/FEATURES.md](docs/FEATURES.md).
 
 | | |
 |---|---|
-| **Operating system** | Windows 11, 64-bit (Windows x64 only; Linux and macOS support coming later) |
+| **Operating system** | Windows 11, 64-bit; or Linux on x86-64 with glibc 2.39 or newer: the Steam Deck (SteamOS 3), Ubuntu 24.04 or newer and its family (Pop!_OS, Linux Mint 22). macOS support is coming later. |
 | **Processor** | x86-64 with FMA3: Intel Core from Haswell (2013) on, AMD from Piledriver (2012) on; some low-cost Pentium, Celeron and Atom models lack it. Without FMA3 the program says so and stops. |
 | **Graphics** | a driver with Vulkan 1.3, or OpenGL 4.1 (install the newest driver for your graphics card first) |
 | **Disk space** | about 1.4 GB for the game data |
@@ -75,6 +75,8 @@ The disc image hashes the program is made for and was tested with: [FEATURES.md]
 
 **Latest version:** 1.0.0
 
+**On Windows:**
+
 1. Download `ProjectZero-<version>-windows-x64.zip` from the
    [Releases page](https://github.com/FZGX-Project/Project-Zero/releases).
 2. Extract the whole zip (right-click it, **Extract All...**) to a folder you can write to, for example
@@ -86,6 +88,21 @@ The disc image hashes the program is made for and was tested with: [FEATURES.md]
 > [!NOTE]
 > The program is not signed. At the first start Windows may show "Windows protected your PC": click **More info**,
 > then **Run anyway**. The `.bat` file may get the same warning.
+
+**On Linux and the Steam Deck:**
+
+1. Download `ProjectZero-<version>-linux-x86_64.tar.gz` from the
+   [Releases page](https://github.com/FZGX-Project/Project-Zero/releases).
+2. Extract the whole archive to a folder you can write to, for example `~/Games` (in the file manager: right-click it,
+   **Extract > Extract archive here**; or `tar -xzf ProjectZero-<version>-linux-x86_64.tar.gz` in a terminal). You
+   get a folder `ProjectZero` with the program `ProjectZero`, `lib/libSDL3.so.0`, `HOW_TO_PLAY.txt`,
+   `restore-save-backup.sh`, `add-to-menu.sh`, `ProjectZero.png` and a `licenses` folder, and no game data files.
+3. Start **`ProjectZero`** (click it in the file manager, or `./ProjectZero` in a terminal in the folder). On a Steam
+   Deck, do the first start in Desktop Mode.
+
+`add-to-menu.sh` puts the game into your desktop's application menu. On the Steam Deck, add `ProjectZero` to Steam with
+**Add a Non-Steam Game** (choose "All Files" in the file picker: the program has no file ending) and play it in Game
+Mode. Linux's `HOW_TO_PLAY.txt` explains both.
 
 ### First start
 
@@ -99,7 +116,8 @@ The disc image hashes the program is made for and was tested with: [FEATURES.md]
 
 > [!TIP]
 > If the game does not start, or shows wrong pictures, try OpenGL: **Graphics > Graphics API** in the launcher. If the
-> window does not even open, write `backend = opengl` under `[graphics]` in `save\settings.ini`.
+> window does not even open, write `backend = opengl` under `[graphics]` in `save\settings.ini` (on Linux
+> `save/settings.ini`). On Linux, Vulkan is the faster one: keep OpenGL for when Vulkan does not work.
 
 `HOW_TO_PLAY.txt` in the folder is the full player guide. Every setting is explained in
 [docs/SETTINGS.md](docs/SETTINGS.md).
@@ -120,15 +138,21 @@ The default keys and gamepad buttons, and what each does in a race:
 
 ## Where your files are, and updating
 
-Everything stays in the `ProjectZero` folder, next to `ProjectZero.exe`: the game data in `data`, your settings,
-saves, backups, logs and reports in `save`. Every file and folder: [FEATURES.md](docs/FEATURES.md#where-your-files-are).
+Everything stays in the `ProjectZero` folder, next to the program (`ProjectZero.exe`, on Linux `ProjectZero`): the
+game data in `data`, your settings, saves, backups, logs and reports in `save`. Every file and folder: [FEATURES.md](docs/FEATURES.md#where-your-files-are).
 
-**Updating:** extract the new release's zip into the folder that holds your `ProjectZero` folder. The program files are
-replaced; the `data` and `save` folders stay as they are.
+**Updating:** extract the new release's zip (on Linux its `.tar.gz`) into the folder that holds your `ProjectZero`
+folder. The program files are replaced; the `data` and `save` folders stay as they are. Saves and settings are the
+same on Windows and Linux: a `save` folder can be copied from one to the other.
 
 ## Known limitations
 
-- **Windows only, for now**: Windows 11, 64-bit.
+- **Windows and Linux**: Windows 11, 64-bit; Linux on x86-64, tested on the Steam Deck and on a desktop PC with
+  Pop!_OS (other distributions of the same age should work, but were not tested). macOS is not supported yet.
+- **Linux**: OpenGL needs more of the graphics card than Vulkan does (Vulkan is the default); with an NVIDIA card, a
+  high internal resolution on a wide screen and an unlocked frame rate, OpenGL can slow down a little on the start
+  grid of a Grand Prix. A hang report on Linux has no stack of the game's thread, and the short stalls are not
+  logged ([details](docs/DIAGNOSTICS.md)).
 - **Only the USA disc** (`GFZE01`, revision 0); other regions and revisions are refused.
 - **Wide screens**: machines far out at the sides have no sparks and no shadow, and some particles appear only in the
   middle 16:9 part. Menus, movies and the screens around a race stay 16:9; the game's 4:3 mode is not widened
@@ -149,8 +173,8 @@ replaced; the `data` and `save` folders stay as they are.
 
 ## Problems and reporting
 
-- **F12** saves a problem report into `save\reports`; crash and hang reports are saved there by themselves. Every
-  session writes a log into `save\logs`. What they hold: [docs/DIAGNOSTICS.md](docs/DIAGNOSTICS.md).
+- **F12** saves a problem report into `save\reports` (on Linux `save/reports`); crash and hang reports are saved there
+  by themselves. Every session writes a log into `save\logs` (`save/logs`). What they hold: [docs/DIAGNOSTICS.md](docs/DIAGNOSTICS.md).
 - Report a problem on [GitHub Issues](https://github.com/FZGX-Project/Project-Zero/issues): what you did, what you
   saw, and the program's version (the window title or the launcher's About page). There is no promise of an answer or
   a fix.
@@ -183,8 +207,8 @@ replaced; the `data` and `save` folders stay as they are.
 
 ## Building from source
 
-The build needs llvm-mingw's clang, CMake, Ninja, the Vulkan SDK and SDL3: step by step in
-[docs/BUILDING.md](docs/BUILDING.md). Build from a git clone of a release's tag: a build of a source archive (a zip of
+The build needs llvm-mingw's clang, CMake, Ninja, the Vulkan SDK and SDL3 on Windows, and clang, CMake, Ninja, the
+Vulkan headers and SDL3 on Linux: step by step in [docs/BUILDING.md](docs/BUILDING.md). Build from a git clone of a release's tag: a build of a source archive (a zip of
 the repository without git) shows `nogit` as its version. This repository does not take outside contributions or pull
 requests; you are welcome to fork it and make your own changes under the [GPL-2.0](LICENSE)
 ([CONTRIBUTING.md](CONTRIBUTING.md)).

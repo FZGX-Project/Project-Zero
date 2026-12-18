@@ -67,6 +67,13 @@ void GlBackend::presenter_start() {
   pres_failed_ = false;
   pres_queued_ = PresentJob{};
   pres_showing_ = -1;
+#if defined(__linux__)
+  if (!home_window_ || !SDL_GL_MakeCurrent(home_window_, home_.ctx)) {
+    std::fprintf(stderr, "render: OpenGL: no presenter thread (the main context keeps the game's window: %s)\n",
+                 home_window_ ? SDL_GetError() : "no window of its own");
+    return;
+  }
+#endif
   pres_thread_ = std::thread([this] { presenter_main(); });
   static const bool registered = std::atexit(&stop_at_exit) == 0;
   (void)registered;
@@ -74,6 +81,9 @@ void GlBackend::presenter_start() {
   // wait until the thread has made its context current (or failed to): the presents know which way to go
   std::unique_lock<std::mutex> lk(pres_mu_);
   pres_cv_.wait(lk, [this] { return pres_running_ || pres_failed_; });
+#if defined(__linux__)
+  if (pres_failed_) SDL_GL_MakeCurrent(win_, home_.ctx);  // the game's thread swaps: its context takes the window back
+#endif
 }
 
 void GlBackend::presenter_stop() {

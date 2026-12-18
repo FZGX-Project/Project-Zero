@@ -268,6 +268,7 @@ std::string stack_text_plain(const uint64_t* frames, size_t n, bool name_other_p
   if (i < n) out += " <- ...";
   return out;
 #else
+  (void)frames;
   (void)name_other_programs;
   return format("(%zu frames)", n);
 #endif

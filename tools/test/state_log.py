@@ -71,6 +71,9 @@ PRIM = {  # C type -> (kind, size); kind f float, i signed, u unsigned
     "short int": ("i", 2), "unsigned short int": ("u", 2), "long int": ("i", 4), "unsigned long int": ("u", 4),
     "long long int": ("i", 8), "unsigned long long int": ("u", 8),
 }
+# the C types whose size is the machine's long: 4 bytes on the console and on Windows, 8 on Linux (LP64); the layouts
+# record each machine's size (build_layouts, Layout.prim)
+LONG_TYPES = ("long", "unsigned long", "long int", "unsigned long int")
 SCALAR = {"u8": ("u", 1), "s8": ("i", 1), "u16": ("u", 2), "s16": ("i", 2), "u32": ("u", 4), "s32": ("i", 4),
           "f32": ("f", 4), "f64": ("f", 8)}
 
@@ -97,12 +100,25 @@ def clang_exe():
     return os.environ.get("FZGX_CLANG") or shutil.which("clang") or "clang"
 
 
-def run_clang(target):
-    args = [clang_exe(), "-std=c11", "-fsyntax-only", "-I" + os.path.join(REPO, "include"),
-            "-I" + os.path.join(REPO, "src", "game")]
+def clang_args(target):
+    args = [clang_exe(), "-std=c11", "-I" + os.path.join(REPO, "include"), "-I" + os.path.join(REPO, "src", "game")]
     if target == "console":
         args += ["--target=powerpc-unknown-eabi", "-ffreestanding", "-isystem", os.path.join(TOOL, "ppc_include"),
                  CONSOLE_LAYOUT_DEFINE]
+    return args
+
+
+def sizeof_long(target):
+    """The size of a long on the machine (clang's __SIZEOF_LONG__)."""
+    macros = subprocess.run(clang_args(target) + ["-dM", "-E", "-x", "c", os.devnull], capture_output=True, text=True)
+    m = re.search(r"^#define __SIZEOF_LONG__ (\d+)$", macros.stdout, re.M)
+    if not m:
+        raise SystemExit("clang did not say the size of a long (%s):\n%s" % (target, macros.stderr[-3000:]))
+    return int(m.group(1))
+
+
+def run_clang(target):
+    args = clang_args(target) + ["-fsyntax-only"]
     src = os.path.join(TOOL, "layout_types.c")
     lay = subprocess.run(args + ["-Xclang", "-fdump-record-layouts-complete", src], capture_output=True, text=True)
     if lay.returncode != 0:
@@ -158,11 +174,17 @@ def parse_records(text):
 class Layout:
     """Leaf fields of the records of one machine."""
 
-    def __init__(self, records, typedefs, ptr_size):
+    def __init__(self, records, typedefs, ptr_size, long_size=4):
         self.records = records
         self.typedefs = typedefs
         self.ptr_size = ptr_size
+        self.long_size = long_size
         self.cache = {}
+
+    def prim(self, t):
+        """(kind, size) of the primitive C type t on this machine."""
+        kind, size = PRIM[t]
+        return (kind, self.long_size) if t in LONG_TYPES else (kind, size)
 
     def resolve(self, t):
         t = t.replace("const ", "").replace("volatile ", "").strip()
@@ -184,7 +206,7 @@ class Layout:
                 n *= int(d)
             return n * self.type_size(m.group(1).strip())
         if t in PRIM:
-            return PRIM[t][1]
+            return self.prim(t)[1]
         if t.startswith("enum "):
             return 4
         name = re.sub(r"^(struct|union) ", "", t)
@@ -216,7 +238,7 @@ class Layout:
         if "*" in t:
             return [(path, off, "p", self.ptr_size)]
         if t in PRIM:
-            kind, size = PRIM[t]
+            kind, size = self.prim(t)
             return [(path, off, kind, size)]
         if t.startswith("enum "):
             return [(path, off, "i", 4)]
@@ -283,13 +305,15 @@ def build_layouts(force=False):
     path = os.path.join(CACHE, "layouts.json")
     if not force and os.path.exists(path) and os.path.getmtime(path) >= newest_header_time():
         with open(path) as f:
-            return json.load(f)
+            cached = json.load(f)
+        if all("long" in d for d in cached.values()):  # (a cache from before the long sizes is made again)
+            return cached
     result = {}
     for target, ptr in (("console", 4), ("native", 8)):
         lay_text, ast_text = run_clang(target)
         records = parse_records(lay_text)
         typedefs = parse_typedefs(ast_text)
-        result[target] = {"records": records, "typedefs": typedefs, "ptr": ptr}
+        result[target] = {"records": records, "typedefs": typedefs, "ptr": ptr, "long": sizeof_long(target)}
     with open(path, "w") as f:
         json.dump(result, f)
     return result
@@ -300,7 +324,7 @@ class Types:
 
     def __init__(self, force=False):
         data = build_layouts(force)
-        self.lay = {t: Layout(d["records"], d["typedefs"], d["ptr"]) for t, d in data.items()}
+        self.lay = {t: Layout(d["records"], d["typedefs"], d["ptr"], d["long"]) for t, d in data.items()}
         self.cache = {}
 
     def console_size(self, t):

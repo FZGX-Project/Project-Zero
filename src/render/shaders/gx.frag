@@ -23,9 +23,17 @@ layout(set = 0, binding = 1, std140) uniform PU {
 
 layout(set = 0, binding = 2) uniform sampler2D tex[8];
 
-layout(location = 0) in vec4 v_c0;
-layout(location = 1) in vec4 v_c1;
-layout(location = 2) in vec3 v_tc[8];
+// PER_SAMPLE (supersampling's versions, Linux: vulkan/vk_msaa.cpp): the inputs are interpolated at each sample's own
+// position. Sample shading alone lets a driver interpolate them once per pixel (Mesa's do), and then every sample of a
+// pixel reads the same texel and the alpha test keeps or drops them all.
+#ifdef PER_SAMPLE
+#define PER_PIXEL_OR_SAMPLE sample
+#else
+#define PER_PIXEL_OR_SAMPLE
+#endif
+layout(location = 0) PER_PIXEL_OR_SAMPLE in vec4 v_c0;
+layout(location = 1) PER_PIXEL_OR_SAMPLE in vec4 v_c1;
+layout(location = 2) PER_PIXEL_OR_SAMPLE in vec3 v_tc[8];
 
 #ifdef DUAL_SRC
 // Constant destination alpha (GXSetDstAlpha; docs/RENDERER.md "Constant destination alpha"): the EFB gets the

@@ -172,14 +172,15 @@ More: [INPUT_AND_SAVES.md](INPUT_AND_SAVES.md).
 
 ### Where your files are
 
-Everything stays in the `ProjectZero` folder, next to `ProjectZero.exe`:
+Everything stays in the `ProjectZero` folder, next to `ProjectZero.exe` (on Linux: next to `ProjectZero`; the paths
+below then use `/`):
 
 | Path | What |
 |---|---|
 | `data\` | the game data extracted from your disc |
 | `save\settings.ini`, `save\input.ini`, `save\memcard.ini` | the settings, the controls and the memory card slots (plain text) |
 | `save\card_a\`, `save\card_b\` | the memory cards: game data, ghosts, replays, garage machines, emblems |
-| `save\backups\` | earlier versions of every save; `Restore a save backup.bat` puts one back |
+| `save\backups\` | earlier versions of every save; `Restore a save backup.bat` (on Linux `restore-save-backup.sh`) puts one back |
 | `save\logs\`, `save\reports\` | session logs; problem, crash and hang reports |
 | `licenses\` | the licence texts of the program and of the code from other projects in it |
 

@@ -25,7 +25,9 @@ namespace {
 
 std::string g_kind[2] = {"none", "none"};  // where stdout and stderr write (describe)
 bool g_repair_failed = false;
+#ifdef _WIN32
 bool g_nul[2] = {false, false};  // setup gave the stream a descriptor writing into NUL (attach_for_message)
+#endif
 std::atomic<bool> g_quit_ready{false};
 
 #ifdef _WIN32

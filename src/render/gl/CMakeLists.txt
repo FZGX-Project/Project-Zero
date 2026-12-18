@@ -16,6 +16,9 @@ set(FZGX_GL_SHADER_SRC ${CMAKE_CURRENT_SOURCE_DIR}/shaders)
 set(FZGX_GL_SHADER_OUT ${CMAKE_CURRENT_BINARY_DIR}/gl_shaders)
 file(MAKE_DIRECTORY ${FZGX_GL_SHADER_OUT})
 set(FZGX_GL_SHADER_FILES gx.vert gx.frag gx_line.geom copy.vert copy.frag present.frag)  # (present.frag: 0.4.0)
+if(LINUX)
+  list(APPEND FZGX_GL_SHADER_FILES gx_linux.frag)  # gx.frag's Linux version (its first lines say why)
+endif()
 set(FZGX_GL_SHADER_INCS)
 set(FZGX_GL_SHADER_PATHS)
 foreach(sh IN LISTS FZGX_GL_SHADER_FILES)
@@ -79,6 +82,12 @@ find_program(FZGX_GLSLANG NAMES glslangValidator
 if(FZGX_GLSLANG)
   set(s ${FZGX_GL_SHADER_SRC})
   set(stamp ${FZGX_GL_SHADER_OUT}/validated.stamp)
+  set(FZGX_GL_LINUX_VALIDATE)
+  if(LINUX)
+    set(FZGX_GL_LINUX_VALIDATE
+        COMMAND ${FZGX_GLSLANG} -l ${s}/gx.vert ${s}/gx_linux.frag
+        COMMAND ${FZGX_GLSLANG} -l -DZTEX -DDUAL_SRC ${s}/gx.vert ${s}/gx_line.geom ${s}/gx_linux.frag)
+  endif()
   add_custom_command(OUTPUT ${stamp}
     COMMAND ${FZGX_GLSLANG} -l ${s}/gx.vert ${s}/gx.frag
     COMMAND ${FZGX_GLSLANG} -l -DZTEX ${s}/gx.vert ${s}/gx.frag
@@ -88,6 +97,7 @@ if(FZGX_GLSLANG)
     COMMAND ${FZGX_GLSLANG} -l -DZTEX -DFZGX_CLIP_ZERO_ONE ${s}/gx.vert ${s}/gx_line.geom ${s}/gx.frag
     COMMAND ${FZGX_GLSLANG} -l ${s}/copy.vert ${s}/copy.frag
     COMMAND ${FZGX_GLSLANG} -l ${s}/post.vert ${s}/present.frag
+    ${FZGX_GL_LINUX_VALIDATE}
     COMMAND ${CMAKE_COMMAND} -E touch ${stamp}
     DEPENDS ${FZGX_GL_SHADER_PATHS} ${s}/post.vert
     COMMENT "glslangValidator: OpenGL shaders" VERBATIM)
