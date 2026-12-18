@@ -21,6 +21,8 @@
 #define WIN32_LEAN_AND_MEAN
 #include <malloc.h>
 #include <windows.h>
+#else
+#include <pthread.h>
 #endif
 
 #include "stall.h"
@@ -58,7 +60,8 @@ uint64_t thread_id() {
 #ifdef _WIN32
   return GetCurrentThreadId();
 #else
-  return 0;
+  // a different number for each running thread, as the program's own (src/app/crash.cpp current_thread_id)
+  return static_cast<uint64_t>(reinterpret_cast<uintptr_t>(reinterpret_cast<void*>(pthread_self())));
 #endif
 }
 

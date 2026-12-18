@@ -40,11 +40,16 @@ std::string format_address(const CodeAddress& a);
 std::string demangle(const std::string& name);
 
 // The functions of a PE image's COFF symbol table (lld writes one with the program unless it is fully stripped; the
-// play folder's copy keeps it, tools/package/make_play_folder.sh), read from the file: sorted by address (RVA).
+// play folder's copy keeps it, tools/package/make_play_folder.sh), read from the file: sorted by address (RVA). On
+// Linux the same from an ELF file's .symtab, the addresses counted from the image's start in memory.
 class SymbolTable {
  public:
   // false: no such file, not a PE image, or no symbol table.
   bool load_pe(const std::string& path_utf8);
+#if defined(__linux__)
+  // false: no such file, not a 64-bit little-endian ELF file, or no .symtab (a fully stripped file).
+  bool load_elf(const std::string& path_utf8);
+#endif
   // The function containing `rva` (the last symbol at or before it in a code section): its name (as stored, mangled)
   // and the distance from its start; nullptr when none.
   const std::string* find(uint64_t rva, uint64_t& offset) const;
@@ -59,6 +64,12 @@ class SymbolTable {
 // e.g. "3D0A86C258AAE26C4C4C44205044422E1", as `llvm-readobj --coff-debug-directory` shows it ({GUID} and age);
 // "" when the image has none. `base`: the module's start in memory.
 std::string pe_build_id(const void* base);
+#if defined(__linux__)
+// The build id of the running program (its ELF note NT_GNU_BUILD_ID, -Wl,--build-id=sha1 in CMakeLists.txt): 40
+// lowercase hex digits, as `readelf -n` and `file` show it; "" when the program has none. Reads the program headers
+// with dl_iterate_phdr, which takes the loader's lock: not in a signal handler (crash.cpp reads it once at install).
+std::string elf_build_id();
+#endif
 
 // "EXCEPTION_ACCESS_VIOLATION" etc. for a Windows exception code ("exception 0x...." for unknown ones).
 std::string exception_name(uint32_t code);
@@ -70,7 +81,9 @@ const char* signal_text(int sig);
 
 // Describes code addresses of this process (module, offset, function), with a cache of the modules' symbol tables.
 // Windows: the module from the loader, the function from the module's COFF symbol table, else from dbghelp (PDB
-// files of MSVC builds, the exports of system libraries); elsewhere: dladdr. One object is not thread-safe; several
+// files of MSVC builds, the exports of system libraries); Linux: the module from dladdr, the function from the
+// module's ELF symbol table (the program's static functions too), else dladdr's nearest exported symbol (a guess);
+// elsewhere: dladdr. One object is not thread-safe; several
 // objects on different threads are (dbghelp, initialized once per process, is used under dbghelp_mutex()). It
 // allocates (use it on the report writer's or the watchdog's thread, not in a crashing thread).
 class Symbolizer {
@@ -82,7 +95,9 @@ class Symbolizer {
  private:
   struct Module;
   std::vector<Module*> modules_;
-  bool dbghelp_ready_ = false;
+#ifdef _WIN32
+  bool dbghelp_ready_ = false;  // dbghelp knows the modules loaded so far (describe)
+#endif
 };
 
 #ifdef _WIN32

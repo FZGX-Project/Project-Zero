@@ -16,12 +16,24 @@
 #   run 2 (FZGX_INPUT_THREAD=0, the way before 0.2.1; DirectInput on by SDL_JOYSTICK_DIRECTINPUT=1, which wins over the
 #     default): the same slow updates run inside the game thread's event pump (SDL_PollEvent): the stall catcher finds
 #     the game thread there (the problem the input thread removes; this run shows the test can see it).
+# On Linux the program has no DirectInput (its line says so) and no stall catcher yet (docs/BUILDING.md "Linux"): the
+# DirectInput lines are Linux's, and run 2 checks the slow updates on the game thread without the stall line.
 # The two runs take about 13 s together (the quick tier's 20 s rule; the second run is slower: the game waits there).
 if(NOT DEFINED ENV{FZGX_DATA} OR "$ENV{FZGX_DATA}" STREQUAL "")
   message("input thread test skipped: FZGX_DATA not set")
   return()
 endif()
 set(input "${CMAKE_CURRENT_LIST_DIR}/stall_boot.txt")
+if(CMAKE_HOST_WIN32)
+  set(directinput_default "gamepads: DirectInput off \\(the default of scripted runs\\)")
+  set(directinput_by_variable
+      "gamepads: DirectInput on \\(the environment variable SDL_JOYSTICK_DIRECTINPUT=1 decides over [^\n]*: off\\)")
+  set(stall_in_event_pump "stall: [^\n]*the game thread is in window event pump \\(SDL_PollEvent\\) for [0-9]+ ms")
+else()
+  set(directinput_default "gamepads: DirectInput off \\(the default of scripted runs; only Windows has DirectInput\\)")
+  set(directinput_by_variable "${directinput_default}")
+  set(stall_in_event_pump "")
+endif()
 
 # One run: its session log and its output in `out_var`.
 function(input_run name thread directinput frames out_var)
@@ -74,7 +86,7 @@ endfunction()
 
 input_run(thread 1 OFF 240 text)
 expect(thread "${text}"
-       "gamepads: DirectInput off \\(the default of scripted runs\\)"
+       "${directinput_default}"
        "pad: gamepads are read on the input thread"
        "pad test: virtual gamepad attached \\(FZGX_TEST_VIRTUAL_PAD=slow:500@500\\)"
        "pad: gamepad connected: Project Zero test gamepad"
@@ -88,10 +100,10 @@ endif()
 
 input_run(direct 0 ON 150 text)
 expect(direct "${text}"
-       "gamepads: DirectInput on \\(the environment variable SDL_JOYSTICK_DIRECTINPUT=1 decides over [^\n]*: off\\)"
+       "${directinput_by_variable}"
        "pad: gamepads are read on the game thread \\(FZGX_INPUT_THREAD=0"
        "pad: gamepad connected: Project Zero test gamepad"
-       "stall: [^\n]*the game thread is in window event pump \\(SDL_PollEvent\\) for [0-9]+ ms")
+       ${stall_in_event_pump})
 expect_slow(direct "${text}")
 if(text MATCHES "gamepads: no update for")
   message(FATAL_ERROR "input thread (direct): a \"no update\" line without the input thread:\n${text}")

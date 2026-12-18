@@ -1,7 +1,7 @@
 # Plan
 
 Goal of **Project Zero**: a complete decompilation of F-Zero GX (USA, `GFZE01`) into clean C/C++ that compiles and runs
-natively on Windows x64 (Windows only for now; Linux and macOS support is coming later) with Vulkan and OpenGL, with
+natively on Windows x64 and Linux x86-64 (macOS support is coming later) with Vulkan and OpenGL, with
 every game feature reimplemented. Not an emulator: the shipped program contains no CPU interpreter/recompiler and no
 emulated hardware. No game data is ever committed; the program extracts what it needs from the user's own disc image.
 
@@ -13,7 +13,7 @@ emulated hardware. No game data is ever committed; the program extracts what it 
 | matching vs functional | **functional** decompilation: behaves like the original, verified by tests; byte-matching with the original Metrowerks compiler is not a goal |
 | languages | C11 for decompiled game code; C++20 for platform layer, renderer, tools |
 | graphics | Vulkan + OpenGL 4.1 core (the fallback for older drivers); no MoltenVK requirement |
-| platforms | **Windows x64 only for now.** Linux and macOS come later (OpenGL 4.1 core was chosen as the macOS maximum); OpenGL 4.1 stays as the fallback for older drivers |
+| platforms | **Windows x64 and Linux x86-64** (Linux since the Linux release of 1.0.0). macOS comes later (OpenGL 4.1 core was chosen as the macOS maximum); OpenGL 4.1 stays as the fallback for older drivers |
 | assets/data | every asset file (models, textures, audio, movies, courses, fonts, sprite sheets, the game's data files) is extracted from the user's disc at first run. Small tables, strings and constants that are part of the program itself are written as C initializers in the decompiled source (standard decompilation-port practice) |
 | own earlier work | API-level pieces of an earlier development tool of the project (not published; TEV shader logic, texture decoders, Vulkan backend, mixing math, input mapping) may be reused and reworked; nothing that emulates CPU or hardware registers |
 | references | a development tool that runs the original game's code (not published) and Dolphin are development references only (behaviour comparison), never shipped or linked |

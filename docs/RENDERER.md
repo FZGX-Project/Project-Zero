@@ -1231,6 +1231,15 @@ its code path is unchanged: nothing under `vulkan/`, `shaders/`, `gx/` or `src/g
 | `shaders/` | `gx.vert`, `gx.frag` (+ `ZTEX`), `copy.vert`, `copy.frag`: GLSL 410 copies of `src/render/shaders`; `gx_line.geom` (OpenGL only: wide lines); `adapted_from.txt` |
 | `CMakeLists.txt`, `embed_glsl.cmake`, `check_shader_sync.cmake`, `check_embed_glsl.cmake` | glslangValidator checks every linked program variant at build time (plain GLSL rules: no `-V`), the sources are embedded as raw string literals (post-process smoothing's with their `#include` lines expanded); ctests `render_gl_shader_sync`, `render_gl_embed_includes` (every `#include` line expanded, also two on consecutive lines) |
 
+**Linux: the two drivers may round differently.** On Windows (NVIDIA) the OpenGL pictures are byte-identical to
+Vulkan's. Mesa's drivers compile the same math along two paths (GLSL for OpenGL, SPIR-V for Vulkan) and may round some
+of it differently in the last bit. On the Steam Deck (AMD, radeonsi and RADV) the last picture of the time attack
+session (the Select Game Mode menu) differs in 0.97 % of its pixels: 1 level along soft 2D edges, and 10 single pixels
+at panel corners by up to 69; the memory cards, settings and audio are identical. On Mesa's CPU drivers (llvmpipe,
+lavapipe) a few scene test pictures differ by 1 to 4 levels. So on Linux `scenario_title_to_race_gl_same` compares the
+pictures within rounding (`tests/scenarios/compare_gl_runs.cmake`: at most 0.01 % of a picture's pixels by more than 8
+levels), the rest exactly; the scene tests' `*_gl_same` stay exact (the Steam Deck passes them).
+
 **Two versions of the shaders.** A change to `src/render/shaders/X` needs the same change in `src/render/gl/shaders/X`,
 then the Vulkan file's new SHA-256 in `src/render/gl/shaders/adapted_from.txt`: ctest `render_gl_shader_sync` fails
 until then (it prints the hash). `clear.frag` has no GL copy (OpenGL clears with `glClear`), its entry still makes a
@@ -1239,6 +1248,17 @@ change to it fail the test. The GL copies differ only in declarations: `#version
 units 0..7 (`glProgramUniform1iv`); the varyings as one interface block `Varyings` without instance name (the
 geometry shader passes it on); `gl_VertexID`; plain uniforms instead of push constants (`copy.frag` `pc`); the clip
 space z and `u_ysign` below.
+
+**Linux: `gx_linux.frag`.** The Linux build compiles `gl/shaders/gx_linux.frag` instead of `gx.frag` (gl_draw.cpp
+`kGxFrag`; embedded and checked only there, gl/CMakeLists.txt). It is `gx.frag` with the TEV combiners' inputs chosen
+by two functions (`tev_color_input`, `tev_alpha_input`) instead of the arrays `ci[16]` / `ai[8]` indexed with the
+stage's selectors: NVIDIA's Linux OpenGL compiler keeps such arrays in local memory, and the scene cost the GPU four to
+five times what Vulkan needs (title_to_race.txt headless, race frames 1741-2100, an NVIDIA card: 12.2 ms a frame at
+8x against Vulkan's 2.7 ms; 3.5 ms with the functions; at 4x 3.8 ms, then 1.5 ms like Vulkan's 1.4 ms). In a window at
+4x with MSAA 2x, the unlocked frame rate and a 3440x1440 display at 175 Hz the GPU went from always busy (the game at
+35-40 frames a second) to about a fifth busy (60). The pictures are the same (every 50th frame of title_to_race.txt to
+frame 6000, 120 dumps at 2x: identical files; the tiers' OpenGL tests pass). `adapted_from.txt` lists it under the
+Vulkan `gx.frag` too, so a change there makes `render_gl_shader_sync` ask for both copies. Windows keeps `gx.frag`.
 
 **How Vulkan's rules map to OpenGL**
 - *EFB orientation*: the EFB (RGBA8 + `GL_DEPTH_COMPONENT32F` textures on an FBO, `scale_x` x `scale_y` times 640x528,
@@ -1388,7 +1408,10 @@ space z and `u_ysign` below.
   every display copy and present, the second waits for that fence; its own work is fenced when it is released and the
   main context waits for it at its next call. The first such call writes one line to the session log. Limitation: from
   another thread only work up to the main thread's last display copy / present is guaranteed visible (all the game does
-  there).
+  there). Linux: EGL (Wayland, and SDL's other EGL video drivers) binds a window's surface to one thread at a time, so
+  the second context is made current with a hidden 1x1 window of its own, and while the presenter thread runs the main
+  context gives it the game's window and is current with another hidden window (the game's thread then only composes
+  into the presenter's images); on X11 (GLX) and Windows every context uses the game's window.
 - *Headless*: the backend starts SDL's video subsystem itself and owns a hidden 1x1 window that carries the context.
 - *Optional features*: clip control, buffer storage, texture storage, KHR_debug, anisotropic filtering, reset status
   (robustness) - used when the

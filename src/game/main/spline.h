@@ -69,8 +69,8 @@ void bg_ember_update(void);
 void bg_ember_nop4(void);
 void bg_ember_draw(void);
 void bg_ember_nop6(void);
-s32 bg_ember_query7(void);
-s32 bg_ember_query8(void);
+s32 bg_ember_query7(s32 index, void* item);
+s32 bg_ember_query8(s32 index, void* item);
 
 /* ------------------------------------------------------------------------------------------------
  * Controller rumble. Requests are collected per controller port and applied by rumble_event (an

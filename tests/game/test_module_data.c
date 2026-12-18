@@ -81,8 +81,8 @@ int main(void) {
     modules_get_range(module, &ranges[i]);
     printf("%-20s .data %6u bytes, .bss %7u bytes\n", s_module_files[i],
            (unsigned)(ranges[i].data_end - ranges[i].data), (unsigned)(ranges[i].bss_end - ranges[i].bss));
-    CHECK(ranges[i].data != NULL && ranges[i].data_end >= ranges[i].data);
-    CHECK(ranges[i].bss != NULL && ranges[i].bss_end >= ranges[i].bss);
+    CHECK_RANGE(ranges[i].data, ranges[i].data_end);
+    CHECK_RANGE(ranges[i].bss, ranges[i].bss_end);
     for (j = 0; j < i; j++) {
       CHECK(ranges[i].data_end <= ranges[j].data || ranges[i].data >= ranges[j].data_end);
       CHECK(ranges[i].bss_end <= ranges[j].bss || ranges[i].bss >= ranges[j].bss_end);

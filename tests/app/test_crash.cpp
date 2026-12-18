@@ -1,6 +1,6 @@
 // The crash reports' helpers (src/app/crash_util.h): exception and signal names, address formatting, demangling, and
 // on Windows the program's own symbol table (functions named from the PE file), address descriptions, the build id
-// and stack walks from a captured register state - checked on this test program itself.
+// and stack walks from a captured register state (Linux: the ELF ones, no stack walks) - checked on this test itself.
 #include <cstdio>
 #include <cstring>
 #include <string>
@@ -129,10 +129,55 @@ static NOINLINE void test_symbols() {
 }
 #endif
 
+#if defined(__linux__)
+#include <dlfcn.h>  // (here, below the checks that Windows runs too: their line numbers stay as they were)
+
+// A function that only this file can name (no dynamic symbol: dladdr cannot name it, the ELF symbol table can).
+static NOINLINE int test_crash_static_marker(int x) {
+  volatile int y = x * 5;
+  return y + 2;
+}
+
+// The ELF symbol table of this program and the addresses described with it.
+static void test_elf_symbols() {
+  SymbolTable table;
+  CHECK(table.load_elf("/proc/self/exe"));
+  CHECK(table.size() > 100);
+  CHECK(!SymbolTable().load_elf("no such file"));
+  Dl_info own{};
+  CHECK(dladdr(reinterpret_cast<void*>(&test_crash_static_marker), &own) && own.dli_fbase);
+  const uint64_t base = reinterpret_cast<uint64_t>(own.dli_fbase);
+  const uint64_t marker = reinterpret_cast<uint64_t>(&test_crash_static_marker);
+  uint64_t off = 99;
+  const std::string* name = table.find(marker - base + 3, off);
+  CHECK(name && *name == "_ZL24test_crash_static_markeri" && off == 3);
+  CHECK(table.find(0, off) == nullptr);  // the headers: no code
+  Symbolizer sym;
+  const CodeAddress a = sym.describe(marker + 2);
+  CHECK(a.module == "test_crash");
+  CHECK(a.module_base == base && a.offset == marker + 2 - base);
+  CHECK(a.function == "test_crash_static_marker(int)" && a.function_offset == 2 && !a.guessed);
+  std::printf("%s\n", format_address(a).c_str());
+  (void)test_crash_static_marker(1);
+}
+
+// the build id of the test itself (-Wl,--build-id=sha1: 20 bytes)
+static void test_elf_build_id() {
+  const std::string id = elf_build_id();
+  CHECK(id.size() == 40 && id.find_first_not_of("0123456789abcdef") == std::string::npos);
+  CHECK(elf_build_id() == id);
+  std::printf("build id of this test: %s\n", id.c_str());
+}
+#endif
+
 int main() {
   test_names();
 #ifdef _WIN32
   test_symbols();
+#endif
+#if defined(__linux__)
+  test_elf_symbols();
+  test_elf_build_id();
 #endif
   if (failures) {
     std::fprintf(stderr, "%d check(s) failed\n", failures);

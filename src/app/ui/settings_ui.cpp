@@ -1589,6 +1589,27 @@ void SettingsUi::page_about() {
 // ---- the window
 // ----------------------------------------------------------------------------------------------------------------
 
+#ifdef __linux__
+// Room kept below the display's usable area for the window's title bar and frame (the window manager draws them
+// outside the size SDL sets).
+constexpr int kWindowFrameAllowance = 48;
+
+// Linux: sets the window to the settings' size, or smaller with the same shape when that size does not fit the
+// display's usable area (the Steam Deck's screen is 1280 x 800, the default window 1280 x 960): the whole window
+// shows. The setting keeps its value.
+static void set_window_size_on_display(SDL_Window* window, SDL_DisplayID display, int width, int height) {
+  SDL_Rect usable = {};
+  if (SDL_GetDisplayUsableBounds(display, &usable) && usable.w > 0 && usable.h > kWindowFrameAllowance) {
+    const double fit = std::min((double)usable.w / width, (double)(usable.h - kWindowFrameAllowance) / height);
+    if (fit < 1.0) {
+      width = (int)(width * fit);
+      height = (int)(height * fit);
+    }
+  }
+  SDL_SetWindowSize(window, width, height);
+}
+#endif
+
 void apply_window(SDL_Window* window, const Settings& s) {
   if (!window) return;
   int count = 0;
@@ -1611,7 +1632,11 @@ void apply_window(SDL_Window* window, const Settings& s) {
       break;
     default:
       SDL_SetWindowFullscreen(window, false);
+#ifdef __linux__
+      set_window_size_on_display(window, display, s.window_width, s.window_height);
+#else
       SDL_SetWindowSize(window, s.window_width, s.window_height);
+#endif
       SDL_SetWindowPosition(window, centered, centered);
       break;
   }

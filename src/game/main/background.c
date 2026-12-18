@@ -377,11 +377,11 @@ static const BgFuncs s_bg_funcs[BG_NUM] = {
     /* 10 */
     {bg_for_load, bg_for_init, bg_for_pre_update, bg_for_update, bg_for_free, bg_for_draw, bg_for_unused_hook,
      bg_for_model_func, bg_for_object_func},
-    /* 11, 12: port: spline.c declares the last two without parameters (they return 1 and ignore them) */
+    /* 11, 12 */
     {bg_ember_nop0, bg_ember_init, bg_ember_nop2, bg_ember_update, bg_ember_nop4, bg_ember_draw, bg_ember_nop6,
-     (BgItemFunc)bg_ember_query7, (BgItemFunc)bg_ember_query8},
+     bg_ember_query7, bg_ember_query8},
     {bg_ember_nop0, bg_ember_init, bg_ember_nop2, bg_ember_update, bg_ember_nop4, bg_ember_draw, bg_ember_nop6,
-     (BgItemFunc)bg_ember_query7, (BgItemFunc)bg_ember_query8},
+     bg_ember_query7, bg_ember_query8},
     /* 13 */
     {bg_cas_load, bg_cas_init, bg_cas_pre_update, bg_cas_update, bg_cas_free, bg_cas_draw, bg_cas_unused_hook,
      bg_cas_model_func, bg_cas_object_func},

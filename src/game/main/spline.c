@@ -722,12 +722,12 @@ static void ember_draw(EmberWork* fx) {
 /* Slot 7 (model_func): called for each model of the background that matches its name list;
  * returns 1: go on with the next one. */
 /* @orig main_rel 0x000F70C0 */
-s32 bg_ember_query7(void) { return 1; }
+s32 bg_ember_query7(s32 index, void* item) { return 1; }
 
 /* Slot 8 (object_func): called for each scene object of the course that matches the name
  * list (bg_init_objects); returns 1: go on with the next one. */
 /* @orig main_rel 0x000F70C8 */
-s32 bg_ember_query8(void) { return 1; }
+s32 bg_ember_query8(s32 index, void* item) { return 1; }
 
 /* ------------------------------------------------------------------------------------------------
  * Controller rumble

@@ -15,10 +15,16 @@
 #     navigate again (controller 1 switched off and on); and a pointer only parked on the picture's spot while a
 #     gamepad moves to the Controls page does not stop that gamepad (it goes on to Saves);
 #   run 2: the next start (FZGX_LAUNCHER_TEST=quit:10) reads it: DirectInput on before SDL starts.
+# On Linux the program's DirectInput lines add that only Windows has DirectInput (the setting still restarts SDL's
+# gamepads).
 set(env SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 SDL_JOYSTICK_HIDAPI=0 SDL_XINPUT_ENABLED=0 SDL_JOYSTICK_RAWINPUT=0
         SDL_JOYSTICK_WGI=0 SDL_JOYSTICK_GAMEINPUT=0)
 file(REMOVE_RECURSE "${OUT}")
 file(MAKE_DIRECTORY "${OUT}/save")
+set(directinput_note "")
+if(NOT CMAKE_HOST_WIN32)
+  set(directinput_note "; only Windows has DirectInput")
+endif()
 
 function(run name out_var)
   execute_process(COMMAND ${CMAKE_COMMAND} -E env ${env} ${ARGN} "${EXE}" --save "${OUT}/save" --null-audio
@@ -40,7 +46,7 @@ endfunction()
 
 run(script text FZGX_LAUNCHER_TEST=script:${SCRIPT} FZGX_TEST_VIRTUAL_PAD=slow:500@300,pads:2)
 expect(script "${text}"
-       "gamepads: DirectInput off \\(the setting Older gamepads \\(DirectInput\\)\\)"
+       "gamepads: DirectInput off \\(the setting Older gamepads \\(DirectInput\\)${directinput_note}\\)"
        "pad test: virtual gamepad attached \\(FZGX_TEST_VIRTUAL_PAD=slow:500@300,pads:2: 2 identical ones\\)"
        "ui-dump: expect page graphics: ok"
        "ui-dump: expect page audio: ok"
@@ -77,5 +83,5 @@ if(NOT input_ini MATCHES "\n\\[port1\\]\nenabled = 1\nkeyboard = 1\n")
 endif()
 
 run(next text FZGX_LAUNCHER_TEST=quit:10 FZGX_TEST_VIRTUAL_PAD=none)
-expect(next "${text}" "gamepads: DirectInput on \\(the setting Older gamepads \\(DirectInput\\)\\)")
+expect(next "${text}" "gamepads: DirectInput on \\(the setting Older gamepads \\(DirectInput\\)${directinput_note}\\)")
 message("launcher gamepad test passed")

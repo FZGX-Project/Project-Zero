@@ -8,7 +8,8 @@
 #   each rule fires exactly where it must.
 # - same_code_selftest (tools/test/same_code.py selftest): tiny programs built with the project's compiler: a renamed
 #   function, global and static and an added comment give the same code (with the renames listed), a changed constant
-#   and a shifted __LINE__ do not, a table moved into another file is the same only when compared by symbol.
+#   and a shifted __LINE__ do not, a table moved into another file is the same only when compared by symbol. Windows
+#   only: same_code.py reads COFF objects and a PE program (the Windows build's formats).
 # - header_lines (tools/decomp/header_lines.py check, phase 8): every src/game file has its "Subsystem document" line
 #   right after its header comment, naming the document whose file map (docs/game/README.md) lists the file, and
 #   every relative link of docs/game resolves; header_lines_selftest: the checker on a made-up tree in the build folder.
@@ -22,10 +23,12 @@ if(Python3_FOUND)
   add_test(NAME clean_check_selftest
            COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/decomp/clean_check.py
                    --self-test ${CMAKE_CURRENT_BINARY_DIR}/clean_check_selftest)
-  add_test(NAME same_code_selftest
-           COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/test/same_code.py
-                   selftest ${CMAKE_CURRENT_BINARY_DIR}/same_code_selftest)
-  set_tests_properties(same_code_selftest PROPERTIES ENVIRONMENT "FZGX_CLANG=${CMAKE_C_COMPILER}")
+  if(WIN32)
+    add_test(NAME same_code_selftest
+             COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/test/same_code.py
+                     selftest ${CMAKE_CURRENT_BINARY_DIR}/same_code_selftest)
+    set_tests_properties(same_code_selftest PROPERTIES ENVIRONMENT "FZGX_CLANG=${CMAKE_C_COMPILER}" TIMEOUT 120)
+  endif()
   add_test(NAME header_lines COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/decomp/header_lines.py
                                      check ${PROJECT_SOURCE_DIR})
   add_test(NAME header_lines_selftest
@@ -35,8 +38,11 @@ if(Python3_FOUND)
                                      check ${PROJECT_SOURCE_DIR})
   add_test(NAME line_lengths_selftest
            COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/decomp/line_lengths.py selftest)
-  set_tests_properties(clean_check clean_check_selftest same_code_selftest header_lines header_lines_selftest
-                       line_lengths line_lengths_selftest PROPERTIES TIMEOUT 120)
-  list(APPEND fzgx_quick_tests clean_check clean_check_selftest same_code_selftest header_lines header_lines_selftest
-       line_lengths line_lengths_selftest)
+  set_tests_properties(clean_check clean_check_selftest header_lines header_lines_selftest line_lengths
+                       line_lengths_selftest PROPERTIES TIMEOUT 120)
+  list(APPEND fzgx_quick_tests clean_check clean_check_selftest)
+  if(WIN32)
+    list(APPEND fzgx_quick_tests same_code_selftest)
+  endif()
+  list(APPEND fzgx_quick_tests header_lines header_lines_selftest line_lengths line_lengths_selftest)
 endif()

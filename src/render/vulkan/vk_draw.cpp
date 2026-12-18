@@ -29,6 +29,21 @@ const uint32_t kGxFragDual[] =  // (constant destination alpha: gx.frag -DDUAL_S
 const uint32_t kGxFragZtexDual[] =
 #include "gx_frag_ztex_dual.inc"
     ;
+#if defined(__linux__)
+// supersampling's versions (gx.frag -DPER_SAMPLE: the inputs interpolated at each sample; vk_msaa.cpp)
+const uint32_t kGxFragPerSample[] =
+#include "gx_frag_per_sample.inc"
+    ;
+const uint32_t kGxFragZtexPerSample[] =
+#include "gx_frag_ztex_per_sample.inc"
+    ;
+const uint32_t kGxFragDualPerSample[] =
+#include "gx_frag_dual_per_sample.inc"
+    ;
+const uint32_t kGxFragZtexDualPerSample[] =
+#include "gx_frag_ztex_dual_per_sample.inc"
+    ;
+#endif
 const uint32_t kCopyVert[] =
 #include "copy_vert.inc"
     ;
@@ -67,6 +82,19 @@ bool VulkanBackend::create_pipeline_objects() {
     fs_ztex_dual_ = make_shader(kGxFragZtexDual, sizeof kGxFragZtexDual);
     if (!fs_dual_ || !fs_ztex_dual_) return false;
   }
+#if defined(__linux__)
+  // supersampling's versions (vk_msaa.cpp); their per-sample inputs need the sampleRateShading feature
+  if (feats_.sampleRateShading) {
+    fs_per_sample_ = make_shader(kGxFragPerSample, sizeof kGxFragPerSample);
+    fs_ztex_per_sample_ = make_shader(kGxFragZtexPerSample, sizeof kGxFragZtexPerSample);
+    if (!fs_per_sample_ || !fs_ztex_per_sample_) return false;
+    if (feats_.dualSrcBlend) {
+      fs_dual_per_sample_ = make_shader(kGxFragDualPerSample, sizeof kGxFragDualPerSample);
+      fs_ztex_dual_per_sample_ = make_shader(kGxFragZtexDualPerSample, sizeof kGxFragZtexDualPerSample);
+      if (!fs_dual_per_sample_ || !fs_ztex_dual_per_sample_) return false;
+    }
+  }
+#endif
   copy_vs_ = make_shader(kCopyVert, sizeof kCopyVert);
   copy_fs_ = make_shader(kCopyFrag, sizeof kCopyFrag);
   clear_fs_ = make_shader(kClearFrag, sizeof kClearFrag);
@@ -193,6 +221,11 @@ void VulkanBackend::destroy_pipeline_objects() {
   for (VkShaderModule m : {vs_, fs_, fs_ztex_, fs_dual_, fs_ztex_dual_, copy_vs_, copy_fs_, clear_fs_})
     if (m) vkDestroyShaderModule(dev_, m, nullptr);
   fs_dual_ = fs_ztex_dual_ = VK_NULL_HANDLE;
+#if defined(__linux__)
+  for (VkShaderModule m : {fs_per_sample_, fs_ztex_per_sample_, fs_dual_per_sample_, fs_ztex_dual_per_sample_})
+    if (m) vkDestroyShaderModule(dev_, m, nullptr);
+  fs_per_sample_ = fs_ztex_per_sample_ = fs_dual_per_sample_ = fs_ztex_dual_per_sample_ = VK_NULL_HANDLE;
+#endif
   for (VkPipelineLayout l : {gx_layout_, copy_layout_, clear_layout_})
     if (l) vkDestroyPipelineLayout(dev_, l, nullptr);
   for (VkDescriptorSetLayout l : {gx_set_layout_, copy_set_layout_})

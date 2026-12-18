@@ -47,7 +47,15 @@ void OSTicksToCalendarTime(OSTime ticks, OSCalendarTime* td);
 void OSInit(void);
 void OSReport(const char* msg, ...);
 void OSVReport(const char* msg, va_list list);
-void OSPanic(const char* file, int line, const char* msg, ...);
+/* OS_PANIC_KEEPS_CALLER (Linux): a call of OSPanic at the end of a function stays a call instead of becoming a jump
+ * (a sibling call), so that function keeps its frame on the stack and a crash report's "where" names it, as the
+ * Windows reports do. */
+#if defined(__linux__) && defined(__clang__)
+#define OS_PANIC_KEEPS_CALLER __attribute__((not_tail_called))
+#else
+#define OS_PANIC_KEEPS_CALLER
+#endif
+OS_PANIC_KEEPS_CALLER void OSPanic(const char* file, int line, const char* msg, ...);
 #define OSHalt(msg) OSPanic(__FILE__, __LINE__, msg)
 
 #define OS_RESET_RESTART 0

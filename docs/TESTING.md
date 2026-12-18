@@ -49,7 +49,9 @@ step prints `Test tiers: N tests (full), Q quick, L long, K known_problem, S swe
   layouts) and the play folder's release layout and licences. GitHub Actions runs them
   ([BUILDING.md](BUILDING.md#the-automatic-build-github-actions)); `tools/ci/build_and_test.sh` runs them the same
   way on a PC, every `FZGX_*` variable unset. A ci test cannot skip: `tools/test/check_ci_results.py` fails when one was
-  skipped or did not run. The tests that open a window are left out (they need a graphics card).
+  skipped or did not run. The tests that open a window are left out (they need a graphics card). On Linux
+  (`tools/ci/build_and_test_linux.sh`, [BUILDING.md](BUILDING.md#linux-development)) the list also leaves out the
+  tests of Windows' own parts, which `tests/ci_tests.cmake` names.
 - **sweep** (label `sweep` only): breadth runs of hours, such as every machine's interview and ending and the staff
   ghosts of every cup. They exist only in a build configured with `-DFZGX_SWEEP_TESTS=ON` (default off; use a build
   folder of its own) and run alone on the PC with `ctest -L "^sweep$" -j 6`; their scripts are in
@@ -67,7 +69,9 @@ are at the top of that file).
 ### What the configure step checks
 
 - Every script of `tests/scenarios` (with the sweep option also `tests/scenarios/sweep`) is run by a test: in the full
-  build, a script run by no test stops the configure step with an error.
+  build, a script run by no test stops the configure step with an error. A script whose tests exist only in the
+  Windows build (`fzgx_scenario_scripts_elsewhere`) is listed as "(Windows only)" in `<build>/fzgx_scenarios.txt` of
+  another system's build.
 - A build without the game or without Python 3 leaves tests out and only lists the scripts they would run.
 - A build without Git Bash (Git for Windows' bash; the Windows Subsystem for Linux's `bash.exe` is not taken) leaves
   out the play folder's tests `package_play_folder`, `package_play_folder_update`, `package_folder_launcher_smoke` and

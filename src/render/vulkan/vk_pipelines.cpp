@@ -297,6 +297,13 @@ VkPipeline VulkanBackend::make_gx_pipeline(uint32_t key, uint32_t mode, VkResult
   // below: the TEV's alpha times the constant).
   const bool dual = rs.dst_alpha && fs_dual_ && fs_ztex_dual_ && !((rs.blend_type & 3u) == GX_BM_LOGIC && feats_.logicOp);
   st[1].module = rs.z_texture ? (dual ? fs_ztex_dual_ : fs_ztex_) : (dual ? fs_dual_ : fs_);
+#if defined(__linux__)
+  // supersampling: the versions whose inputs are interpolated at each sample (vk_msaa.cpp)
+  if (sample_mode_shading(mode) && fs_per_sample_) {
+    st[1].module = rs.z_texture ? (dual ? fs_ztex_dual_per_sample_ : fs_ztex_per_sample_)
+                                : (dual ? fs_dual_per_sample_ : fs_per_sample_);
+  }
+#endif
   st[1].pName = "main";
 
   VkVertexInputBindingDescription bind{0, sizeof(GpuVertex), VK_VERTEX_INPUT_RATE_VERTEX};

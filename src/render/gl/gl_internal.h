@@ -17,6 +17,10 @@
 // for that fence; the second fences + flushes when it is released, the main one waits for that at its next call.
 // With a window a third context belongs to the presenter thread (gl_present.cpp), which only blits the composed
 // pictures into the window and swaps its buffers (the swap may wait for the display with vertical sync).
+// Linux: EGL (Wayland, SDL's other EGL video drivers) binds a window's surface to one thread at a time, and the main
+// thread keeps the window's, so the second context is made current with a hidden window of its own (create_contexts).
+// For the same reason the main context gives the game's window to the presenter thread while that runs and is current
+// with a hidden window of its own meanwhile (presenter_start); the game's thread then never draws into the window.
 #pragma once
 
 #include <SDL3/SDL_video.h>
@@ -261,6 +265,15 @@ class GlBackend final : public Backend {
     bool ok_ = true, foreign_ = false;
   };
 
+  // The window that the second context is made current with (Scope): on Linux its own hidden one, where it could be
+  // made (the top of this file), else the game's window (or own_window_), as on Windows.
+  SDL_Window* second_context_window() const {
+#if defined(__linux__)
+    if (other_window_) return other_window_;
+#endif
+    return win_;
+  }
+
   // ---- gl_device.cpp
   static bool fail_at(const char* stage);  // development: FZGX_GL_FAIL_AT (init's failure paths)
   bool create_contexts();
@@ -387,6 +400,10 @@ class GlBackend final : public Backend {
   static constexpr int kEfbW = 640, kEfbH = 528;
   SDL_Window* win_ = nullptr;         // the game's window, or own_window_ (headless)
   SDL_Window* own_window_ = nullptr;  // headless: a hidden 1x1 window that only carries the context
+#if defined(__linux__)
+  SDL_Window* other_window_ = nullptr;  // the second context's hidden 1x1 window (second_context_window)
+  SDL_Window* home_window_ = nullptr;   // the main context's hidden 1x1 window while the presenter runs (a window only)
+#endif
   bool video_init_ = false;           // headless: this backend started SDL's video subsystem
   bool functions_ok_ = false;         // every required GL function was loaded (shutdown may call them)
 

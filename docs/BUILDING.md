@@ -1,8 +1,8 @@
 # Building from source
 
 How to build `ProjectZero.exe` yourself and make a folder to play from. Windows x64 only for now, with clang from
-llvm-mingw. Players who only want to play take the ready-made zip from the repository's Releases page instead
-([README](../README.md#download-and-install)).
+llvm-mingw (the Linux build is for development so far: [Linux](#linux-development)). Players who only want to play
+take the ready-made zip from the repository's Releases page instead ([README](../README.md#download-and-install)).
 
 ## What you need
 
@@ -127,7 +127,100 @@ for 7 days, never a program: players get the tested release from the Releases pa
   repository, configures and builds with the `windows-clang` preset, refuses a version text with `-dirty`, runs
   `ctest -L "^ci$"` with every `FZGX_*` variable unset, and fails when a ci test was skipped or did not run.
 
-## Other platforms
+## Linux (development)
 
-Windows x64 is the only platform for now; Linux and macOS support is coming later. The code keeps platform specifics
-behind small interfaces, but it is built and tested on Windows only.
+Players' builds are for Windows x64 and Linux x86-64 (the Linux play folder: below); macOS comes later. Linux builds
+and runs the tests ([TESTING.md](TESTING.md#the-tiers)): on the Steam Deck the ci tier and the quick tier pass (with
+the game data), and on a desktop PC (Pop!_OS, NVIDIA) every tier passes, the full tier and the long group included,
+but for the tests that need parts only Windows has yet (the stall catcher, the heap histogram, Vulkan's validation
+layer). What is not there yet: the stack capture of a hang (docs/DIAGNOSTICS.md).
+
+What you need: clang 18 or newer (the distribution's package; GCC does not build the menu modules), CMake 4.0 or newer
+(the tests' scripts need it; the configure step stops on an older one), Ninja, Python 3, git, the Vulkan headers and
+`glslc`, the OpenGL header `GL/glcorearb.h` and SDL 3 built from source with the development packages of X11, Wayland
+and the sound systems (SDL's `docs/README-linux.md` lists them for each distribution). On Ubuntu 24.04 for example:
+
+```bash
+sudo apt install build-essential clang pkg-config git python3 curl unzip xz-utils libvulkan-dev glslc \
+  mesa-common-dev libgl-dev libasound2-dev libpulse-dev libpipewire-0.3-dev libx11-dev libxext-dev libxrandr-dev \
+  libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev libxkbcommon-dev libdrm-dev libgbm-dev \
+  libegl1-mesa-dev libdbus-1-dev libibus-1.0-dev libudev-dev libwayland-dev libdecor-0-dev wayland-protocols
+```
+
+`tools/ci/fetch_tools_linux.sh <cache folder> <tools folder>` fetches CMake 4.4.4, Ninja 1.13.2 and SDL 3.4.18's
+source (the versions of the Windows build), each checked by its SHA-256, builds SDL into `<tools folder>/sdl3` and
+writes `<tools folder>/tools_env.sh`, which puts CMake and Ninja on the `PATH` and sets `SDL3_ROOT`. Then, from the
+repository's folder:
+
+```bash
+. ~/pz-tools/tools_env.sh   # the tools folder you gave the script
+cmake --preset linux-clang -DCMAKE_PREFIX_PATH="$SDL3_ROOT"
+cmake --build --preset linux-clang
+```
+
+The program is `build/linux-clang/src/app/ProjectZero`. `bash tools/ci/build_and_test_linux.sh <build folder>
+<results folder>` does what `tools/ci/build_and_test.sh` does on Windows (the game data check, the build of a
+committed tree, the ci tests with every `FZGX_*` variable unset, every ci test passed). On Linux the ci list leaves out
+the tests of Windows' own parts (the console and window subsystems, message boxes, the program's resource, the play
+folder): `tests/ci_tests.cmake` names them.
+
+On a system that cannot take the packages, such as the Steam Deck (SteamOS replaces its read-only system at every
+update), `bash tools/ci/setup_distrobox.sh <cache folder> <tools folder>` makes an Ubuntu 24.04 container with
+distrobox (SteamOS 3.5 and newer have it), installs the packages above and Mesa's Vulkan drivers in it and runs
+`fetch_tools_linux.sh` there. The container shares the home folder, so keep the repository and both folders under it;
+then build and test inside it (`distrobox enter pz-build`, the script's header has an example). The programs it builds
+also start outside the container.
+
+Over SSH (the Steam Deck from another computer), SteamOS ends a job started with `nohup` or `setsid` when the SSH
+session closes: start a long build or test run as a user unit instead, `systemd-run --user --unit=pz-tests bash -c
+'...'`, and follow it with `journalctl --user -u pz-tests -f`. Two `distrobox enter` at the same moment on a stopped
+container can fail with an error about its `.fifo` file; the second one works when run again.
+
+Without a desktop session (SSH, cloud machines) SDL finds no video device and the OpenGL tests are skipped; with
+`SDL_VIDEO_DRIVER=offscreen` (EGL without a display) they run. On Mesa's CPU drivers (llvmpipe, lavapipe) the scene
+tests' Vulkan and OpenGL pictures (`render_gx_scene_*gl*_same`) differ in a few pixels by 1 to 4 levels.
+
+Every Linux program gets a GNU build id (`-Wl,--build-id=sha1`); crash and hang reports name it next to the program's
+path, as they name the CodeView id on Windows.
+
+The Linux play folder: `bash tools/package/make_play_folder_linux.sh [--symbols <archive>] <build folder> <folder>`
+makes it, or updates one (its `data` and `save` stay): `ProjectZero` without its debug information (its symbol table
+stays, so reports still name functions), `lib/libSDL3.so.0` (the program's run path is `$ORIGIN/lib`, and the build
+copies SDL there too, so the build's program starts the same way), `HOW_TO_PLAY.txt`
+(`tools/package/HOW_TO_PLAY_LINUX.txt`), `restore-save-backup.sh`, `ProjectZero.png` (the 256 x 256 picture of
+`src/app/ProjectZero.ico`: the window's icon), `add-to-menu.sh` (`tools/package/add-to-menu.sh`: the desktop's menu
+entry, named by the program's application id `io.github.FZGX_Project.ProjectZero`, which the program gives SDL on
+Linux so the desktop matches its window to the entry) and `licenses` (the Windows folder's texts without the MinGW-w64
+runtime's). The full program is kept by its build id in `<folder>/symbols` or the archive. A program
+built in the Ubuntu 24.04 container needs glibc 2.39 or newer to start (SteamOS has it; a build on a newer system
+needs that system's glibc). A release's folder and its archive, as on Windows (the build of a committed tree, in the
+container; the folder must be new or empty and called `ProjectZero`):
+
+```bash
+bash tools/package/make_play_folder_linux.sh --release --symbols <archive> \
+  --tar <dir>/ProjectZero-<version>-linux-x86_64.tar.gz <build folder> <dir>/ProjectZero
+```
+
+The test `package_linux_play_folder` (quick) checks the folder, the menu entry and a release's archive.
+
+## Keeping the Windows program unchanged
+
+A change made for another system must leave the Windows program as it was: the code of Linux (and later macOS) goes
+behind `#ifdef __linux__` or `if(LINUX)`, never into a part that Windows builds as well. The check:
+
+```bash
+bash tools/ci/check_windows_unchanged.sh <base commit> [<commit>]
+```
+
+builds the Windows program of both commits the same way (each exported with `git archive` to the same folder) and
+compares every object file, library, program and DLL of the two builds, except the time stamps the compiler and the
+linker write (`tools/ci/compare_windows_builds.py` says which). A file whose only difference is its debug information
+(the line numbers below a line added for another system, in a file Windows builds too) has the same code and data:
+that passes, and such files are listed. It ends with "ok: the Windows build of ... has the same code and data as that
+of ..." or names the files that differ (the program's files apart from the tests'). Run it for every change
+made for another system, against the commit it starts from; a change that is meant to change the Windows program
+(a fix for both) is checked the usual way instead (the full tier on Windows, [TESTING.md](TESTING.md#the-tiers)).
+
+It runs in Git Bash on Windows with the tools of [What you need](#what-you-need), or on Linux with llvm-mingw's Linux
+release (the same version) and SDL3's MinGW development package: `tools/ci/fetch_tools_linux.sh --windows-check`
+fetches both, and the script's header lists what else it needs.

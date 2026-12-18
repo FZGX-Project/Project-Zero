@@ -3,6 +3,19 @@ project(fzgx-native VERSION 1.0.0 LANGUAGES C CXX)
 if(WIN32)
   enable_language(RC) # the program's icon (src/app/ProjectZero.rc)
 endif()
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  # The Linux build (docs/BUILDING.md "Linux"): the tests' cmake -P scripts need CMake 4 (as on Windows), and the menu
+  # modules' sections need clang (src/game/dol/module_sections.h).
+  if(CMAKE_VERSION VERSION_LESS 4.0)
+    message(FATAL_ERROR "the Linux build needs CMake 4.0 or newer (this is ${CMAKE_VERSION}): docs/BUILDING.md")
+  endif()
+  if(NOT CMAKE_C_COMPILER_ID MATCHES "Clang" OR NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    message(FATAL_ERROR "the Linux build needs clang (the linux-clang preset): docs/BUILDING.md")
+  endif()
+  # every program gets a build id (crash reports name it; the symbols archive keeps the full program under it), also
+  # where the linker does not write one by default
+  add_link_options(-Wl,--build-id=sha1)
+endif()
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)

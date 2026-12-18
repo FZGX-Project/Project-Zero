@@ -469,6 +469,12 @@ class VulkanBackend final : public Backend {
   // gx.frag -DDUAL_SRC (and with -DZTEX): the draws with constant destination alpha (0.8.1; null without the
   // dualSrcBlend feature)
   VkShaderModule fs_dual_ = VK_NULL_HANDLE, fs_ztex_dual_ = VK_NULL_HANDLE;
+#if defined(__linux__)
+  // gx.frag -DPER_SAMPLE: the four above with their inputs interpolated at each sample, for supersampling (vk_msaa.cpp;
+  // null without the sampleRateShading feature, the dual ones also without dualSrcBlend)
+  VkShaderModule fs_per_sample_ = VK_NULL_HANDLE, fs_ztex_per_sample_ = VK_NULL_HANDLE;
+  VkShaderModule fs_dual_per_sample_ = VK_NULL_HANDLE, fs_ztex_dual_per_sample_ = VK_NULL_HANDLE;
+#endif
   VkShaderModule copy_vs_ = VK_NULL_HANDLE, copy_fs_ = VK_NULL_HANDLE, clear_fs_ = VK_NULL_HANDLE;
   VkPipeline copy_pipeline_ = VK_NULL_HANDLE;
   // GX draw and EFB clear pipelines (vk_pipelines.cpp), kPipelineSlots slots: the keys, then the clear masks.
