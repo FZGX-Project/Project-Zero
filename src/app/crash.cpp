@@ -43,6 +43,7 @@
 #define FZGX_HAVE_BACKTRACE 1
 #endif
 #if defined(__APPLE__)
+#include <CoreFoundation/CoreFoundation.h>
 #include <sys/sysctl.h>
 #endif
 #endif
@@ -154,8 +155,8 @@ std::atomic<pthread_t> g_presenter_pthread{};
 std::atomic<bool> g_presenter_known{false};
 std::atomic<bool> g_hang_captured{false};
 pthread_t g_main_pthread{};
-#if defined(__linux__)
-char g_build_id[48] = "";  // the program's ELF build id (elf_build_id), read once at install
+#if defined(__linux__) || defined(__APPLE__)
+char g_build_id[48] = "";  // the program's build id (elf_build_id, macho_build_id), read once at install
 #endif
 #endif
 
@@ -538,11 +539,16 @@ void step_stack() {
   }
 #else
   {
+#ifdef __APPLE__
+    exe_path = macho_program_file();
+    build_id = g_build_id;
+#else
     char buf[4096];
     const ssize_t n = readlink("/proc/self/exe", buf, sizeof buf - 1);
     exe_path = n > 0 ? std::string(buf, static_cast<size_t>(n)) : "ProjectZero";
 #if defined(__linux__)
     build_id = g_build_id;
+#endif
 #endif
   }
   uint64_t frames[kMaxFrames];
@@ -635,6 +641,18 @@ void step_log_end() {
   diag::log_copy(storage::to_utf8(g_dir / "session.log"));
 }
 
+#if defined(__APPLE__)
+// An error box that the system shows for the program: SDL's is shown by the main thread, which may be the one that
+// stopped.
+void show_alert(const std::string& text) {
+  CFStringRef message = CFStringCreateWithCString(nullptr, text.c_str(), kCFStringEncodingUTF8);
+  CFOptionFlags answer = 0;
+  CFUserNotificationDisplayAlert(0, kCFUserNotificationStopAlertLevel, nullptr, nullptr, nullptr, CFSTR("Project Zero"),
+                                 message, nullptr, nullptr, nullptr, &answer);
+  if (message) CFRelease(message);
+}
+#endif
+
 // The message box (never in an unattended run: --headless, or a window that is never shown).
 void step_box() {
   if (g_unattended) return;
@@ -662,10 +680,10 @@ void step_box() {
   if (answer == IDYES) ShellExecuteW(nullptr, L"open", g_dir.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
 #else
 #if defined(__APPLE__)
-  // macOS shows message boxes through the main thread: not when that thread is the one that stopped
-  if (g_job.thread_id == g_main_thread) return;
-#endif
+  show_alert(text);
+#else
   SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Project Zero", text.c_str(), nullptr);
+#endif
 #endif
 }
 
@@ -1067,6 +1085,8 @@ void install(const std::string& save_dir, bool unattended) {
   g_main_pthread = pthread_self();
 #if defined(__linux__)
   std::snprintf(g_build_id, sizeof g_build_id, "%s", elf_build_id().c_str());
+#elif defined(__APPLE__)
+  std::snprintf(g_build_id, sizeof g_build_id, "%s", macho_build_id().c_str());
 #endif
   if (pipe(g_go) == 0) {
     fcntl(g_go[0], F_SETFD, FD_CLOEXEC);

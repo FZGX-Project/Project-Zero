@@ -17,6 +17,11 @@ namespace {
 const uint32_t kGxVert[] =
 #include "gx_vert.inc"
     ;
+#ifdef __APPLE__
+const uint32_t kGxVertLines[] =  // (lines as rectangles: gx.vert -DWIDE_LINES)
+#include "gx_vert_lines.inc"
+    ;
+#endif
 const uint32_t kGxFrag[] =
 #include "gx_frag.inc"
     ;
@@ -29,7 +34,7 @@ const uint32_t kGxFragDual[] =  // (constant destination alpha: gx.frag -DDUAL_S
 const uint32_t kGxFragZtexDual[] =
 #include "gx_frag_ztex_dual.inc"
     ;
-#if defined(__linux__)
+#if defined(__linux__) || defined(__APPLE__)
 // supersampling's versions (gx.frag -DPER_SAMPLE: the inputs interpolated at each sample; vk_msaa.cpp)
 const uint32_t kGxFragPerSample[] =
 #include "gx_frag_per_sample.inc"
@@ -75,6 +80,10 @@ VkShaderModule VulkanBackend::make_shader(const uint32_t* code, size_t bytes) {
 
 bool VulkanBackend::create_pipeline_objects() {
   vs_ = make_shader(kGxVert, sizeof kGxVert);
+#ifdef __APPLE__
+  lines_vs_ = make_shader(kGxVertLines, sizeof kGxVertLines);
+  if (!lines_vs_) return false;
+#endif
   fs_ = make_shader(kGxFrag, sizeof kGxFrag);
   fs_ztex_ = make_shader(kGxFragZtex, sizeof kGxFragZtex);
   if (feats_.dualSrcBlend) {  // (without the feature: the old rule, vk_pipelines.cpp make_gx_pipeline)
@@ -82,7 +91,7 @@ bool VulkanBackend::create_pipeline_objects() {
     fs_ztex_dual_ = make_shader(kGxFragZtexDual, sizeof kGxFragZtexDual);
     if (!fs_dual_ || !fs_ztex_dual_) return false;
   }
-#if defined(__linux__)
+#if defined(__linux__) || defined(__APPLE__)
   // supersampling's versions (vk_msaa.cpp); their per-sample inputs need the sampleRateShading feature
   if (feats_.sampleRateShading) {
     fs_per_sample_ = make_shader(kGxFragPerSample, sizeof kGxFragPerSample);
@@ -122,6 +131,11 @@ bool VulkanBackend::create_pipeline_objects() {
     VkPipelineLayoutCreateInfo pl{VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO};
     pl.setLayoutCount = 1;
     pl.pSetLayouts = &gx_set_layout_;
+#ifdef __APPLE__
+    const VkPushConstantRange metal{VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof(MetalPush)};
+    pl.pushConstantRangeCount = 1;
+    pl.pPushConstantRanges = &metal;
+#endif
     if (vkCreatePipelineLayout(dev_, &pl, nullptr, &gx_layout_) != VK_SUCCESS) return false;
   }
   {  // copies: EFB colour + depth samplers, push constants
@@ -221,7 +235,11 @@ void VulkanBackend::destroy_pipeline_objects() {
   for (VkShaderModule m : {vs_, fs_, fs_ztex_, fs_dual_, fs_ztex_dual_, copy_vs_, copy_fs_, clear_fs_})
     if (m) vkDestroyShaderModule(dev_, m, nullptr);
   fs_dual_ = fs_ztex_dual_ = VK_NULL_HANDLE;
-#if defined(__linux__)
+#ifdef __APPLE__
+  if (lines_vs_) vkDestroyShaderModule(dev_, lines_vs_, nullptr);
+  lines_vs_ = VK_NULL_HANDLE;
+#endif
+#if defined(__linux__) || defined(__APPLE__)
   for (VkShaderModule m : {fs_per_sample_, fs_ztex_per_sample_, fs_dual_per_sample_, fs_ztex_dual_per_sample_})
     if (m) vkDestroyShaderModule(dev_, m, nullptr);
   fs_per_sample_ = fs_ztex_per_sample_ = fs_dual_per_sample_ = fs_ztex_dual_per_sample_ = VK_NULL_HANDLE;
@@ -315,6 +333,9 @@ VkSampler VulkanBackend::sampler(const SamplerDesc& s) {
   // guarantees 2; some drivers offer 15)
   const float bias_limit = props_.limits.maxSamplerLodBias;
   si.mipLodBias = std::clamp(s.lod_bias, -bias_limit, bias_limit);
+#ifdef __APPLE__
+  si.mipLodBias = 0.0f;  // (Metal's samplers have none: MetalPush)
+#endif
   const bool mips = f >= GX_NEAR_MIP_NEAR;
   si.minLod = mips ? s.min_lod : 0.0f;
   si.maxLod = mips ? s.max_lod : 0.0f;
@@ -453,7 +474,21 @@ void VulkanBackend::add_resources(Resources& r) {
 
 // ---- draws -----------------------------------------------------------------------------------------------
 
+#ifdef __APPLE__
+// macOS: Metal has only lines of one pixel, so a line draw is first made the triangles of its rectangles
+// (vk_wide_lines.cpp); draw_call then draws as draw does on the other systems.
 void VulkanBackend::draw(const DrawCall& dc) {
+  if (dc.rs.topology == Topology::Lines)
+    draw_call(wide_lines_.triangles(dc));
+  else
+    draw_call(dc);
+}
+
+// (its own heading keeps the other systems' draw as it is)
+void VulkanBackend::draw_call(const DrawCall& dc) {
+#else
+void VulkanBackend::draw(const DrawCall& dc) {
+#endif
   if (!dc.vertex_count || !dc.index_count || !dc.vu || !dc.pu) return;
   efb_gen_++;
   // vertices and indices already in a static buffer (frame interpolation's replays): nothing to copy
@@ -485,8 +520,13 @@ void VulkanBackend::draw(const DrawCall& dc) {
         std::memcpy(u, dc.vu, kRaster);
         // line width and point size: square, in vertical EFB pixels (EFB pixels are wider than tall only for pictures
         // wider than 16:9, which show them square; the shadow pass's pixels: tsy)
+#ifdef __APPLE__
+        const float raster[4] = {dc.vu->raster[0] * (float)tsy(), dc.vu->raster[1] * (float)tsy(),
+                                 dc.vu->raster[2] * (float)tsx(), dc.vu->raster[3] * (float)tsy()};
+#else
         const float raster[4] = {dc.vu->raster[0] * (float)tsy(), dc.vu->raster[1] * (float)tsy(), dc.vu->raster[2],
                                  dc.vu->raster[3]};
+#endif
         std::memcpy(u->raster, raster, sizeof raster);
         std::memcpy(reinterpret_cast<uint8_t*>(u) + kRaster + sizeof raster,
                     reinterpret_cast<const uint8_t*>(dc.vu) + kRaster + sizeof raster,
@@ -598,6 +638,15 @@ void VulkanBackend::draw(const DrawCall& dc) {
       smps[i] = nearest_clamp_;
     }
   }
+#ifdef __APPLE__
+  MetalPush metal;
+  for (int i = 0; i < 8; i++) metal.lod_bias[i] = dc.tex[i] ? dc.samp[i].lod_bias : 0.0f;
+  metal.white = inverts_destination(dc.rs);
+  if (!desc_valid_ || !(metal == metal_push_)) {
+    vkCmdPushConstants(c, gx_layout_, VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof metal, &metal);
+    metal_push_ = metal;
+  }
+#endif
   if (!desc_valid_ || pushed_vu_ != vu_off_ || pushed_pu_ != pu_off_ || std::memcmp(views, pushed_views_, sizeof views) ||
       std::memcmp(smps, pushed_samplers_, sizeof smps)) {
     VkDescriptorBufferInfo bi[2] = {{f.uring.buf, vu_off_, sizeof(VertexUniforms)}, {f.uring.buf, pu_off_, sizeof(PixelUniforms)}};

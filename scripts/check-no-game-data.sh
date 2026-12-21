@@ -40,6 +40,7 @@ if [ "$mode" = all ]; then
   # sizes and binary flags from the index (one git call; the same rules as above)
   listing=$(git ls-files -z --format='%(objectsize) %(eolinfo:index) %(path)' | tr '\0' '\n') || {
     echo "check-no-game-data: git ls-files failed (not a git repository?)" >&2; exit 2; }
+  shopt -s nocasematch  # (the rules below: names in any case, without a process per file; macOS' bash 3.2 has it too)
   count=0
   while IFS= read -r line; do
     [ -n "$line" ] || continue
@@ -48,15 +49,14 @@ if [ "$mode" = all ]; then
     eol=${rest%% *}
     f=${rest#* }
     count=$((count + 1))
-    lower=${f,,}
-    if [[ "$lower" =~ $banned ]]; then
+    if [[ "$f" =~ $banned ]]; then
       echo "check-no-game-data: '$f' has a game data extension" >&2; status=1; continue
     fi
     if [ "$size" -gt "$max_bytes" ]; then
       echo "check-no-game-data: '$f' is larger than 1 MiB ($size bytes)" >&2; status=1; continue
     fi
     if [ "$eol" = "-text" ] && [ "$size" -gt 0 ]; then
-      case "$lower" in
+      case "$f" in
         docs/*.png|docs/*.svg|src/app/*.ico) ;;
         *) echo "check-no-game-data: '$f' is a binary file" >&2; status=1 ;;
       esac

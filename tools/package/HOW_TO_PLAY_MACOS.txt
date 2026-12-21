@@ -1,0 +1,98 @@
+PROJECT ZERO - how to play (macOS)
+==================================
+
+Project Zero is F-Zero GX (GameCube) decompiled and rebuilt as a native program: the game's own code, no emulator.
+You need your own F-Zero GX disc image (USA, GFZE01) as .ciso, .iso or .gcm. Pictures, models, sounds, music,
+movies, courses and the game's long texts (pilot biographies, story and interview texts) are read from your own disc.
+The program itself contains the game's menu texts and number tables, as decompiled code.
+Project Zero is free software under the GNU General Public License, version 2; the folder "licenses" has its licence
+(Project-Zero-GPL-2.0.txt) and those of the code from other projects inside ProjectZero.app (also listed on the
+launcher's About page). The source code: https://github.com/FZGX-Project/Project-Zero
+The macOS version is experimental: tests could only be made on a MacBook Neo, where performance is minimal. It is the
+same game as the Windows and Linux versions, with the same launcher, settings and saves.
+
+What you need
+  A Mac with Apple Silicon (an M or A series chip). Macs with an Intel processor are not supported.
+  macOS 14 or newer.
+  About 1.4 GB of free disk space for the game data.
+  A gamepad or a keyboard.
+
+First start
+  1. Move ProjectZero.app where you like, for example into the Applications folder.
+  2. Open it. The program is not signed with a paid Apple developer account, so macOS stops it the first time with a
+     message that it cannot check it. Click Done, open System Settings > Privacy & Security, scroll down to the line
+     about ProjectZero and click "Open Anyway", then confirm. macOS asks this only once for each version.
+     (macOS 14: right-click ProjectZero.app and choose Open instead.)
+  3. The launcher opens (the settings screen, in the game window). On its Game page click Browse... and choose your
+     disc image: it says whether it is F-Zero GX for the USA. macOS may ask whether Project Zero may read the folder
+     the disc image is in.
+  4. Click "Extract the game data": the game data is extracted once (about 1.4 GB). Then click Start game (it stays
+     greyed out until the game data is there).
+  At every start the game shows the Nintendo / SEGA start-up logo for about a second, as on the console (read from
+  the game data).
+
+Where your files are
+  The game data, saves and settings are in your user's Library, not in the app:
+    ~/Library/Application Support/Project Zero/data    the game data from your disc
+    ~/Library/Application Support/Project Zero/save    saves, settings, logs and reports
+  To open that folder: in the Finder choose Go > Go to Folder... and paste the path. "save/..." below means this
+  folder. To remove the game completely, delete ProjectZero.app and the folder "Project Zero" there.
+
+The launcher and the in-game menu
+  The launcher opens at every start. Its pages: Game (disc, game data, save folder, what happens when the window is
+  not in front), Graphics, Audio, Controls, Saves, Diagnostics, Hotkeys and About. Use a gamepad (D-pad or left
+  stick; the bottom face button chooses, the right face button goes back), the trackpad or mouse, or the keyboard
+  (arrows, Tab, Enter). Rest the pointer on a setting's name to read what it does.
+  During the game press F1, or on a gamepad hold Back and press Start: the same pages open over the game, which is
+  paused meanwhile. "Back to the game", F1, Escape or Start closes the menu. Most changes apply at once; the graphics
+  API, the disc image and the game data folder after a restart (the menu offers "Restart now").
+  A MacBook's F keys change the brightness, the sound and so on: hold fn for F1, F10, F11 and F12.
+
+Graphics
+  Vulkan is the default (it runs on Apple's Metal through MoltenVK, which is inside the app). OpenGL is there for
+  compatibility: Graphics > Graphics API. If the game does not keep its full speed (a high internal resolution, edge
+  smoothing, a large display, the unlocked frame rate), lower the internal resolution or the edge smoothing.
+
+Gamepads
+  Gamepads that SDL knows (Xbox, PlayStation, Switch Pro and most others) work over USB or Bluetooth; each one goes
+  to the next free controller port when it is connected (controller 1 has the keyboard and the first gamepad).
+  Buttons, by their place: A = bottom face button, B = left, X = right, Y = top, Z = right shoulder (R1), L / R = the
+  analog triggers (L2 / R2), control stick = left stick, C-stick = right stick, Start = Start (Menu).
+
+Controls (keyboard, controller 1)
+  Accelerate (A) ......... X or Space        Air brake / back (B) . Z
+  Side attack (X) ........ C                 Boost (Y) ............ S
+  Spin attack (Z) ........ D                 Start / pause ........ Return
+  Slide L / R ............ Q / W             Steer ................ arrow keys
+  C-stick (camera etc.) .. I J K L           D-pad ................ T F G H
+  F1 ..................... in-game menu (pause)     F11 .................. fullscreen on / off
+  F10 .................... frame-rate counter       F12 .................. problem report (see below)
+  (all of these can be changed on the Controls and Hotkeys pages)
+
+Settings and saves
+  save/settings.ini   the launcher's settings: graphics, sound, hotkeys, disc and data folder
+  save/input.ini      keys and gamepad buttons of the four controller ports
+  save/memcard.ini    the memory cards in slot A and B
+  save/card_a/        memory card A: your game data, ghosts, replays, garage machines, emblems
+  save/card_b/        memory card B (made when the game first uses slot B)
+  save/backups/       the last 3 versions of every save
+  A damaged save is repaired from its newest backup, and a message says which save it was. To go back to an earlier
+  version of a save yourself, use the launcher's Saves page: "Restore an earlier version...". The saves are the same
+  files as on Windows and Linux: a save folder can be copied from one to the other.
+
+When something goes wrong
+  Press F12 right away, while the problem is on the screen or just after it happened: the game keeps running and
+  saves a problem report in save/reports/report-<date>-<time>/ (a screenshot, the pictures and the sound of the last
+  30 seconds, your controller input, the log, your settings and a copy of your saves).
+  Every session writes a log: save/logs/ProjectZero-<date>-<time>.log (the last 20 sessions are kept).
+  If the game crashes or hangs, it saves a crash report by itself in save/reports/ and closes.
+  The window title shows the program's version: "Project Zero - " and the version number, the build's commit and its
+  date; logs and reports have it too.
+  Reporting a problem: open an issue on https://github.com/FZGX-Project/Project-Zero/issues with the version, the
+  graphics API, your Mac and its macOS version, what you did and what you saw, and attach the newest log. Issues are
+  PUBLIC: the log names the program's folders (with your user name), and a problem report also holds your settings
+  and a copy of your saves (with your pilot name). Attach a folder only if you accept that it becomes public. There
+  is no promise of an answer or a fix.
+
+Updating
+  Replace ProjectZero.app with the new version's. Your game data, saves and settings stay as they are.

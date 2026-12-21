@@ -331,7 +331,11 @@ class GlBackend final : public Backend {
   void destroy_programs();
   GLuint compile(GLenum stage, const char* source, const char* defines, const char* name);
   GLuint link(std::initializer_list<GLuint> shaders, const char* name);
+#ifdef __APPLE__
+  Prog* gx_program(bool ztex, bool wide_line, bool dual, bool alpha_test);
+#else
   Prog* gx_program(bool ztex, bool wide_line, bool dual = false);
+#endif
   GLuint sampler(const SamplerDesc& s);
   Tex make_tex(int w, int h, int levels, GLenum internal_format);
   void free_tex(Tex& t);
@@ -477,7 +481,14 @@ class GlBackend final : public Backend {
   // programs, samplers
   GLuint vs_ = 0, fs_ = 0, fs_ztex_ = 0, gs_line_ = 0, copy_vs_ = 0, copy_fs_ = 0;
   GLuint fs_dual_ = 0, fs_ztex_dual_ = 0;  // gx.frag -DDUAL_SRC: constant destination alpha (0.8.1)
+#ifdef __APPLE__
+  // The same four fragment shaders without the alpha test's discard, for the draws whose test keeps every pixel
+  // (docs/RENDERER.md "macOS: MoltenVK", "Draws without discard"): [constant destination alpha][z texture]
+  GLuint fs_keeps_all_[2][2] = {};
+  Prog progs_[4][2][2];  // [constant destination alpha, + 2 without the discard][z texture][wide line]
+#else
   Prog progs_[2][2][2];  // [constant destination alpha][z texture][wide line]
+#endif
   GLuint copy_prog_ = 0;
   GLint copy_loc_[4] = {-1, -1, -1, -1};  // pc.src, pc.inv, pc.vf, pc.info
   std::unordered_map<SamplerDesc, GLuint, SamplerHash> samplers_;

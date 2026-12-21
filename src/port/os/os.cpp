@@ -12,6 +12,9 @@
 #if defined(__x86_64__) || defined(_M_X64)
 #include <xmmintrin.h>
 #endif
+#ifdef __APPLE__
+#include <sys/sysctl.h>
+#endif
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -227,11 +230,40 @@ std::atomic<bool> g_console_float_mode{false};
 #if defined(__x86_64__) || defined(_M_X64)
 constexpr unsigned kMxcsrFtz = 0x8000u, kMxcsrDaz = 0x0040u, kMxcsrRoundingControl = 0x6000u;
 std::atomic<unsigned> g_mxcsr_mode{kMxcsrFtz};  // the bits the mode sets (FTZ, + DAZ with the development switch)
+#elif defined(__aarch64__)
+// ARM64: FPCR.FZ alone zeroes denormal operands as well as results; with FPCR.AH (FEAT_AFP: Apple's M4, A18 and newer)
+// it zeroes results only, as the console does. A processor without it zeroes both, which leaves every race the
+// original's (docs/FLOATS.md "The non-IEEE mode").
+constexpr uint64_t kFpcrAh = uint64_t{1} << 1, kFpcrFz = uint64_t{1} << 24, kFpcrRoundingMode = uint64_t{3} << 22;
+std::atomic<uint64_t> g_fpcr_mode{kFpcrFz};  // the bits the mode sets (start_console_float_mode)
+
+// The thread's floating-point control register (FPCR).
+uint64_t read_fpcr() {
+  uint64_t fpcr;
+  __asm__ volatile("mrs %0, fpcr" : "=r"(fpcr));
+  return fpcr;
+}
+
+// Sets the thread's floating-point control register (FPCR).
+void write_fpcr(uint64_t fpcr) { __asm__ volatile("msr fpcr, %0" : : "r"(fpcr)); }
+
+// FPCR.AH exists (FEAT_AFP).
+bool has_alternate_float_mode() {
+#ifdef __APPLE__
+  int have = 0;
+  size_t size = sizeof have;
+  return sysctlbyname("hw.optional.arm.FEAT_AFP", &have, &size, nullptr, 0) == 0 && have != 0;
+#else
+  return false;
+#endif
+}
 #endif
 
 void enter_console_float_mode() {
 #if defined(__x86_64__) || defined(_M_X64)
   _mm_setcsr((_mm_getcsr() & ~(kMxcsrFtz | kMxcsrDaz)) | g_mxcsr_mode.load(std::memory_order_relaxed));
+#elif defined(__aarch64__)
+  write_fpcr((read_fpcr() & ~(kFpcrFz | kFpcrAh)) | g_fpcr_mode.load(std::memory_order_relaxed));
 #else
 #error "the console's non-IEEE float mode (FPSCR[NI]) is not written for this processor yet (docs/FLOATS.md)"
 #endif
@@ -255,6 +287,15 @@ void keep_console_float_mode() {
   if (s_reported.fetch_add(1) < 3)
     log("float mode: the thread's MXCSR was %04x after host code, the console's float mode restored (%04x)\n", csr,
         want);
+#elif defined(__aarch64__)
+  const uint64_t fpcr = read_fpcr();
+  const uint64_t want = (fpcr & ~(kFpcrFz | kFpcrAh | kFpcrRoundingMode)) | g_fpcr_mode.load(std::memory_order_relaxed);
+  if (fpcr == want) return;
+  write_fpcr(want);
+  static std::atomic<int> s_reported{0};
+  if (s_reported.fetch_add(1) < 3)
+    log("float mode: the thread's FPCR was %08llx after host code, the console's float mode restored (%08llx)\n",
+        static_cast<unsigned long long>(fpcr), static_cast<unsigned long long>(want));
 #endif
 }
 
@@ -270,6 +311,15 @@ void start_console_float_mode() {
   if (daz && std::strcmp(daz, "1") == 0) {
     g_mxcsr_mode.store(kMxcsrFtz | kMxcsrDaz, std::memory_order_relaxed);
     log("float mode: FZGX_DENORMAL_OPERANDS_ZERO=1 (development): denormal operands are zero too (MXCSR.DAZ)\n");
+  }
+#elif defined(__aarch64__)
+  const char* daz = std::getenv("FZGX_DENORMAL_OPERANDS_ZERO");
+  if (daz && std::strcmp(daz, "1") == 0) {
+    log("float mode: FZGX_DENORMAL_OPERANDS_ZERO=1 (development): denormal operands are zero too (FPCR.FZ)\n");
+  } else if (has_alternate_float_mode()) {
+    g_fpcr_mode.store(kFpcrFz | kFpcrAh, std::memory_order_relaxed);
+  } else {
+    log("float mode: this processor has no FPCR.AH (FEAT_AFP): denormal operands are zero too\n");
   }
 #endif
   g_console_float_mode.store(true, std::memory_order_release);

@@ -176,6 +176,9 @@ void update_report() {
 // window being resized makes few font sizes.
 float counter_scale(float h) {
   float ds = g.window ? SDL_GetWindowDisplayScale(g.window) : 1.0f;
+#ifdef __APPLE__
+  if (g.window) ds /= SDL_GetWindowPixelDensity(g.window);  // (h is in points)
+#endif
   if (!(ds > 0.0f)) ds = 1.0f;
   const float s = std::max(h / 900.0f, ds);
   return std::clamp(std::round(s * 8.0f) / 8.0f, 1.0f, 4.0f);

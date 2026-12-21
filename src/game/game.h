@@ -21,6 +21,9 @@
 #include "dolphin/os.h"
 #include "dolphin/pad.h"
 #include "dolphin/vi.h"
+#ifdef __APPLE__
+#include "fused_apple.h"
+#endif
 
 /* Reports a game function that is not decompiled and stops (src/port/os/os.cpp). No game code calls it: every
  * function is decompiled. */

@@ -15,6 +15,7 @@
 #     and Ninja on PATH, and the Vulkan headers and glslc from VULKAN_SDK or the system; the toolchain file
 #     tools/ci/windows-cross.cmake, and the windows-clang preset's other cache variables. The tools_env.sh of
 #     tools/ci/fetch_tools_linux.sh --windows-check sets all but the Vulkan parts.
+#   On macOS: as on Linux, with llvm-mingw's macOS release and VULKAN_SDK (tools/ci/fetch_tools_macos.sh).
 # Both builds leave out the tests that need Python 3 (they are not part of the program). <work folder> (default: a new
 # folder under TMPDIR) must be new or empty and outside the repository; it keeps both builds (build-base, build) for a
 # look after a difference, and the script removes nothing outside it. Exit 0: identical; 1: the builds differ; 2: a
@@ -60,7 +61,7 @@ case "$host" in
     echo "clang: $(command -v clang): $(clang --version | head -1)"
     objcopy="$(dirname "$(command -v clang)")/llvm-objcopy"
     ;;
-  Linux)
+  Linux|Darwin)
     mode=cross
     if ! command -v x86_64-w64-mingw32-clang > /dev/null && [ -n "${LLVM_MINGW_BIN:-}" ]; then
       # after the system's folders: llvm-mingw's bin folder also has a clang, which must not hide the system's
@@ -93,7 +94,7 @@ case "$host" in
     echo "clang: $(command -v x86_64-w64-mingw32-clang): $(x86_64-w64-mingw32-clang --version | head -1)"
     objcopy="$(dirname "$(command -v x86_64-w64-mingw32-clang)")/llvm-objcopy"
     ;;
-  *) fail "unknown system $host (Windows with Git Bash, or Linux)" ;;
+  *) fail "unknown system $host (Windows with Git Bash, Linux or macOS)" ;;
 esac
 [ -x "$objcopy" ] || [ -x "$objcopy.exe" ] || fail "no llvm-objcopy next to the compiler ($objcopy)"
 echo "cmake: $(command -v cmake): $(cmake --version | head -1)"

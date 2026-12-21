@@ -269,7 +269,8 @@ front" (docs/SETTINGS.md; the default, Keep running, is the behaviour measured h
   loading and slow-frame lines (there too).
 - `crash_helpers` (tests/app/test_crash.cpp): exception / signal names, address formatting, demangling and, on this
   test program itself, the PE symbol table, address descriptions (own functions, C++ names, kernel32 through
-  dbghelp), the build id and a stack walk from a captured register state; on Linux the program's ELF build id.
+  dbghelp), the build id and a stack walk from a captured register state; on Linux the program's ELF build id, on macOS its Mach-O
+  UUID.
 - `scenario_crash_report` / `scenario_hang_report` (tests/scenarios/crash_report.txt, hang_report.txt,
   `check_crash_report.cmake`): `!crash` / `!hang` at frame 600 (memory card screen), headless. The program must end
   with a non-zero exit code (124 for the hang, after the watchdog's 10 s: about 20 s in all) and without a message box

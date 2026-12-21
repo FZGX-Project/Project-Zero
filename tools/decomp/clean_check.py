@@ -729,7 +729,7 @@ def self_test(folder):
     for rel, text in SELF_FILES.items():
         p = root / rel
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(text, encoding="utf-8", newline="\n")
+        p.write_bytes(text.encode("utf-8"))
     (root / "tools" / "decomp").mkdir(parents=True, exist_ok=True)
     allow_path = root / "tools" / "decomp" / "clean_allow.csv"
     allow_path.write_text("name,kind,file,reason\nunk_0C,field,src/game/mod/clean.c,the self-test's allowed name\n",

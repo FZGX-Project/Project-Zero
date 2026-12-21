@@ -74,7 +74,7 @@ flowchart LR
 | `src/port/` | native implementations of the library APIs the game calls: `os`, `dvd`, `vi`, `pad`, `card`, `audio`, `cri` (ADX / AHX, Sofdec movies), `jpeg`, `mtx` |
 | `src/render/` | the GX API on Vulkan and OpenGL: `gx/` (state, textures, in-between pictures), `vulkan/`, `gl/`, `shaders/` |
 | `src/app/` | the program: entry point, settings, launcher and in-game menu (`ui/`), first-start extraction, the long texts read from the disc, frame pacing, diagnostics |
-| `include/` | the library API headers the game uses: `dolphin/` (GameCube SDK), `cri/`, `jpeg/` |
+| `include/` | the library API headers the game uses: `dolphin/` (GameCube SDK), `cri/`, `jpeg/`; `fused_apple.h`, fma / fmaf for macOS (docs/FLOATS.md) |
 | `tools/extract/` | the disc reader and extractor (built into the program, also the `fzgx-extract` tool) |
 | `tools/decomp/` | the decompilation pipeline: analysis and first-draft scripts, name lists, progress tracking, the clean-code checks ([DECOMP.md](DECOMP.md)) |
 | `tools/render/`, `tools/perf/` | picture comparison and the Vulkan no-regression check; long-play and profile reports |

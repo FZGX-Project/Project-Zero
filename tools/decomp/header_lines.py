@@ -151,15 +151,14 @@ def selftest(d):
     d = Path(d) / "tree"
     (d / "docs/game").mkdir(parents=True, exist_ok=True)
     (d / "src/game/main").mkdir(parents=True, exist_ok=True)
-    (d / "docs/game/README.md").write_text(
+    (d / "docs/game/README.md").write_bytes((
         "# x\n\n## The file map\n\nEvery file.\n\n- [A](a.md) (2): `main/`: one.c, one.h\n"
-        "- [B](b.md) (1): game.h\n\n## Next\n", encoding="utf-8", newline="\n")
+        "- [B](b.md) (1): game.h\n\n## Next\n").encode("utf-8"))
     for n in ("a", "b"):
-        (d / ("docs/game/%s.md" % n)).write_text("# " + n + "\n", encoding="utf-8", newline="\n")
-    (d / "src/game/main/one.c").write_text("/* one.c - x\n * y. */\n#include \"game.h\"\n", encoding="ascii",
-                                           newline="\n")
-    (d / "src/game/main/one.h").write_text("/* one.h - x */\n#ifndef X\n#endif\n", encoding="ascii", newline="\n")
-    (d / "src/game/game.h").write_text("/* game.h\n */\n", encoding="ascii", newline="\n")
+        (d / ("docs/game/%s.md" % n)).write_bytes(("# " + n + "\n").encode("utf-8"))
+    (d / "src/game/main/one.c").write_bytes("/* one.c - x\n * y. */\n#include \"game.h\"\n".encode("ascii"))
+    (d / "src/game/main/one.h").write_bytes("/* one.h - x */\n#ifndef X\n#endif\n".encode("ascii"))
+    (d / "src/game/game.h").write_bytes("/* game.h\n */\n".encode("ascii"))
     fmap = read_map(d)
     assert fmap == {"src/game/main/one.c": "a", "src/game/main/one.h": "a", "src/game/game.h": "b"}, fmap
     probs, _ = check(d, fmap)
@@ -176,8 +175,7 @@ def selftest(d):
     except ValueError:
         pass
     # wrong document and a misplaced line are found
-    (d / "src/game/game.h").write_text("/* game.h */\n\n/* Subsystem document: docs/game/a.md */\n",
-                                       encoding="ascii", newline="\n")
+    (d / "src/game/game.h").write_bytes("/* game.h */\n\n/* Subsystem document: docs/game/a.md */\n".encode("ascii"))
     probs, _ = check(d, fmap)
     assert len(probs) == 2 and "not right after" in probs[0] and "wrong document" in probs[1], probs
     # text after the closing */ is refused
@@ -190,8 +188,7 @@ def selftest(d):
     probs, _ = check(d, {f: doc for f, doc in fmap.items() if f != "src/game/game.h"})
     assert any("game.h: not in the README file map" in p for p in probs), probs
     # a broken link of docs/game is found, a good one and a web link are not
-    (d / "docs/game/b.md").write_text("# b\n[a](a.md#x) [w](https://example.org) [no](nothere.md)\n",
-                                      encoding="utf-8", newline="\n")
+    (d / "docs/game/b.md").write_bytes("# b\n[a](a.md#x) [w](https://example.org) [no](nothere.md)\n".encode("utf-8"))
     lp = check_links(d)
     assert len(lp) == 1 and "nothere.md" in lp[0], lp
     print("selftest ok")

@@ -71,6 +71,13 @@ std::string pe_build_id(const void* base);
 std::string elf_build_id();
 #endif
 
+#ifdef __APPLE__
+// The same for a Mach-O program: its LC_UUID, 32 uppercase hex digits, as `dwarfdump --uuid` shows it (without dashes).
+std::string macho_build_id();
+// The path of the running program's file; "" when the system does not say.
+std::string macho_program_file();
+#endif
+
 // "EXCEPTION_ACCESS_VIOLATION" etc. for a Windows exception code ("exception 0x...." for unknown ones).
 std::string exception_name(uint32_t code);
 // "SIGSEGV (segmentation fault: a bad memory access)" etc. for a POSIX signal number ("signal N" for others).

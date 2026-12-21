@@ -57,8 +57,12 @@ if(NOT n EQUAL 1 OR NOT EXISTS "${reports}/crash.txt" OR NOT EXISTS "${reports}/
   message(FATAL_ERROR "scenario ${SCRIPT}: expected one crash report with crash.txt and state.txt, found ${n}")
 endif()
 file(READ "${reports}/crash.txt" crash)
+set(caller "diag::open")
+if(APPLE)  # (the command's call of OSPanic is its last one: on ARM64 a jump, which leaves the command no stack frame)
+  set(caller "run_command")
+endif()
 foreach(expect IN ITEMS "what: PANIC diag\\.cpp:[0-9]+: !panic"
-                        "where: ProjectZero(\\.exe)?\\+0x[0-9a-f]+  [^\n]*diag::open"
+                        "where: ProjectZero(\\.exe)?\\+0x[0-9a-f]+  [^\n]*${caller}"
                         "\n  #[0-9]+ +ProjectZero(\\.exe)?\\+0x[0-9a-f]+  OSPanic\\+0x")
   if(NOT crash MATCHES "${expect}")
     message(FATAL_ERROR "scenario ${SCRIPT}: crash.txt has no \"${expect}\":\n${crash}")

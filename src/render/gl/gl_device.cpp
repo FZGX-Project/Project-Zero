@@ -134,6 +134,11 @@ bool GlBackend::create_contexts() {
   const bool reset_notification = !env_on("FZGX_GL_PLAIN41");
   SDL_GL_SetAttribute(SDL_GL_CONTEXT_RESET_NOTIFICATION,
                       reset_notification ? SDL_GL_CONTEXT_RESET_LOSE_CONTEXT : SDL_GL_CONTEXT_RESET_NO_NOTIFICATION);
+#ifdef __APPLE__
+  // a context's update after a window change runs on the main thread: the presenter thread must not wait for it, the
+  // main thread may be waiting for the presenter
+  SDL_SetHint(SDL_HINT_MAC_OPENGL_ASYNC_DISPATCH, "1");
+#endif
   if (headless_) {
     // the context needs a window: a hidden 1x1 one that is never shown (no depth / stencil: the EFB is an FBO)
     SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 0);
@@ -380,6 +385,10 @@ bool GlBackend::init(SDL_Window* window, const Config& config) {
   int shaders = 0, programs = copy_prog_ ? 1 : 0;
   for (const GLuint s : {vs_, fs_, fs_ztex_, fs_dual_, fs_ztex_dual_, gs_line_, copy_vs_, copy_fs_})
     shaders += s ? 1 : 0;
+#ifdef __APPLE__
+  for (const auto& row : fs_keeps_all_)
+    for (const GLuint s : row) shaders += s ? 1 : 0;
+#endif
   for (const auto& plane : progs_)
     for (const auto& row : plane)
       for (const Prog& p : row) programs += p.id ? 1 : 0;

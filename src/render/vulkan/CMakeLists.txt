@@ -7,6 +7,10 @@ target_sources(fzgx_render PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}/vk_overlay.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/vk_pipelines.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/vk_vma.cpp)
+if(APPLE)
+  target_sources(fzgx_render PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/vk_moltenvk.cpp
+                                     ${CMAKE_CURRENT_SOURCE_DIR}/vk_wide_lines.cpp)
+endif()
 # post-process smoothing of the display copies (FXAA, SMAA; docs/RENDERER.md "Post-process smoothing (FXAA, SMAA)")
 target_sources(fzgx_render PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/vk_postaa.cpp)
 # 0.4.0: the picture in the window (scaling, sharpening, brightness) and the shadow quality's pass (docs/RENDERER.md

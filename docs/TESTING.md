@@ -19,7 +19,9 @@ ctest --test-dir build/windows-clang -L "^ci$" -j 4                             
 
 In PowerShell, set the folder first: `$env:FZGX_DATA = "<data folder>"`. The anchors `^...$` keep one label from
 matching another (`long` would also match a label that contains it). While the PC is busy with other things (a game
-being played, another build), use `-j 4`.
+being played, another build), use `-j 4`. On a MacBook use `-j 2`: the game tests share its graphics chip, and with
+four at once some run out of their time. The scenarios have three times the time there (`fzgx_scenario_timeout`), and
+`scenario_edge_switch` expects 4 samples where it asks for 8, the most an Apple GPU has.
 
 ### The tiers
 
@@ -50,8 +52,9 @@ step prints `Test tiers: N tests (full), Q quick, L long, K known_problem, S swe
   ([BUILDING.md](BUILDING.md#the-automatic-build-github-actions)); `tools/ci/build_and_test.sh` runs them the same
   way on a PC, every `FZGX_*` variable unset. A ci test cannot skip: `tools/test/check_ci_results.py` fails when one was
   skipped or did not run. The tests that open a window are left out (they need a graphics card). On Linux
-  (`tools/ci/build_and_test_linux.sh`, [BUILDING.md](BUILDING.md#linux-development)) the list also leaves out the
-  tests of Windows' own parts, which `tests/ci_tests.cmake` names.
+  (`tools/ci/build_and_test_linux.sh`, [BUILDING.md](BUILDING.md#linux-development)) and macOS
+  (`tools/ci/build_and_test_macos.sh`, [BUILDING.md](BUILDING.md#macos)) the list also leaves out the tests of
+  Windows' own parts, which `tests/ci_tests.cmake` names.
 - **sweep** (label `sweep` only): breadth runs of hours, such as every machine's interview and ending and the staff
   ghosts of every cup. They exist only in a build configured with `-DFZGX_SWEEP_TESTS=ON` (default off; use a build
   folder of its own) and run alone on the PC with `ctest -L "^sweep$" -j 6`; their scripts are in

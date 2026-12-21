@@ -32,6 +32,29 @@ namespace fzgx::render::vk {
 // long each (a cold driver shader cache); nothing without the variable.
 void worker_test_delay(int pipelines);
 
+#ifdef __APPLE__
+// Loads MoltenVK for volk (vk_moltenvk.cpp); false (with a message on stderr) when it is not there.
+bool load_moltenvk(bool headless);
+
+// Lines as the triangles gx.vert -DWIDE_LINES widens (vk_wide_lines.cpp). The returned call's vertices and indices
+// are kept here until the next one.
+class WideLines {
+ public:
+  DrawCall triangles(const DrawCall& lines);
+
+ private:
+  std::vector<GpuVertex> vertices_;
+  std::vector<uint32_t> indices_;
+};
+
+// gx.frag -DMETAL's push constants: what Metal's samplers and blending do not have.
+struct MetalPush {
+  float lod_bias[8] = {};  // per texture map
+  uint32_t white = 0;      // the logic op GX_LO_INV, done by blending (vk_pipelines.cpp)
+  bool operator==(const MetalPush&) const = default;
+};
+#endif
+
 struct Buffer {
   VkBuffer buf = VK_NULL_HANDLE;
   VmaAllocation alloc = nullptr;
@@ -97,6 +120,9 @@ class VulkanBackend final : public Backend {
   void destroy_texture(TexId id) override;
 
   void draw(const DrawCall& dc) override;
+#ifdef __APPLE__
+  void draw_call(const DrawCall& dc);  // (draw makes lines triangles first)
+#endif
 
   void clear_efb(const Rect& r, bool color, bool alpha, bool depth, const uint8_t rgba[4], uint32_t z24) override;
   TexId copy_to_texture(const EfbCopy& c, int& out_w, int& out_h, TexId reuse) override;
@@ -469,11 +495,16 @@ class VulkanBackend final : public Backend {
   // gx.frag -DDUAL_SRC (and with -DZTEX): the draws with constant destination alpha (0.8.1; null without the
   // dualSrcBlend feature)
   VkShaderModule fs_dual_ = VK_NULL_HANDLE, fs_ztex_dual_ = VK_NULL_HANDLE;
-#if defined(__linux__)
+#if defined(__linux__) || defined(__APPLE__)
   // gx.frag -DPER_SAMPLE: the four above with their inputs interpolated at each sample, for supersampling (vk_msaa.cpp;
   // null without the sampleRateShading feature, the dual ones also without dualSrcBlend)
   VkShaderModule fs_per_sample_ = VK_NULL_HANDLE, fs_ztex_per_sample_ = VK_NULL_HANDLE;
   VkShaderModule fs_dual_per_sample_ = VK_NULL_HANDLE, fs_ztex_dual_per_sample_ = VK_NULL_HANDLE;
+#endif
+#ifdef __APPLE__
+  VkShaderModule lines_vs_ = VK_NULL_HANDLE;  // gx.vert -DWIDE_LINES
+  WideLines wide_lines_;
+  MetalPush metal_push_;
 #endif
   VkShaderModule copy_vs_ = VK_NULL_HANDLE, copy_fs_ = VK_NULL_HANDLE, clear_fs_ = VK_NULL_HANDLE;
   VkPipeline copy_pipeline_ = VK_NULL_HANDLE;

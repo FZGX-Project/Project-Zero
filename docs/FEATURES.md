@@ -172,8 +172,8 @@ More: [INPUT_AND_SAVES.md](INPUT_AND_SAVES.md).
 
 ### Where your files are
 
-Everything stays in the `ProjectZero` folder, next to `ProjectZero.exe` (on Linux: next to `ProjectZero`; the paths
-below then use `/`):
+Everything stays in the `ProjectZero` folder, next to `ProjectZero.exe` (on Linux: next to `ProjectZero`; on macOS: in
+`~/Library/Application Support/Project Zero`, and the licences inside the app; the paths below then use `/`):
 
 | Path | What |
 |---|---|

@@ -1573,6 +1573,10 @@ void SettingsUi::page_about() {
     ImGui::TableSetupColumn("Licence");
     ImGui::TableHeadersRow();
     for (const LicenseRow& r : kLicenses) {
+#ifdef __APPLE__
+      // macOS: the toolchain's rows are of parts only the Windows and Linux programs have (licenses_table.h)
+      if (std::strcmp(r.source, "toolchain") == 0) continue;
+#endif
       ImGui::TableNextRow();
       const char* cells[3] = {r.part, r.used_for, r.license};
       for (int c = 0; c < 3; c++) {
@@ -1581,6 +1585,15 @@ void SettingsUi::page_about() {
         if (c == 0) ui::item_tooltip((std::string("licenses\\") + r.file).c_str());
       }
     }
+#ifdef __APPLE__
+    // macOS: MoltenVK, which comes with the program (licenses_table.h kMoltenVkLicense)
+    ImGui::TableNextRow();
+    const char* moltenvk[3] = {kMoltenVkLicense.part, kMoltenVkLicense.used_for, kMoltenVkLicense.license};
+    for (int c = 0; c < 3; c++) {
+      ImGui::TableSetColumnIndex(c);
+      ImGui::TextWrapped("%s", moltenvk[c]);
+    }
+#endif
     ImGui::EndTable();
   }
   hint("F-Zero GX is a trademark of Nintendo. This project is not affiliated with Nintendo or SEGA.");
@@ -1589,12 +1602,12 @@ void SettingsUi::page_about() {
 // ---- the window
 // ----------------------------------------------------------------------------------------------------------------
 
-#ifdef __linux__
+#if defined(__linux__) || defined(__APPLE__)
 // Room kept below the display's usable area for the window's title bar and frame (the window manager draws them
 // outside the size SDL sets).
 constexpr int kWindowFrameAllowance = 48;
 
-// Linux: sets the window to the settings' size, or smaller with the same shape when that size does not fit the
+// Linux, macOS: sets the window to the settings' size, or smaller with the same shape when that size does not fit the
 // display's usable area (the Steam Deck's screen is 1280 x 800, the default window 1280 x 960): the whole window
 // shows. The setting keeps its value.
 static void set_window_size_on_display(SDL_Window* window, SDL_DisplayID display, int width, int height) {
@@ -1632,7 +1645,7 @@ void apply_window(SDL_Window* window, const Settings& s) {
       break;
     default:
       SDL_SetWindowFullscreen(window, false);
-#ifdef __linux__
+#if defined(__linux__) || defined(__APPLE__)
       set_window_size_on_display(window, display, s.window_width, s.window_height);
 #else
       SDL_SetWindowSize(window, s.window_width, s.window_height);

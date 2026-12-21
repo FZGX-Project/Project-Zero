@@ -26,7 +26,7 @@ const char kGxVert[] =
 #include "gl_gx_vert.inc"
     ;
 const char kGxFrag[] =
-#if defined(__linux__)
+#if defined(__linux__) || defined(__APPLE__)
 #include "gl_gx_linux_frag.inc"  // (gx_linux.frag: the TEV inputs without arrays, its first lines say why)
 #else
 #include "gl_gx_frag.inc"
@@ -124,10 +124,23 @@ bool GlBackend::create_programs() {
   copy_vs_ = compile(GL_VERTEX_SHADER, kCopyVert, "", "copy.vert");
   copy_fs_ = compile(GL_FRAGMENT_SHADER, kCopyFrag, "", "copy.frag");
   if (!vs_ || !fs_ || !fs_ztex_ || !fs_dual_ || !fs_ztex_dual_ || !gs_line_ || !copy_vs_ || !copy_fs_) return false;
+#ifdef __APPLE__
+  // "discard" defined as nothing: the alpha test drops no pixel
+  static const char* const kKeepsAll[2][2] = {
+      {"#define discard\n", "#define discard\n#define ZTEX\n"},
+      {"#define discard\n#define DUAL_SRC\n", "#define discard\n#define ZTEX\n#define DUAL_SRC\n"}};
+  for (int d = 0; d < 2; d++)
+    for (int z = 0; z < 2; z++)
+      if (!(fs_keeps_all_[d][z] = compile(GL_FRAGMENT_SHADER, kGxFrag, kKeepsAll[d][z], "gx.frag (no discard)")))
+        return false;
+  for (int v = 0; v < 16; v++)
+    if (!gx_program((v & 1) != 0, (v & 2) != 0, (v & 4) != 0, (v & 8) != 0)) return false;
+#else
   for (int d = 0; d < 2; d++)
     for (int z = 0; z < 2; z++)
       for (int l = 0; l < 2; l++)
         if (!gx_program(z != 0, l != 0, d != 0)) return false;
+#endif
   copy_prog_ = link({copy_vs_, copy_fs_}, "copy");
   if (!copy_prog_) return false;
   static const char* const kCopyNames[4] = {"pc.src", "pc.inv", "pc.vf", "pc.info"};
@@ -160,6 +173,11 @@ void GlBackend::destroy_programs() {
   copy_prog_ = 0;
   for (GLuint* s : {&vs_, &fs_, &fs_ztex_, &fs_dual_, &fs_ztex_dual_, &gs_line_, &copy_vs_, &copy_fs_})
     if (*s) glDeleteShader(*s), *s = 0;
+#ifdef __APPLE__
+  for (auto& row : fs_keeps_all_)
+    for (GLuint& s : row)
+      if (s) glDeleteShader(s), s = 0;
+#endif
   for (auto& [k, s] : samplers_) glDeleteSamplers(1, &s);
   samplers_.clear();
   for (GLuint* s : {&linear_clamp_, &nearest_clamp_})
@@ -168,11 +186,20 @@ void GlBackend::destroy_programs() {
 }
 
 // The draw program of a shader variant: z texture (gx.frag -DZTEX), wide lines (gx_line.geom) and constant destination
-// alpha (gx.frag -DDUAL_SRC, 0.8.1).
+// alpha (gx.frag -DDUAL_SRC, 0.8.1). macOS: also the alpha test (false: the shader without discard, fs_keeps_all_);
+// its own heading keeps the other systems' code as it is.
+#ifdef __APPLE__
+Prog* GlBackend::gx_program(bool ztex, bool wide_line, bool dual, bool alpha_test) {
+  Prog& p = progs_[(dual ? 1 : 0) + (alpha_test ? 0 : 2)][ztex ? 1 : 0][wide_line ? 1 : 0];
+  if (p.id) return &p;
+  GLuint fs = dual ? (ztex ? fs_ztex_dual_ : fs_dual_) : (ztex ? fs_ztex_ : fs_);
+  if (!alpha_test) fs = fs_keeps_all_[dual ? 1 : 0][ztex ? 1 : 0];
+#else
 Prog* GlBackend::gx_program(bool ztex, bool wide_line, bool dual) {
   Prog& p = progs_[dual ? 1 : 0][ztex ? 1 : 0][wide_line ? 1 : 0];
   if (p.id) return &p;
   const GLuint fs = dual ? (ztex ? fs_ztex_dual_ : fs_dual_) : (ztex ? fs_ztex_ : fs_);
+#endif
   p.id = wide_line ? link({vs_, gs_line_, fs}, "gx (wide lines)") : link({vs_, fs}, "gx");
   if (!p.id) return nullptr;
   if (const GLuint b = glGetUniformBlockIndex(p.id, "VU"); b != GL_INVALID_INDEX) glUniformBlockBinding(p.id, b, 0);
@@ -716,7 +743,11 @@ void GlBackend::draw(const DrawCall& dc) {
   // docs/RENDERER.md "Constant destination alpha"); not when a logic op is performed (OpenGL always performs it, so:
   // never with GX_BM_LOGIC; the logic op then works on the TEV's alpha, an approximation the game never meets)
   const bool dual = rs.dst_alpha && (rs.blend_type & 3u) != GX_BM_LOGIC;
+#ifdef __APPLE__
+  d.prog = gx_program(rs.z_texture, d.wide_line, dual, rs.alpha_test);
+#else
   d.prog = gx_program(rs.z_texture, d.wide_line, dual);
+#endif
   if (!d.prog) return;
 
   // viewport (native EFB pixels scaled per axis, as Vulkan); GL has no negative heights: the shader flips instead
