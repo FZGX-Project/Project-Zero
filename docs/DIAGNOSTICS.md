@@ -165,7 +165,15 @@ cannot run --headless` (or `... in a window that is never shown`) on standard er
 
 ## Problem reports (F12)
 
-F12 (F11 is fullscreen; both keys can be changed on the launcher's Hotkeys page, docs/SETTINGS.md) or the input script
+**Only with `--problem-reports`** (1.0.1): without it, the default, the program keeps none of the buffers below in
+memory (no small pictures are asked of the renderer, no sound and no input is kept: `report::set_enabled`,
+problem_report.h), F12 and `!report` make no report (the log says `report: problem report asked for (F12), but
+problem reports are off: start the game with --problem-reports to make them`), and crash and hang reports have no
+`frames/`, `audio.wav` and `input.txt` (everything else in them stays). Before 1.0.1 the buffers were always kept,
+in memory only (nothing of them was written until a report). Tests: `scenario_problem_report_off`,
+`scenario_crash_report_no_buffers`.
+
+With it, F12 (F11 is fullscreen; both keys can be changed on the launcher's Hotkeys page, docs/SETTINGS.md) or the input script
 command `!report` (tests) writes
 `<save>/reports/report-<YYYYMMDD-HHMMSS>/` at the next present; the newest 20 are kept (`kKeepReports`). The
 confirmation does not stop the game: a small square in the top right corner of the picture in the window
@@ -186,7 +194,7 @@ reading the code: test runs are headless.)
 | `settings/` | the settings files (`*.ini`) |
 | `save/` | the memory card folders and the save backups |
 
-**A recorded drive as a test** (0.8.0): with `--input-history-minutes 10` (start ProjectZero with it) `input.txt`
+**A recorded drive as a test** (0.8.0): with `--problem-reports --input-history-minutes 10` (start ProjectZero with them) `input.txt`
 holds a whole race, and the session log names each race's countdown with the frame it met the input
 (`race: countdown: presented frame P (the input script's numbering), frame counter F, seeds game G, computer drivers
 C, effects E`). `tools/scenario/report_drive.py` turns a report into a test: `info REPORT` lists the races (start,
@@ -483,10 +491,12 @@ it waits for when a game picture is late, so that one normal play session names 
 `src/render/stall_marker.h` (the markers), `src/app/crash.cpp` (the watchdog thread that runs it).
 
 **For the player:** nothing to do. The log gets a `stall:` line when the game hangs for a moment; please send the
-session log (`save\logs\`) with a report of a stutter, as for any problem (HOW_TO_PLAY.txt). A full look's line names
-the 5 other programs on the PC that used the most CPU during the stall (only their program names, such as `chrome`),
-because another program is a common cause. To leave them out: the launcher's or the in-game menu's Diagnostics page,
-"Name other programs: In stall lines" off (`settings.ini`: `[diagnostics]` `name_other_programs = 0`); the lines then
+session log (`save\logs\`) with a report of a stutter, as for any problem (HOW_TO_PLAY.txt). Only if you turn it on
+(1.0.1: off by default; before, on by default) does a full look's line name the 5 other programs on the PC that used
+the most CPU during the stall (only their program names, such as `chrome`), because another program is a common cause:
+the launcher's or the in-game menu's Diagnostics page, "Name other programs: In stall lines" (`settings.ini`:
+`[diagnostics]` `name_other_programs = 1`; a settings.ini of an earlier version starts with it off, as its 1 was the
+old default, not the player's choice: settings.cpp `migrate`, file version 3). Off, the lines
 give only the whole PC's CPU use, and parts of other programs that run inside the game (an overlay such as a screen
 recorder's or a chat program's) appear on the stacks as `(another program's module)` instead of their names - also in the stall lines that
 a later problem report lists. The setting applies from the moment it is turned off: lines the session log got before
@@ -538,7 +548,7 @@ The full look's line:
 | `idle N % of it, M of about K display retraces came (not a loading pause: ...)` | only when the game was idle half of the time or more (the scheduler's idle loop: it waited for the display) and still the stall is no loading pause: `the retraces stopped` (fewer than half of the retraces due came: the game's wait did not end because nothing ran, as when the whole program or the PC stands still), `the retraces stopped for a while` (a second look: too few came, but they came again since the first look), `the retraces had stopped at the first look` (a second look: they came again since), `a race ran` (the racing state at the look: the game does not load then), or a race and the retraces. `(a loading pause at the first look after N ms: idle N %, M of about K retraces; then the retraces stopped: M of about K since)`: the first look found one of the game's loading pauses, the second (300 ms) found that the retraces had stopped since - a freeze inside the loading pause, so this look replaced the loading line; `since, outside N ms of the game's disc reads`: the retraces due since the first look leave the time of the game's disc reads out (no retrace runs during a read) |
 | `the catcher's own thread did not run for N ms of it (it got no processor: the whole program or the PC stood still, or other work kept every processor busy)` | the watchdog thread polls every 25 ms; when it did not run for 100 ms or more of the stall, it was not given a processor either: the whole program stood still (or the PC: a driver, the system, memory compression, another program at a higher priority; or the computer slept), or every processor was busy (other programs at the same priority - builds, a game, a video encoder - or this program's own threads: the system shares the processors in turns of some tens of milliseconds, and a thread that waits for its turn behind many busy ones can miss several of them). The strongest sign of a cause outside the game's own work; also on loading and "over before the catcher looked" lines |
 | `(module+offset only: the program ended before any stack was named)` | a line written while the program ends, when no stack had been named before in that session: every stack of the line as `module+offset` (the system's loader only, no symbol table; the offset is the address in the module, an RVA, the call's for return addresses) - a first use of the naming code during the end could keep the program from ending (crash.cpp waits at most about 1 s for the watchdog thread, then leaves it). `lldb -b <symbols>/ProjectZero.exe -o "image lookup -a <0x140000000 + offset>"` names a frame of the program (its preferred base) |
-| `other programs: name (count) N %` | the 5 programs that used the most CPU from the look on (at least 0.1 s; processes of one name added up), as shares of the whole machine like the Task Manager; `none above 1 %`. Only with the player's setting `name_other_programs` on (the default); off: no such part |
+| `other programs: name (count) N %` | the 5 programs that used the most CPU from the look on (at least 0.1 s; processes of one name added up), as shares of the whole machine like the Task Manager; `none above 1 %`. Only with the player's setting `name_other_programs` on (off by default since 1.0.1); off: no such part |
 | `pipelines meanwhile: N made on the game thread (X ms), M waited for (made by the worker thread: Y ms)` | Vulkan pipelines (`render::Timing`) between the last picture and the next: made on the game thread because nobody made them beforehand (each compiles shaders), or needed while the pre-building worker was making them, so the game thread waited for it (docs/RENDERER.md "Pipelines"); only when there were some. The game thread's markers `vk pipeline creation on the game thread` / `vk pipeline wait` show them while they last |
 | `the next picture came after N ms` / `still no picture N ms after the last one` / `the program ended before the next picture` | the stall's length (the time of the first picture after it, as the game thread recorded it), when it ended before the line was written (a line waits for the end, at most 1 s after its look); or the program ended first. `the next picture came within N ms (when exactly was not seen: ...)`: the stall ended, but when the watchdog saw the pictures again, the next one had already left the ring of the last 16 (its own thread did not run meanwhile): N is the time to the newest picture, an upper limit. When a deliberate wait began after the look (0.9.1: the in-game menu opened during the stall), the time says how much of it was that wait: `the next picture came after 2410 ms (1990 ms of them a deliberate wait: the in-game menu, the window not in front with Pause, or a message box)` (`(N ms after the last one, M ms of them ...)` when the program ended first) |
 | `short line (N full looks in races / outside races in the last minute)` | a short line (the limit of full looks of its kind was reached): no stack, no baton holder, no other threads, no other programs |
@@ -825,9 +835,9 @@ copy without a lock). Placed around:
 - The line waits for the stall's end (a full look's at least 0.1 s after the look, so that the other programs' CPU
   use is measured over a useful time), or 1 s after the look if the stall goes on (a hang report follows at 10 s); a
   loading line waits for the pause's end (up to 30 s).
-- Privacy: the other programs are named by default (they are a common
-  cause, and only their program names are logged); the setting `name_other_programs` (Diagnostics page, applied at
-  once) turns the names off - then no process list is taken at all, and stack frames in other programs' modules are
+- Privacy: the other programs are named only when the player turns the setting `name_other_programs` on (Diagnostics
+  page, applied at once; off by default since 1.0.1, on before: they are a common cause, and only their program names
+  are logged); off - the default - no process list is taken at all, and stack frames in other programs' modules are
   shown as `(another program's module)+offset`. Ours (named): the modules in the program's own folder (the program,
   `SDL3.dll`; not a folder below it) and every module in the Windows folder (the system's: ntdll, kernel32,
   KERNELBASE, user32, win32u, gdi32 ...; and the graphics driver's, which Windows keeps in

@@ -90,7 +90,7 @@ int g_stalls_per_minute = kStallsPerMinuteDefault;    // (FZGX_STALL_PER_MINUTE:
 int g_loading_per_minute = kLoadingPerMinuteDefault;  // (FZGX_STALL_LOADING_PER_MINUTE: tests; 0 = none listed)
 int g_looks = 2;                                      // looks per stall (FZGX_STALL_MS: one or two limits)
 int64_t g_limit_ns[2] = {150 * kMs, 300 * kMs};
-std::atomic<bool> g_name_programs{true};  // set_name_other_programs (the player's privacy setting)
+std::atomic<bool> g_name_programs{false};  // set_name_other_programs (the player's privacy setting; opt-in)
 std::atomic<bool> g_stopping{false};      // stop(): the program ends
 std::atomic<bool> g_flushed{false};       // the watchdog wrote the last lines after stop()
 std::atomic<bool> g_watching{false};      // poll() has run (the watchdog thread exists)

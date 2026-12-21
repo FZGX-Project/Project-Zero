@@ -120,7 +120,7 @@ elseif(MODE STREQUAL "detached_report")
     return()
   endif()
   execute_process(COMMAND "${HELPER}" --desktop --timeout 240 "${EXE}" --data "$ENV{FZGX_DATA}" --save "${OUT}/save"
-                          --headless --virtual-time --frames 700 --input "${SCRIPT}"
+                          --headless --virtual-time --frames 700 --input "${SCRIPT}" --problem-reports
                   TIMEOUT 300 RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
   if(NOT rc EQUAL 0)
     message(FATAL_ERROR "${MODE}: exit code ${rc}, expected 0:\n${out}\n${err}")

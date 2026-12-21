@@ -280,6 +280,15 @@ if(TARGET fzgx)
   set_tests_properties(scenario_problem_report PROPERTIES SKIP_REGULAR_EXPRESSION "scenario skipped")
   fzgx_scenario_timeout(scenario_problem_report 6000)
   fzgx_scenario_test(scenario_problem_report problem_report.txt)
+  # The same script without --problem-reports (1.0.1: problem reports are off without it): its "!report" makes no
+  # report and the output says why (run_scenario.cmake EXPECT_NO_REPORT; about 20 s).
+  add_test(NAME scenario_problem_report_off
+           COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:fzgx> -DSCRIPT=${CMAKE_CURRENT_SOURCE_DIR}/scenarios/problem_report.txt
+                   -DFRAMES=6000 -DOUT=${CMAKE_CURRENT_BINARY_DIR}/scenario_problem_report_off -DEXPECT_NO_REPORT=ON
+                   -DEXPECT_FILE=card_a/*-f_zero.dat.gci -P ${CMAKE_CURRENT_SOURCE_DIR}/scenarios/run_scenario.cmake)
+  set_tests_properties(scenario_problem_report_off PROPERTIES SKIP_REGULAR_EXPRESSION "scenario skipped")
+  fzgx_scenario_timeout(scenario_problem_report_off 6000)
+  fzgx_scenario_scripts_used(scenario_problem_report_off problem_report.txt)
   # A fatal error ("!panic", an OSPanic) leaves the panic message and the game's state in the session log
   # (check_fatal_log.cmake; about 5 s).
   add_test(NAME scenario_fatal_log
@@ -330,6 +339,16 @@ if(TARGET fzgx)
                                                                     TIMEOUT 300)
     fzgx_scenario_scripts_used(scenario_${kind}_report_hidden ${kind}_report.txt)
   endforeach()
+  # A crash report without --problem-reports (1.0.1): written all the same, without input.txt, audio.wav and frames/
+  # (check_crash_report.cmake NO_BUFFERS; about 5 s).
+  add_test(NAME scenario_crash_report_no_buffers
+           COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:fzgx>
+                   -DSCRIPT=${CMAKE_CURRENT_SOURCE_DIR}/scenarios/crash_report.txt -DFRAMES=900
+                   -DOUT=${CMAKE_CURRENT_BINARY_DIR}/scenario_crash_report_no_buffers -DKIND=crash -DNO_BUFFERS=ON
+                   ${fzgx_debug_tools} -P ${CMAKE_CURRENT_SOURCE_DIR}/scenarios/check_crash_report.cmake)
+  set_tests_properties(scenario_crash_report_no_buffers PROPERTIES SKIP_REGULAR_EXPRESSION "scenario skipped"
+                                                                    TIMEOUT 180)
+  fzgx_scenario_scripts_used(scenario_crash_report_no_buffers crash_report.txt)
   foreach(scenario IN ITEMS grand_prix:22000 practice_big_blue:13500 versus_2p:16000 practice_lateral_shift:5600)
     string(REPLACE ":" ";" parts "${scenario}")
     list(GET parts 0 name)
@@ -890,7 +909,7 @@ set(fzgx_quick_tests
   # the diagnostics (session log of a fatal error, crash and hang reports), short scenarios (course records, a menu
   # module entered twice) and the structure layout lint (2-19 s each)
   scenario_fatal_log scenario_crash_report scenario_hang_report scenario_fatal_log_hidden scenario_crash_report_hidden
-  scenario_hang_report_hidden scenario_records scenario_options_once
+  scenario_hang_report_hidden scenario_crash_report_no_buffers scenario_records scenario_options_once
   scenario_options_twice scenario_options_twice_same parity_layout_lint
   # edge smoothing (0.3.0): MSAA / supersampling 4x render scenes on each API, the replays' multisampled second EFB, the
   # pipelines pre-built for MSAA, a race twice identical (Vulkan, and OpenGL within the tolerance: the area's
@@ -917,6 +936,7 @@ set(fzgx_quick_tests
   interp_replay_identity         # unlocked frame rate: replayed pictures equal the game's own
   app_ingame_menu                # the in-game menu in a race changes nothing the game sees
   scenario_problem_report        # the problem report (F12) in a race
+  scenario_problem_report_off    # ... and none without --problem-reports (1.0.1)
   ultrawide_game_4_3             # the game's 4:3 setting wins over the ultrawide option (0.2.1; about 10 s alone)
 )
 # 0.3.0, post-process smoothing (FXAA, SMAA): the render scenes on every graphics API (1-3 s each). The races with each

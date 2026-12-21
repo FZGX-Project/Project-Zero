@@ -92,7 +92,7 @@ void presented(long frame);
 // is called from the watchdog thread), for FZGX_TEST_STALL's ":menu-in-loading". Without it that entry only says so.
 void set_test_menu_opener(void (*open_menu)());
 
-// The player's privacy setting ([diagnostics] name_other_programs, settings.h; on by default): the stall lines name
+// The player's privacy setting ([diagnostics] name_other_programs, settings.h; off by default since 1.0.1): the stall lines name
 // the 5 other programs that used the most CPU, and other programs' modules on the stacks by name; off: only the whole
 // system's CPU use, and those modules as "(another program's module)+offset" (our_module_path), also in the stall
 // lines that state.txt lists from before. It applies from then on: lines already in the session log keep their names

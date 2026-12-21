@@ -83,7 +83,7 @@ foreach(run shown hidden)
   execute_process(COMMAND ${CMAKE_COMMAND} -E env ${env}
                           "${EXE}" --save "${OUT}/${run}/save" --data "$ENV{FZGX_DATA}" --null-audio --virtual-time
                           --frames 400 --input "${SCRIPT}" --dump "${OUT}/${run}/dump" --dump-every 100 ${renderer}
-                          ${edge} ${post} ${tex}
+                          ${edge} ${post} ${tex} --problem-reports
                   RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err ENCODING UTF8)
   if(err MATCHES "no usable OpenGL 4.1 core context")
     message("fps counter test skipped: no usable OpenGL 4.1 core context")

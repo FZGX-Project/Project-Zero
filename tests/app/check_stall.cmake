@@ -31,7 +31,8 @@
 #                at least N ms of it", N 100 or more: the held read is seen from its start to the catcher's last poll
 #                during it, about 175-210 ms, less when a busy PC delays the catcher's polls; the pause's own reads
 #                from the file cache take well under 1 ms), never a full look "... then the retraces stopped".
-#     At least one line names other programs ("other programs:").
+#     At least one line names other programs ("other programs:"; [diagnostics] name_other_programs = 1 in settings.ini:
+#     off by default since 1.0.1).
 #   run 2 ([diagnostics] name_other_programs = 0 in settings.ini; FZGX_STALL_PER_MINUTE=1: one full look a minute, and
 #   one at least every 5 s; FZGX_STALL_LOADING_PER_MINUTE=0: no loading pause gets a line, each is only counted),
 #   --frames 520: stalls at frames 200 (marker), 230 (busy) and 260 (marker), about 1.1 s
@@ -115,7 +116,7 @@ function(expect_labels name log)
 endfunction()
 
 # run 1: five kinds of stalls and the game's own loading pause, other programs named
-stall_run(named "" 520 100 ""
+stall_run(named "[diagnostics]\nname_other_programs = 1\n" 520 100 ""
           "600@200:test stall marker (open, seek, read);600@260;400@290:idle;600@320:baton;600@360:minimized;200@400:slow-read-in-loading"
           log)
 if(log STREQUAL "")

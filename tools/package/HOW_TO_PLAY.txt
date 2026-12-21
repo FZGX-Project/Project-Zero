@@ -219,7 +219,10 @@ Saves from a GameCube or Dolphin (experimental)
   wrongly; import such a file instead.
 
 When something goes wrong
-  Press F12 right away, while the problem is on the screen or just after it happened. The game keeps running: a
+  Problem reports are off unless you start the game with --problem-reports (for example a shortcut whose target is
+  "ProjectZero.exe --problem-reports"): without it F12 does nothing and the game keeps no pictures, sound or input
+  of the last moments in memory. With it, press F12 right away, while the problem is on the screen or just after it
+  happened. The game keeps running: a
   small square in the top right corner of the picture turns from yellow to green for a few seconds and the window
   title says "problem report saved". Each F12 makes a folder
   save\reports\report-<date>-<time>\ with a screenshot, the pictures and the sound of the last 30 seconds, your
@@ -227,10 +230,10 @@ When something goes wrong
   your settings and a copy of your saves.
   Every session also writes a log: save\logs\ProjectZero-<date>-<time>.log (the last 20 sessions are kept; the newest
   file is the current or the last session).
-  When the game stops for a moment, the log says what it waited for and, in its detailed lines, names the 5 other
-  programs that used the most CPU then (program names only); to leave the names out, turn off "Name other programs"
-  on the Diagnostics page of the launcher or the in-game menu, before you play: it applies from then on (lines logged
-  earlier keep the names), and crash and hang reports always list the modules loaded in the game.
+  When the game stops for a moment, the log says what it waited for. Only if you turn on "Name other programs" on the
+  Diagnostics page of the launcher or the in-game menu (it is off unless you do, also after an update) do its
+  detailed lines name the 5 other programs that used the most CPU then (program names only). Crash and hang reports
+  always list the modules loaded in the game.
   If the game crashes, or shows no new picture for 10 seconds (it hangs), it saves a crash report by itself, tells
   you where in a small message and closes: save\reports\crash-<date>-<time>\ (or hang-...). It holds what is
   needed to find the cause: what happened (with the program's folder), what the game was doing, the pictures and
@@ -242,13 +245,13 @@ When something goes wrong
   Reporting a problem: open an issue on https://github.com/FZGX-Project/Project-Zero/issues with the version, the
   graphics API (Vulkan or OpenGL), what you did and what you saw, and attach the newest log (zipped). Issues are
   PUBLIC: everyone can read and download what you attach. The log names the program's folders (with your Windows
-  user name when the folder is inside your user folder) and, unless "Name other programs" is off on the Diagnostics
-  page, other programs running on your PC. A problem report folder also holds a screenshot, the pictures and sound
+  user name when the folder is inside your user folder) and, if you turned on "Name other programs" on the
+  Diagnostics page, other programs running on your PC. A problem report folder also holds a screenshot, the pictures and sound
   of the last 30 seconds, your controller input, your settings (settings.ini holds your disc image's path, which
   may contain your user name) and a copy of your saves (with your pilot name). A crash or hang folder holds the log,
-  the pictures, sound and input, and the minidump, which can contain anything the program had in memory, but no
-  settings and no saves. Attach a folder only if you accept that it becomes public. There is no promise of an
-  answer or a fix.
+  the pictures, sound and input (with --problem-reports), and the minidump, which can contain anything the program
+  had in memory, but no settings and no saves. Attach a folder only if you accept that it becomes public. There is
+  no promise of an answer or a fix.
 
 Updating
   The new version's zip holds the folder ProjectZero: extract it to the same place as your folder and let it replace

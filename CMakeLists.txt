@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(fzgx-native VERSION 1.0.0 LANGUAGES C CXX)
+project(fzgx-native VERSION 1.0.1 LANGUAGES C CXX)
 if(WIN32)
   enable_language(RC) # the program's icon (src/app/ProjectZero.rc)
 endif()

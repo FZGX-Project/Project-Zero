@@ -1,7 +1,8 @@
 # Runs a scripted native session of the game (ctest; see tests/CMakeLists.txt):
 #   cmake -DEXE=<fzgx> -DSCRIPT=<input script> -DFRAMES=<n> -DOUT=<fresh folder>
 #         [-DEXPECT_FILE=<glob below OUT/save>] [-DDUMP_EVERY=<n> [-DDUMP_FROM=<frame>]]
-#         [-DEXPECT_FRAME_SIZE=<width>x<height>] [-DMOVIE_SYNC=ON] [-DEXPECT_REPORT=ON] [-DRENDERER=opengl]
+#         [-DEXPECT_FRAME_SIZE=<width>x<height>] [-DMOVIE_SYNC=ON] [-DEXPECT_REPORT=ON | -DEXPECT_NO_REPORT=ON]
+#         [-DRENDERER=opengl]
 #         [-DEDGE=<edge smoothing: msaa4, ssaa4, ...> (the script must have an "!expect-edge" line)]
 #         [-DARGS=<more program arguments, a list: e.g. --post-smoothing;fxaa>] [-DREAL_TIME=ON]
 #         [-DPOST_CHECK=<python file> [-DPOST_CHECK_ARGS=<list>] [-DPYTHON=<python>]]
@@ -21,7 +22,9 @@
 # EXPECT_REPORT: the script made one problem report ("!report", docs/DIAGNOSTICS.md): OUT/save/reports/report-*/ must
 # hold the screenshot, at least 55 pictures of the last 30 s, about 30 s of sound, the input script with the script's
 # own lines, the state summary of a race, the session log, the settings and the memory card folder; the session log
-# in OUT/save/logs must say that the report was saved.
+# in OUT/save/logs must say that the report was saved. The run gets --problem-reports (1.0.1: off without it).
+# EXPECT_NO_REPORT (1.0.1): the same script without --problem-reports: its "!report" must make no report (no
+# OUT/save/reports/report-*) and the program's output must say that problem reports are off.
 # Lines "# expect: TEXT" of the input script: TEXT must appear in the run's standard output (development commands such
 # as "!progress=LABEL" and "!music" print the state a scenario checks, src/app/dev_commands.c; the session log prints
 # every race start, race state, finish and retirement, docs/DIAGNOSTICS.md). A script that ends with "!end"
@@ -178,6 +181,9 @@ endif()
 set(args "")
 if(DEFINED ARGS)  # optional -DARGS=<list>: more program arguments (e.g. --post-smoothing fxaa)
   set(args ${ARGS})
+endif()
+if(EXPECT_REPORT)
+  list(APPEND args --problem-reports)
 endif()
 set(time --virtual-time)
 if(REAL_TIME)  # optional -DREAL_TIME=ON: the PC's clock (not deterministic)
@@ -371,6 +377,12 @@ elseif(MOVIE_SYNC)
     endif()
     message("${line}")
   endforeach()
+endif()
+if(EXPECT_NO_REPORT)
+  file(GLOB reports LIST_DIRECTORIES true "${OUT}/save/reports/report-*")
+  if(reports OR NOT out MATCHES "report: problem report asked for \\(!report\\), but problem reports are off")
+    message(FATAL_ERROR "scenario ${SCRIPT}: without --problem-reports, \"!report\" made a report or said nothing: ${reports}")
+  endif()
 endif()
 if(EXPECT_REPORT AND ended_by)
   scenario_not_checked("EXPECT_REPORT")

@@ -336,8 +336,10 @@ class VulkanBackend final : public Backend {
   // last change.
   bool create_efb_ms();   // the multisampled images of an EFB of samples_ (create_efb)
   bool create_efb_or_off();  // create_efb, else (multisampled images refused) create_efb without edge smoothing
-  void resolve_efb(const EfbRect& r);  // r in EFB pixels: colour = the samples' average, depth = sample 0
-  void resolve_efb_all() { resolve_efb({0, 0, (int)efb_color_.w, (int)efb_color_.h}); }
+  // r in EFB pixels: colour = the samples' average; depth = sample 0, only when the reader asks for it (a copy of a Z
+  // format, peeks): the copies of colour, nearly all of them, leave the depth samples unresolved
+  void resolve_efb(const EfbRect& r, bool depth);
+  void resolve_efb_all() { resolve_efb({0, 0, (int)efb_color_.w, (int)efb_color_.h}, true); }
   Image& draw_color() { return efb_ms_color_.img ? efb_ms_color_ : efb_color_; }  // what draws and clears write
   Image& draw_depth() { return efb_ms_depth_.img ? efb_ms_depth_ : efb_depth_; }
   int supported_samples(int samples) const;  // the most the device offers up to `samples` (1, 2, 4, 8)
@@ -441,7 +443,7 @@ class VulkanBackend final : public Backend {
   int asked_samples_ = 0;  // the last request given to set_samples (0: none yet), for its log line
   bool asked_shading_ = false;
   Image efb_ms_color_, efb_ms_depth_, efb_alt_ms_color_, efb_alt_ms_depth_;
-  ResolvedArea resolved_;
+  ResolvedArea resolved_, resolved_depth_;  // colour, depth
   bool replay_ = false;
   const void* replay_saved_display_ = nullptr;
   // frame pacing (vk_interp.cpp present_ready): a swapchain image acquired without waiting, used by the next

@@ -3,6 +3,10 @@
 //
 // Memory: pictures 60 x up to 384x216 RGB (about 15 MB), sound 30 s of 48 kHz stereo s16 (5.5 MB), input changes of
 // the last 2 minutes (a few hundred KB at most): about 21 MB.
+//
+// Off unless the game is started with --problem-reports (1.0.1): then nothing is kept in memory (no pictures, sound or
+// input), the problem report key and the input script's "!report" make no report (the session log says why), and the
+// crash and hang reports have no frames/, audio.wav or input.txt.
 #pragma once
 
 #include <cstddef>
@@ -21,6 +25,8 @@ constexpr int kKeepReports = 20;
 // --input-history-minutes N: input.txt keeps the last N minutes (1..60) instead of 2, so a whole race recorded by a
 // player can be played again (call it before the first frame; 0 keeps the default).
 void set_input_minutes(int minutes);
+// --problem-reports: the buffers and the problem reports on (call it before init; off by default).
+void set_enabled(bool on);
 void init(const std::string& save_dir, const std::string& log_dir_note);
 void frame(long frame, float display_aspect);
 void audio(const int16_t* stereo, size_t frames);

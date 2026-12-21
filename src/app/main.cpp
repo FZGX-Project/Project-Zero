@@ -197,6 +197,9 @@ struct Options {
   // --input-history-minutes N: a problem report's input.txt keeps the last N minutes (1..60; 0: the default 2), so a
   // whole race a player recorded can be played again (docs/DIAGNOSTICS.md "Problem reports")
   int input_history_minutes = 0;
+  // --problem-reports (1.0.1): problem reports (the report key, F12) and the memory buffers of the last moments they and
+  // the crash and hang reports save (pictures, sound, input); off without it (docs/DIAGNOSTICS.md "Problem reports")
+  bool problem_reports = false;
 };
 
 #ifdef FZGX_HAVE_RENDER
@@ -806,6 +809,8 @@ void usage() {
       "  --frame-switch N  development: switches between unlocked and fixed 60 every N frames (docs/FRAMERATE.md)\n"
       "  --boot-logo-hold N development: the start-up logo stays N more retraces after the game's own logo frames\n"
       "                    (default: as long as on the console in a player's run; 0 in tests and scripted runs)\n"
+      "  --problem-reports problem reports on: the report key (F12) saves one, and the last 30 s of pictures and sound\n"
+      "                    and the last minutes of input are kept for it and for crash and hang reports (about 21 MB)\n"
       "  --input-history-minutes N  a problem report (F12) keeps the last N minutes of input (1..60, default 2), so\n"
       "                    a whole recorded race can be played again\n"
       "  --deflicker       development: the console's deflicker filter on the display copies, as the game asks (each\n"
@@ -965,6 +970,7 @@ bool parse(int argc, char** argv, Options& o) {
       g.given = true;
     }
     else if (a == "--boot-logo-hold") o.boot_logo_hold = std::max(0L, std::atol(next().c_str()));
+    else if (a == "--problem-reports") o.problem_reports = true;
     else if (a == "--input-history-minutes") o.input_history_minutes = std::clamp(std::atoi(next().c_str()), 0, 60);
     else if (a == "--profile") o.profile = next();
     else if (a == "--profile-from") o.profile_from = std::atol(next().c_str());
@@ -2361,6 +2367,7 @@ int main(int argc, char** argv) {
     return go_on;
   });
 
+  fzgx::app::diag::report::set_enabled(opt.problem_reports);  // before diag::start (report::init)
   fzgx::app::diag::report::set_input_minutes(opt.input_history_minutes);  // before the first frame is recorded
   fzgx::app::diag::start(
       {window, opt.data_dir, opt.save_dir, opt.scale, opt.headless, opt.virtual_time, opt.watchdog});

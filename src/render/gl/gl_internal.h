@@ -358,8 +358,10 @@ class GlBackend final : public Backend {
   bool create_efb_ms();             // the renderbuffers of an EFB of samples_ (create_efb)
   bool create_efb_or_off();  // create_efb, else (multisampled renderbuffers refused) create_efb without edge smoothing
   void free_ms(MsBuffers& m);
-  void resolve_efb(const EfbRect& r);  // r in EFB pixels: colour = the samples' average, depth = the driver's choice
-  void resolve_efb_all() { resolve_efb({0, 0, efb_color_.w, efb_color_.h}); }
+  // r in EFB pixels: colour = the samples' average; depth = the driver's choice of sample, only when the reader asks for
+  // it (a copy of a Z format, peeks)
+  void resolve_efb(const EfbRect& r, bool depth);
+  void resolve_efb_all() { resolve_efb({0, 0, efb_color_.w, efb_color_.h}, true); }
   GLuint resolve_fbo(Ctx& c);       // the context's framebuffer object with the EFB's textures attached
   int supported_samples(int samples) const;  // the most the driver offers up to `samples` (1, 2, 4, 8)
   void upload_texture_level(const Tex& t, int level, int width, int height, const uint8_t* rgba);
@@ -451,7 +453,7 @@ class GlBackend final : public Backend {
   // pictures reproducible to the bit (gl_msaa.cpp "A few edge pixels vary"); their edges are then not smoothed
   bool aliased_blends_ = false;
   MsBuffers efb_ms_, efb_alt_ms_;
-  ResolvedArea resolved_;
+  ResolvedArea resolved_, resolved_depth_;  // colour, depth
   bool replay_ = false;
   const void* replay_saved_display_ = nullptr;
   std::vector<StaticBuf> statics_;  // BufId - 1

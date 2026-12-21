@@ -16,7 +16,8 @@
 
 namespace fzgx::app::settings {
 
-constexpr int kVersion = 2;  // the file format's version (the "version" key of [general]); 2: hud_position
+constexpr int kVersion = 3;  // the file format's version (the "version" key of [general]); 2: hud_position;
+                             // 3: name_other_programs opt-in (1.0.1)
 
 enum class Apply : uint8_t {
   Live,     // applies at once (the window, the picture, the sound, the controllers while the game runs)
@@ -124,7 +125,8 @@ struct Settings {
   int key_fps_counter = SDL_SCANCODE_F10;  // the frame-rate counter on / off
   int menu_pad_combo = kComboBackStart;    // a gamepad's way to open the in-game menu
   // [diagnostics]
-  bool name_other_programs = true;  // stall lines name the busiest other programs (off: the system's CPU use only)
+  // stall lines name the busiest other programs (off: the system's CPU use only); opt-in since 1.0.1
+  bool name_other_programs = false;
 
   // Keys of the file this program does not know (written by a newer version): written back unchanged.
   struct Extra {

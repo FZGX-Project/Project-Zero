@@ -35,6 +35,7 @@ bool VulkanBackend::set_replay_target(bool on) {
     }
   }
   resolved_.forget();  // (the other EFB: resolved again where it is read)
+  resolved_depth_.forget();
   if (on) {
     replay_saved_display_ = last_display_;
   } else {

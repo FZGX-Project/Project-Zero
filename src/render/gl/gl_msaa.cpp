@@ -7,8 +7,9 @@
 // renderbuffers right before such a read: glBlitFramebuffer from the multisampled framebuffer to resolve_fbo (colour:
 // the average of the samples; depth with GL_NEAREST: the driver picks one sample of the pixel, OpenGL leaves it open
 // which - the Vulkan backend takes sample 0). The blit covers only the part the reader needs and is skipped when no
-// draw or clear came since a resolve of that part (efb_resolve.h ResolvedArea). Renderbuffers keep their contents like
-// textures, across frames and copies.
+// draw or clear came since a resolve of that part (efb_resolve.h ResolvedArea, one for colour and one for depth). Depth
+// is blitted only for the readers of depth (copies of a Z format, peeks), as in vk_msaa.cpp: the game's copies are
+// nearly all of colour. Renderbuffers keep their contents like textures, across frames and copies.
 //
 // Supersampling: GL_SAMPLE_SHADING with glMinSampleShading(1), core since OpenGL 4.0 (so also on the plain 4.1 path).
 // GL_MULTISAMPLE and GL_SAMPLE_SHADING are switched on for the EFB's draws only (issue_draw); without edge smoothing
@@ -61,6 +62,7 @@ void GlBackend::free_ms(MsBuffers& m) {
 bool GlBackend::create_efb_ms() {
   free_ms(efb_ms_);
   resolved_.forget();
+  resolved_depth_.forget();
   for (int n = samples_; n > 1; n /= 2) {
     MsBuffers m;
     m.samples = n;
@@ -120,11 +122,14 @@ GLuint GlBackend::resolve_fbo(Ctx& c) {
   return c.fbo_resolve;
 }
 
-void GlBackend::resolve_efb(const EfbRect& want) {
+void GlBackend::resolve_efb(const EfbRect& want, bool depth) {
   if (!efb_ms_.color) return;
   const EfbRect r{std::clamp(want.x0, 0, efb_color_.w), std::clamp(want.y0, 0, efb_color_.h),
                   std::clamp(want.x1, 0, efb_color_.w), std::clamp(want.y1, 0, efb_color_.h)};
-  if (r.empty() || resolved_.covers(efb_gen_, r)) return;
+  if (r.empty()) return;
+  const bool color = !resolved_.covers(efb_gen_, r);
+  depth = depth && !resolved_depth_.covers(efb_gen_, r);
+  if (!color && !depth) return;
   flush_batch();
   Ctx& c = *cur_;
   const GLuint src = efb_fbo(c), dst = resolve_fbo(c);
@@ -132,9 +137,10 @@ void GlBackend::resolve_efb(const EfbRect& want) {
   bind_draw_fbo(dst);
   set_scissor(false, 0, 0, 0, 0);  // (the scissor test applies to blits; write masks do not)
   // rows as stored: row 0 is the EFB's top row in both (gl_internal.h)
-  glBlitFramebuffer(r.x0, r.y0, r.x1, r.y1, r.x0, r.y0, r.x1, r.y1, GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT,
-                    GL_NEAREST);
-  resolved_.add(efb_gen_, r);
+  glBlitFramebuffer(r.x0, r.y0, r.x1, r.y1, r.x0, r.y0, r.x1, r.y1,
+                    (color ? GL_COLOR_BUFFER_BIT : 0u) | (depth ? GL_DEPTH_BUFFER_BIT : 0u), GL_NEAREST);
+  if (color) resolved_.add(efb_gen_, r);
+  if (depth) resolved_depth_.add(efb_gen_, r);
   timing_mut().efb_resolves++;
 }
 

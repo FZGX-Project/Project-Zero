@@ -502,6 +502,7 @@ bool GlBackend::create_efb() {
   glClearDepth(1.0);
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
   resolved_.forget();  // (edge smoothing: the textures were not cleared, they are resolved at their first read)
+  resolved_depth_.forget();
   return true;
 }
 

@@ -321,8 +321,11 @@ and one EFB pixel around it (the vertical filter's lines above and below, the bo
 `efb_resolve.h copy_source_rect`); peeks (`GXPeekZ` / `GXPeekARGB`: the snapshot of the whole EFB, `snapshot_efb`) and
 `read_efb_rgba` resolve all of it. Only once per change: `efb_resolve.h ResolvedArea` keeps the rectangle resolved
 since the last draw or clear, and a read inside it resolves nothing (two copies of the same picture, peeks after a
-copy). `--perf` prints the count ("[perf] EFB resolves N"; `Timing::efb_resolves`): about 1.7 per frame in a race (the
-display copy and the game's texture copies).
+copy). Depth is resolved only for its readers (copies of a Z format, peeks), with a `ResolvedArea` of its own: the
+game's copies are nearly all of colour, and the depth samples were the larger half of a resolve's work (1.0.1: at 2x
+with 4 samples on a MacBook Neo, Vulkan, a Grand Prix's frame takes 14.6 ms instead of 17.1; OpenGL there shows no
+measurable change). `--perf` prints the count ("[perf] EFB resolves N"; `Timing::efb_resolves`): about 1.7 per frame
+in a race (the display copy and the game's texture copies).
 - *Colour*: the average of the samples. Vulkan: an empty dynamic-rendering pass over the rectangle that loads the
   multisampled images and resolves them at its end (`VK_RESOLVE_MODE_AVERAGE_BIT` into `efb_color_`); OpenGL:
   `glBlitFramebuffer` of the rectangle from the multisampled framebuffer to one with the EFB's textures.

@@ -907,9 +907,9 @@ void GlBackend::clear_efb(const Rect& r, bool color, bool alpha, bool depth, con
 void GlBackend::run_copy(Tex& dst, const EfbCopy& c) {
   gpu_time_begin();
   // edge smoothing: the part of the multisampled EFB the copy reads, resolved (gl_msaa.cpp; nothing without it, and
-  // nothing in the shadow pass, whose target is single-sampled)
+  // nothing in the shadow pass, whose target is single-sampled), its depth only for a copy of a Z format
   const int isx = tsx(), isy = tsy();
-  resolve_efb(copy_source_rect(c.src.x, c.src.y, c.src.w, c.src.h, isx, isy, efb_color_.w, efb_color_.h));
+  resolve_efb(copy_source_rect(c.src.x, c.src.y, c.src.w, c.src.h, isx, isy, efb_color_.w, efb_color_.h), c.depth);
   Ctx& x = *cur_;
   bind_draw_fbo(x.fbo_draw);
   glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, dst.id, 0);
