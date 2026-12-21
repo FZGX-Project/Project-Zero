@@ -83,6 +83,7 @@ foreach(run IN ITEMS base pause keep)
   execute_process(
     COMMAND "${EXE}" --data "$ENV{FZGX_DATA}" --save "${OUT}/save_${run}" --headless --virtual-time --frames 5100
             --input "${OUT}/${run}.txt" --state-log "${OUT}/${run}.fzst" --audio-out "${OUT}/${run}.wav"
+            --problem-reports
     RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE out)
   file(WRITE "${OUT}/${run}.log" "${out}")
   if(NOT rc EQUAL 0 OR out MATCHES "not decompiled yet|PANIC|FAILED")

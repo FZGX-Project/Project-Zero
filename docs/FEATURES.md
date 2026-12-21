@@ -124,7 +124,7 @@ More: [FRAMERATE.md](FRAMERATE.md).
 | **Every input can be changed**: two keys and one gamepad input for each GameCube button, stick direction and trigger. Click it and press the new key or button. | [below](#the-default-controls) |
 | **Stick dead zone**, how far the analog L / R must be pressed to click, **rumble** and its strength (with a Test button) | 10 %, 95 %, rumble on at 75 % |
 | **Live controller picture**: what the game receives, while you set it up; with the mouse pointer moved onto it, a gamepad's buttons only light it up (a button test that does not move through the menu) | |
-| **Hotkeys**: in-game menu, frame-rate counter, fullscreen, problem report, and the gamepad combination for the menu | F1, F10, F11, F12; Back + Start |
+| **Hotkeys**: in-game menu, frame-rate counter, fullscreen, problem report (with `--problem-reports`), and the gamepad combination for the menu | F1, F10, F11, F12; Back + Start |
 
 #### The default controls
 
@@ -188,9 +188,11 @@ Updating keeps the `data` and `save` folders as they are ([the README](../README
 
 ### When something goes wrong
 
-- **F12 makes a problem report**: a folder with a screenshot, the pictures and the sound of the last 30 seconds, your
-  controller input of the last 2 minutes (as an input script), what the game was doing, the log, your settings and a
-  copy of your saves. The game keeps running; a small square in the corner turns from yellow to green when it is saved.
+- **F12 makes a problem report** when the game is started with `--problem-reports` (1.0.1: off without it, and then
+  the game keeps nothing of the last moments in memory): a folder with a screenshot, the pictures and the sound of the
+  last 30 seconds, your controller input of the last 2 minutes (as an input script), what the game was doing, the log,
+  your settings and a copy of your saves. The game keeps running; a small square in the corner turns from yellow to
+  green when it is saved.
 - **Every session writes a log** (the newest 20 are kept): the program opens no text window, its messages go into
   the log. The window title shows the program's version.
 - **Crash and hang reports are automatic**: if the game crashes, or shows no new picture for 10 seconds, it saves a

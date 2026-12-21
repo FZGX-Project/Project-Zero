@@ -717,9 +717,10 @@ void VulkanBackend::clear_efb(const Rect& r, bool color, bool alpha, bool depth,
 void VulkanBackend::run_copy(Image& dst, const EfbCopy& c) {
   end_rendering();
   // edge smoothing: the part of the multisampled EFB the copy reads, resolved (vk_msaa.cpp; nothing without it, and
-  // nothing in the shadow pass, whose target is single-sampled)
+  // nothing in the shadow pass, whose target is single-sampled), its depth only for a copy of a Z format
   const int isx = tsx(), isy = tsy();
-  resolve_efb(copy_source_rect(c.src.x, c.src.y, c.src.w, c.src.h, isx, isy, (int)efb_color_.w, (int)efb_color_.h));
+  resolve_efb(copy_source_rect(c.src.x, c.src.y, c.src.w, c.src.h, isx, isy, (int)efb_color_.w, (int)efb_color_.h),
+              c.depth);
   VkCommandBuffer cb = cmd();
   barrier(cb, efb_color_, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
   barrier(cb, efb_depth_, VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL);

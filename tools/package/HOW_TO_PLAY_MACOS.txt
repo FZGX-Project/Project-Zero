@@ -81,9 +81,12 @@ Settings and saves
   files as on Windows and Linux: a save folder can be copied from one to the other.
 
 When something goes wrong
-  Press F12 right away, while the problem is on the screen or just after it happened: the game keeps running and
-  saves a problem report in save/reports/report-<date>-<time>/ (a screenshot, the pictures and the sound of the last
-  30 seconds, your controller input, the log, your settings and a copy of your saves).
+  Problem reports are off unless you start the game with --problem-reports (in Terminal:
+  open ProjectZero.app --args --problem-reports): without it F12 does nothing and the game keeps no pictures, sound
+  or input of the last moments in memory. With it, press F12 right away, while the problem is on the screen or just
+  after it happened: the game keeps running and saves a problem report in save/reports/report-<date>-<time>/ (a
+  screenshot, the pictures and the sound of the last 30 seconds, your controller input, the log, your settings and a
+  copy of your saves).
   Every session writes a log: save/logs/ProjectZero-<date>-<time>.log (the last 20 sessions are kept).
   If the game crashes or hangs, it saves a crash report by itself in save/reports/ and closes.
   The window title shows the program's version: "Project Zero - " and the version number, the build's commit and its

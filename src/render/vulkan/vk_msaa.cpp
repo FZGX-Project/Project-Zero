@@ -7,7 +7,9 @@
 // them at its end (colour: the average of the samples; depth: sample 0, a depth one of the pixel's surfaces really has
 // there - an average of depths would be a depth nothing has, and only sample 0 is a resolve mode every device offers).
 // The pass covers only the part the reader needs (a copy's source rectangle) and is skipped when no draw or clear came
-// since a resolve of that part (efb_resolve.h ResolvedArea). The multisampled images keep their contents across
+// since a resolve of that part (efb_resolve.h ResolvedArea, one for colour and one for depth). Depth is resolved only
+// for the readers of depth (copies of a Z format, peeks): the game's copies are nearly all of colour, and the depth
+// samples are the larger half of the pass's work (about 3 of its 7 ms a frame at 2x with 4 samples on a MacBook Neo). The multisampled images keep their contents across
 // frames and copies like the console's EFB (load and store, never an undefined layout after their first clear).
 //
 // Supersampling is multisampling with sample shading (minSampleShading 1): the pixel shader runs for every sample, so
@@ -79,6 +81,7 @@ bool VulkanBackend::create_efb_ms() {
   efb_ms_color_ = Image{};
   efb_ms_depth_ = Image{};
   resolved_.forget();
+  resolved_depth_.forget();
   if (samples_ <= 1) return true;
   // development (tests): FZGX_FORCE_EDGE_FAIL=N - the next N multisampled EFBs "cannot be made", as without the video
   // memory for them (edge smoothing then goes off, create_efb_or_off, and is tried again at the next remake)
@@ -116,6 +119,7 @@ bool VulkanBackend::create_efb_ms() {
   const VkImageSubresourceRange dr{VK_IMAGE_ASPECT_DEPTH_BIT, 0, 1, 0, 1};
   vkCmdClearDepthStencilImage(c, efb_ms_depth_.img, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, &dc, 1, &dr);
   resolved_.add(efb_gen_, {0, 0, (int)w, (int)h});
+  resolved_depth_.add(efb_gen_, {0, 0, (int)w, (int)h});
   return true;
 }
 
@@ -131,42 +135,50 @@ bool VulkanBackend::create_efb_or_off() {
   return create_efb();
 }
 
-void VulkanBackend::resolve_efb(const EfbRect& want) {
+void VulkanBackend::resolve_efb(const EfbRect& want, bool depth) {
   if (!efb_ms_color_.img) return;
   const EfbRect r{std::clamp(want.x0, 0, (int)efb_color_.w), std::clamp(want.y0, 0, (int)efb_color_.h),
                   std::clamp(want.x1, 0, (int)efb_color_.w), std::clamp(want.y1, 0, (int)efb_color_.h)};
-  if (r.empty() || resolved_.covers(efb_gen_, r)) return;
+  if (r.empty()) return;
+  const bool color = !resolved_.covers(efb_gen_, r);
+  depth = depth && !resolved_depth_.covers(efb_gen_, r);
+  if (!color && !depth) return;
   end_rendering();
   VkCommandBuffer c = cmd();
-  barrier(c, efb_ms_color_, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
-  barrier(c, efb_ms_depth_, VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL);
-  barrier(c, efb_color_, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
-  barrier(c, efb_depth_, VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL);
-  VkRenderingAttachmentInfo ca{VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO};
-  ca.imageView = efb_ms_color_.view;
-  ca.imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
-  ca.loadOp = VK_ATTACHMENT_LOAD_OP_LOAD;
-  ca.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
-  ca.resolveMode = VK_RESOLVE_MODE_AVERAGE_BIT;
-  ca.resolveImageView = efb_color_.view;
-  ca.resolveImageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
-  VkRenderingAttachmentInfo da{VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO};
-  da.imageView = efb_ms_depth_.view;
-  da.imageLayout = VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL;
-  da.loadOp = VK_ATTACHMENT_LOAD_OP_LOAD;
-  da.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
-  da.resolveMode = VK_RESOLVE_MODE_SAMPLE_ZERO_BIT;  // (every Vulkan 1.2 device offers it for depth)
-  da.resolveImageView = efb_depth_.view;
-  da.resolveImageLayout = VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL;
   VkRenderingInfo ri{VK_STRUCTURE_TYPE_RENDERING_INFO};
   ri.renderArea = {{r.x0, r.y0}, {(uint32_t)(r.x1 - r.x0), (uint32_t)(r.y1 - r.y0)}};
   ri.layerCount = 1;
-  ri.colorAttachmentCount = 1;
-  ri.pColorAttachments = &ca;
-  ri.pDepthAttachment = &da;
+  VkRenderingAttachmentInfo ca{VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO};
+  if (color) {
+    barrier(c, efb_ms_color_, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
+    barrier(c, efb_color_, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
+    ca.imageView = efb_ms_color_.view;
+    ca.imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+    ca.loadOp = VK_ATTACHMENT_LOAD_OP_LOAD;
+    ca.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+    ca.resolveMode = VK_RESOLVE_MODE_AVERAGE_BIT;
+    ca.resolveImageView = efb_color_.view;
+    ca.resolveImageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+    ri.colorAttachmentCount = 1;
+    ri.pColorAttachments = &ca;
+  }
+  VkRenderingAttachmentInfo da{VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO};
+  if (depth) {
+    barrier(c, efb_ms_depth_, VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL);
+    barrier(c, efb_depth_, VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL);
+    da.imageView = efb_ms_depth_.view;
+    da.imageLayout = VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL;
+    da.loadOp = VK_ATTACHMENT_LOAD_OP_LOAD;
+    da.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+    da.resolveMode = VK_RESOLVE_MODE_SAMPLE_ZERO_BIT;  // (every Vulkan 1.2 device offers it for depth)
+    da.resolveImageView = efb_depth_.view;
+    da.resolveImageLayout = VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL;
+    ri.pDepthAttachment = &da;
+  }
   vkCmdBeginRendering(c, &ri);  // no draws: the pass only resolves at its end
   vkCmdEndRendering(c);
-  resolved_.add(efb_gen_, r);
+  if (color) resolved_.add(efb_gen_, r);
+  if (depth) resolved_depth_.add(efb_gen_, r);
   timing_mut().efb_resolves++;
 }
 

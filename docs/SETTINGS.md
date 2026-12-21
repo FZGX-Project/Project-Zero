@@ -346,10 +346,10 @@ complete.
 | `[controls]` | `older_gamepads` | 0 / 1 (0) | SDL's DirectInput detection, for older gamepads (docs/INPUT_AND_SAVES.md "Older gamepads") |
 | `[hotkeys]` | `menu` | an SDL key name, or `none` (`F1`) | opens the in-game menu |
 | `[hotkeys]` | `fullscreen` | an SDL key name, or `none` (`F11`) | switches between the window and fullscreen |
-| `[hotkeys]` | `problem_report` | an SDL key name, or `none` (`F12`) | saves a problem report (docs/DIAGNOSTICS.md) |
+| `[hotkeys]` | `problem_report` | an SDL key name, or `none` (`F12`) | saves a problem report, in a run started with `--problem-reports` (docs/DIAGNOSTICS.md) |
 | `[hotkeys]` | `fps_counter` | an SDL key name, or `none` (`F10`) | shows or hides the frame-rate counter |
 | `[hotkeys]` | `menu_gamepad` | `back+start`, `guide`, `none` (`back+start`) | a gamepad's way to open the in-game menu |
-| `[diagnostics]` | `name_other_programs` | 0 / 1 (1) | the stall lines of the session log name the 5 other programs that used the most CPU (docs/DIAGNOSTICS.md "Stalls") |
+| `[diagnostics]` | `name_other_programs` | 0 / 1 (0; 1 before 1.0.1, and an older file's 1 is read as 0) | the stall lines of the session log name the 5 other programs that used the most CPU (docs/DIAGNOSTICS.md "Stalls") |
 
 ### Command line
 
@@ -368,7 +368,10 @@ the rest of the run, and Restart now leaves the option out). `--save FOLDER` cho
 settings files. `--import-save F` (repeatable; experimental) imports the GameCube / Dolphin save F onto the memory
 card in Slot A and starts no game: it asks with message boxes, so it refuses `--headless` (exit code 2); exit code 0
 every file imported, 1 some refused, 3 nothing imported
-([INPUT_AND_SAVES.md](INPUT_AND_SAVES.md#importing-gamecube--dolphin-saves-experimental)). Development only: `--lod-costs
+([INPUT_AND_SAVES.md](INPUT_AND_SAVES.md#importing-gamecube--dolphin-saves-experimental)). `--problem-reports` (1.0.1)
+turns problem reports on for that run: the problem report key (F12) saves one, and the last moments (pictures, sound,
+input) are kept in memory for it and for crash and hang reports; without it the key does nothing (docs/DIAGNOSTICS.md
+"Problem reports"); `--input-history-minutes N` lengthens the input such a report keeps. Development only: `--lod-costs
 zero|measured` (`zero`, the default, stores 0 as every machine's draw time; `measured` measures
 it on the PC as 0.3.0 did; above, "The machines' detail in races").
 

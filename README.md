@@ -50,7 +50,7 @@ times, ghosts and replays stay exactly as on the console.
 - **Controls**: four controller ports, keyboard and gamepads, every input can be changed, rumble.
 - **Saves**: memory cards as folders of save files, automatic backups, damaged saves repaired, earlier versions can be
   restored; GameCube and Dolphin saves can be imported (experimental).
-- **Problem reports** with one key (F12), and automatic crash reports.
+- **Problem reports** with one key (F12), when you start the game with `--problem-reports`, and automatic crash reports.
 
 All of it in detail: [docs/FEATURES.md](docs/FEATURES.md).
 
@@ -149,7 +149,7 @@ The default keys and gamepad buttons, and what each does in a race:
 | **F1** (gamepad: hold **Back**, press **Start**) | the in-game menu: every setting over the paused game |
 | **F10** | frame-rate counter on / off |
 | **F11** | fullscreen on / off |
-| **F12** | problem report |
+| **F12** | problem report (only with `--problem-reports`) |
 
 ## Where your files are, and updating
 
@@ -193,19 +193,22 @@ are. Saves are the same on Windows, Linux and macOS: a `save` folder can be copi
 
 ## Problems and reporting
 
-- **F12** saves a problem report into `save\reports` (on Linux and macOS `save/reports`); crash and hang reports are saved there
-  by themselves. Every session writes a log into `save\logs` (`save/logs`). What they hold: [docs/DIAGNOSTICS.md](docs/DIAGNOSTICS.md).
+- **F12** saves a problem report into `save\reports` (on Linux and macOS `save/reports`) when the game was started
+  with `--problem-reports`; without it (from 1.0.1, the default) F12 does nothing, and the game keeps no pictures, sound
+  or input of the last moments in memory. Crash and hang reports are saved there by themselves (with the pictures,
+  sound and input only with `--problem-reports`). Every session writes a log into `save\logs` (`save/logs`). What they hold: [docs/DIAGNOSTICS.md](docs/DIAGNOSTICS.md).
 - Report a problem on [GitHub Issues](https://github.com/FZGX-Project/Project-Zero/issues): what you did, what you
   saw, and the program's version (the window title or the launcher's About page). There is no promise of an answer or
   a fix.
 
 > [!WARNING]
 > **Issues are public: everyone can read what you attach.** The session log names the program's folders (with your
-> Windows user name when the folder is inside your user folder) and, unless "Name other programs" is off on the
-> Diagnostics page, other programs running on your PC. A problem report folder also holds a screenshot, the pictures
+> Windows user name when the folder is inside your user folder) and, if you turned on "Name other programs" on the
+> Diagnostics page (off by default from 1.0.1), other programs running on your PC. A problem report folder also holds a screenshot, the pictures
 > and sound of the last 30 seconds, your controller input, your settings (`settings.ini` holds your disc image's
 > path, which may contain your user name) and a copy of your saves (with your pilot name). A crash or hang folder
-> holds what happened (with the program's folder), what the game was doing, the log, the pictures, sound and input, a
+> holds what happened (with the program's folder), what the game was doing, the log, the pictures, sound and input (with
+> `--problem-reports`), a
 > list of every module loaded into the game (other programs' too, whatever the setting) and a minidump (a copy of part
 > of the program's memory, which can contain anything the program had in memory), but no settings and no saves. Look through a folder first and attach
 > only what you are fine with everyone seeing: often the session log alone is enough.

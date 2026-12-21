@@ -1,7 +1,7 @@
 # Runs a scripted session that crashes ("!crash", crash_report.txt) or hangs ("!hang", hang_report.txt) on purpose and
 # checks the report (docs/DIAGNOSTICS.md "Crash and hang reports"):
 #   cmake -DEXE=<fzgx> -DSCRIPT=<input script> -DFRAMES=<n> -DOUT=<fresh folder> -DKIND=crash|hang [-DHIDDEN=ON]
-#         [-DSYMBOLIZER=<llvm-symbolizer>] [-DLLDB=<lldb>] -P check_crash_report.cmake
+#         [-DSYMBOLIZER=<llvm-symbolizer>] [-DLLDB=<lldb>] [-DNO_BUFFERS=ON] -P check_crash_report.cmake
 # The program must end with a non-zero exit code (124 for a hang) without a message box (--headless: a box would wait
 # for a click and the test would time out), and OUT/save/reports/<KIND>-*/ must hold <KIND>.txt with the function
 # fzgx_dev_crash / fzgx_dev_hang on the faulting / hung thread's stack, the minidump (Windows), state.txt, input.txt,
@@ -12,6 +12,8 @@
 # --no-launcher, --null-audio, a 640x480 window from settings.ini): an unattended run as well, so the program must end
 # the same way without a message box; its session log must say "unattended: the window is never shown". The run is
 # stopped after 150 s (a message box would wait for a click until then) and the test fails.
+# The run gets --problem-reports (1.0.1), which keeps the buffers of the last moments. NO_BUFFERS=ON runs without it:
+# the report must have no input.txt, audio.wav and frames/ (nothing was kept), and everything else the same.
 # Needs FZGX_DATA=<extracted data folder> (skipped without).
 if(NOT DEFINED ENV{FZGX_DATA} OR "$ENV{FZGX_DATA}" STREQUAL "")
   message("scenario skipped: FZGX_DATA not set")
@@ -31,6 +33,9 @@ if(HIDDEN)
   set(run_how ${CMAKE_COMMAND} -E env FZGX_HIDDEN_WINDOW=1 "${EXE}" --no-launcher --null-audio)
 else()
   set(run_how "${EXE}" --headless)
+endif()
+if(NOT NO_BUFFERS)
+  list(APPEND run_how --problem-reports)
 endif()
 execute_process(
   COMMAND ${run_how} --data "$ENV{FZGX_DATA}" --save "${OUT}/save" --virtual-time --frames ${FRAMES} --input "${SCRIPT}"
@@ -60,19 +65,32 @@ if(NOT n EQUAL 1)
   fail("${n} ${KIND} reports in ${OUT}/save/reports, expected 1")
 endif()
 set(dir "${reports}")
-foreach(f IN ITEMS ${KIND}.txt state.txt input.txt audio.wav session.log)
+foreach(f IN ITEMS ${KIND}.txt state.txt session.log)
   if(NOT EXISTS "${dir}/${f}")
     fail("the report has no ${f}")
   endif()
 endforeach()
-file(GLOB pictures "${dir}/frames/frame_*.png")
-list(LENGTH pictures n)
-if(n LESS 5)
-  fail("the report has ${n} pictures in frames/, expected at least 5")
-endif()
-file(SIZE "${dir}/audio.wav" bytes)
-if(bytes LESS 1000000)
-  fail("audio.wav has ${bytes} bytes, expected the last seconds of sound")
+if(NO_BUFFERS)
+  foreach(f IN ITEMS input.txt audio.wav frames)
+    if(EXISTS "${dir}/${f}")
+      fail("the report has ${f}, though the run had no --problem-reports")
+    endif()
+  endforeach()
+else()
+  foreach(f IN ITEMS input.txt audio.wav)
+    if(NOT EXISTS "${dir}/${f}")
+      fail("the report has no ${f}")
+    endif()
+  endforeach()
+  file(GLOB pictures "${dir}/frames/frame_*.png")
+  list(LENGTH pictures n)
+  if(n LESS 5)
+    fail("the report has ${n} pictures in frames/, expected at least 5")
+  endif()
+  file(SIZE "${dir}/audio.wav" bytes)
+  if(bytes LESS 1000000)
+    fail("audio.wav has ${bytes} bytes, expected the last seconds of sound")
+  endif()
 endif()
 if(WIN32)
   if(NOT EXISTS "${dir}/ProjectZero.dmp")
@@ -116,7 +134,9 @@ string(CONCAT symbols_re "\nsymbols with source lines: [^\n]*ProjectZero(\\.exe)
        "[0-9A-Fa-f]+)?\\)\n")
 expect_text("${dir}/${KIND}.txt" "${symbols_re}")
 expect_text("${dir}/state.txt" "scene: MD_TITLE / SMD_TITLE_MEMCARD")
-expect_text("${dir}/input.txt" "\n300 A\n310\n")
+if(NOT NO_BUFFERS)
+  expect_text("${dir}/input.txt" "\n300 A\n310\n")
+endif()
 
 # the session log ends with the report's final line (and the report's copy of it too)
 file(GLOB logs "${OUT}/save/logs/ProjectZero-*.log")

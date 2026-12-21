@@ -1491,12 +1491,12 @@ void SettingsUi::page_diagnostics() {
   if (begin_form("##stalls")) {
     const Settings before = app_;
     row("Name other programs",
-        "On: a stall's line in the session log names the 5 other programs on this PC that used the most CPU during "
-        "it (for example a browser or an antivirus scan), which helps find what slowed the game down. The session "
-        "log is part of every problem report you send. Off: only the whole PC's CPU use is logged, and parts of "
-        "other programs inside the game (an overlay's, for example) are not named on its stacks. Off applies from "
-        "then on: lines logged before keep their names. Crash and hang reports always list the modules loaded in "
-        "the game (needed to find a crash).");
+        "Off by default. On: a stall's line in the session log names the 5 other programs on this PC that used the "
+        "most CPU during it (for example a browser or an antivirus scan), which helps find what slowed the game down. "
+        "The session log is part of every problem report you send. Off: only the whole PC's CPU use is logged, and "
+        "parts of other programs inside the game (an overlay's, for example) are not named on its stacks. Off "
+        "applies from then on: lines logged before keep their names. Crash and hang reports always list the modules "
+        "loaded in the game (needed to find a crash).");
     const bool changed = ImGui::Checkbox("In stall lines##name_other_programs", &app_.name_other_programs);
     ui::item_tooltip(
         "Logged when on: the program names (for example \"chrome 12 %\"), never window titles, files or what the "

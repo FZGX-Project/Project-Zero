@@ -203,7 +203,7 @@ std::vector<Field> make_fields() {
              &Settings::menu_pad_combo),
       boolean("diagnostics", "name_other_programs", A::Live,
               "1: the session log's stall lines (docs/DIAGNOSTICS.md \"Stalls\") name the 5 other programs that used "
-              "the most CPU during a stall; 0: only the whole system's CPU use",
+              "the most CPU during a stall; 0 (the default): only the whole system's CPU use",
               &Settings::name_other_programs),
   };
 }
@@ -227,7 +227,9 @@ bool parse_bool(const std::string& v, bool& out) {
 // Older versions of the file: a later version that renames or changes a key converts it here (`version` = the file's
 // version, 0 when it has none). Version 2 (2026-10-28): [graphics] hud_spread (0..100 %) became hud_position
 // (centered / edges): 0 -> centered, anything else -> edges; the old key is dropped (also from a hand-edited file of
-// any version, unless it has hud_position too).
+// any version, unless it has hud_position too). Version 3 (1.0.1): [diagnostics] name_other_programs became opt-in (off
+// by default); files of versions 1 and 2 hold the old default 1 whether or not the player chose it, so it starts off
+// (a hand-made file without a version keeps what it says).
 void migrate(int version, Settings& s, bool has_hud_position) {
   for (auto it = s.extra.begin(); it != s.extra.end();) {
     if (it->section == "graphics" && it->key == "hud_spread") {
@@ -238,7 +240,7 @@ void migrate(int version, Settings& s, bool has_hud_position) {
       ++it;
     }
   }
-  (void)version;  // nothing else changed between the versions so far
+  if (version >= 1 && version < 3) s.name_other_programs = false;
 }
 
 }  // namespace

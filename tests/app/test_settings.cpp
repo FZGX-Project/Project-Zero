@@ -180,11 +180,19 @@ static void test_versions() {
   CHECK(!n.vsync && n.extra.size() == 2);
   const std::string t = st::to_text(n);
   CHECK(t.find("hdr = 1\n") != std::string::npos && t.find("[netplay]\nserver = example.org\n") != std::string::npos);
-  CHECK(t.find("version = 2\n") != std::string::npos);  // written as this program's version
+  CHECK(t.find("version = " + std::to_string(st::kVersion) + "\n") != std::string::npos);  // this program's version
   CHECK(same(st::from_text(t), n));                     // and stable from then on
   // an older file (no version) is read and gets the current version
   const st::Settings o = st::from_text("[graphics]\ninternal_scale = 4\n");
   CHECK(o.internal_scale == 4 && o.version == st::kVersion && o.extra.empty());
+  // version 3 (1.0.1): naming other programs in stall lines is opt-in; a file of versions 1 and 2 holds the old default
+  // (1) without the player choosing it, so it starts off; a file of version 3 and a hand-made one keep their value
+  CHECK(!st::Settings{}.name_other_programs && st::kVersion == 3);
+  for (const char* v : {"1", "2"})
+    CHECK(!st::from_text(std::string("[general]\nversion = ") + v + "\n[diagnostics]\nname_other_programs = 1\n")
+               .name_other_programs);
+  CHECK(st::from_text("[general]\nversion = 3\n[diagnostics]\nname_other_programs = 1\n").name_other_programs);
+  CHECK(st::from_text("[diagnostics]\nname_other_programs = 1\n").name_other_programs);
   // version 1's HUD spread (0..100 %) becomes the HUD position: 0 = centered, anything else = at the edges; the old key
   // is not written back
   for (const char* value : {"0", "1", "50", "100", "-5", "abc"}) {
@@ -434,7 +442,7 @@ static void test_wide_screen_request() {
 // two scaling keys, and the command-line switches / input script commands (settings::run_options).
 static void test_v040() {
   const st::Settings d;
-  CHECK(d.version == 2 && st::kVersion == 2);  // no version change: new keys take their defaults in older files
+  CHECK(d.version == st::kVersion);  // new keys take their defaults in older files
   CHECK(d.linear_filter && d.scaling_filter == st::kScaleBilinear && st::scaling_mode(d) == st::kScalingSmooth);
   CHECK(d.sharpening == 0 && d.brightness == 0 && d.texture_sharpness == 0);
   CHECK(d.texture_filter == st::kTexFilterGame && d.anisotropic == st::kAnisoGame);
@@ -513,14 +521,19 @@ static void test_v040() {
     CHECK(o.sharpening == 0 && o.brightness == 0 && o.texture_sharpness == 0 && o.texture_filter == st::kTexFilterGame);
     CHECK(o.anisotropic == st::kAnisoGame && o.shadow_quality == st::kShadowNormal &&
           o.console_colour == st::kConsoleColourOff);
-    // written back: every line of the 0.3.0 file is still there (keys, values, comments), plus the new keys
+    // written back: every line of the 0.3.0 file is still there (keys, values, comments), plus the new keys; but for
+    // version 3 (1.0.1): the version, and name_other_programs, now opt-in (off, and its comment says so)
+    CHECK(!o.name_other_programs);
     const std::string t = st::to_text(o);
+    CHECK(t.find("\nversion = 3\n") != std::string::npos && t.find("\nname_other_programs = 0\n") != std::string::npos);
     size_t from = 0, lines = 0, missing = 0;
     while (from < text.size()) {
       size_t end = text.find('\n', from);
       if (end == std::string::npos) end = text.size();
       const std::string line = text.substr(from, end - from);
-      if (!line.empty() && t.find(line + "\n") == std::string::npos) {
+      const bool changed_in_v3 = line == "version = 2" || line == "name_other_programs = 1" ||
+                                 line.rfind("; 1: the session log's stall lines", 0) == 0;
+      if (!line.empty() && !changed_in_v3 && t.find(line + "\n") == std::string::npos) {
         std::fprintf(stderr, "a line of the 0.3.0 file is not written back: %s\n", line.c_str());
         missing++;
       }

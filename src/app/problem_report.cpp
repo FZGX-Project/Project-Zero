@@ -56,6 +56,7 @@ struct Job {
   std::chrono::steady_clock::time_point start;
 };
 
+bool g_enabled = false;  // set_enabled (--problem-reports), before init: read-only while the game runs
 std::string g_save_dir;
 std::string g_log_note;
 // small pictures (presenter only)
@@ -366,6 +367,8 @@ void make(long frame, float aspect, const char* how) {
 
 }  // namespace
 
+void set_enabled(bool on) { g_enabled = on; }
+
 void set_input_minutes(int minutes) {
   if (minutes <= 0) return;
   g_input.set_window(std::min(minutes, 60) * 3600L);  // presented frames at 60 a second
@@ -374,12 +377,14 @@ void set_input_minutes(int minutes) {
 void init(const std::string& save_dir, const std::string& log_dir_note) {
   g_save_dir = save_dir;
   g_log_note = log_dir_note;
+  if (!g_enabled) return;  // (no sound buffer: audio() keeps nothing)
   std::lock_guard<std::mutex> lk(g_audio_mu);
   g_audio.assign(static_cast<size_t>(kAudioSeconds) * port::audio::kOutRate * 2, 0);
 }
 
 void frame(long frame, float aspect) {
   g_last_aspect.store(aspect);
+  if (!g_enabled) return;
   // a small picture finished by the GPU (asked for kThumbEvery frames earlier)
   static std::vector<uint8_t> rgba;
   int w = 0, h = 0;
@@ -428,7 +433,14 @@ void audio(const int16_t* stereo, size_t frames) {
   g_audio_filled = std::min(cap, g_audio_filled + frames);
 }
 
-void request(const char* how) { g_request.store(how); }
+void request(const char* how) {
+  if (!g_enabled) {
+    std::printf("report: problem report asked for (%s), but problem reports are off: start the game with "
+                "--problem-reports to make them\n", how);
+    return;
+  }
+  g_request.store(how);
+}
 
 bool busy() { return g_busy.load() || g_making.load(); }
 
@@ -451,6 +463,7 @@ void finish() {
 std::string state_text() { return state_body(g_last_aspect.load()); }
 
 int write_buffers(const std::string& dir_utf8, long frame) {
+  if (!g_enabled) return 0;  // (nothing was kept: the report has no frames/, audio.wav or input.txt)
   Job job;
   // the sound: the audio thread holds the lock only for a moment; one that stopped while holding it leaves no sound
   std::unique_lock<std::mutex> audio_lock(g_audio_mu, std::defer_lock);
