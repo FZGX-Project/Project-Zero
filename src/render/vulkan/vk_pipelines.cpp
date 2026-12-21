@@ -138,6 +138,15 @@ void worker_test_delay(int pipelines) {
 // ---- keys and the learned list (vk_pipelines.h) -------------------------------------------------------------------
 
 uint32_t pipeline_key(const RasterState& rs) {
+#ifdef __APPLE__
+  // macOS: a draw whose alpha test keeps every pixel has the key of the same draw with the test, plus kKeepsAllPixels
+  // (vk_pipelines.h): its pipeline's shader has no discard
+  if (!rs.alpha_test) {
+    RasterState tested = rs;
+    tested.alpha_test = true;
+    return pipeline_key(tested) | kKeepsAllPixels;
+  }
+#endif
   uint32_t type = rs.blend_type & 3u, src = 0, dst = 0, lop = 0;
   if (type == GX_BM_BLEND) src = rs.blend_src & 7u, dst = rs.blend_dst & 7u;
   if (type == GX_BM_LOGIC) lop = rs.logic_op & 15u;
@@ -145,6 +154,13 @@ uint32_t pipeline_key(const RasterState& rs) {
          ((rs.color_update ? 1u : 0u) << 14) | ((rs.alpha_update ? 1u : 0u) << 15) | ((rs.dst_alpha ? 1u : 0u) << 16) |
          ((rs.z_texture ? 1u : 0u) << 17);
 }
+
+#ifdef __APPLE__
+// (vk_pipelines.h)
+bool inverts_destination(const RasterState& rs) {
+  return (rs.blend_type & 3u) == GX_BM_LOGIC && (rs.logic_op & 15u) == GX_LO_INV && !rs.dst_alpha;
+}
+#endif
 
 RasterState pipeline_key_state(uint32_t key) {
   RasterState rs;
@@ -157,6 +173,9 @@ RasterState pipeline_key_state(uint32_t key) {
   rs.alpha_update = ((key >> 15) & 1u) != 0;
   rs.dst_alpha = ((key >> 16) & 1u) != 0;
   rs.z_texture = ((key >> 17) & 1u) != 0;
+#ifdef __APPLE__
+  rs.alpha_test = (key & kKeepsAllPixels) == 0;
+#endif
   return rs;
 }
 
@@ -287,6 +306,9 @@ VkPipeline VulkanBackend::make_gx_pipeline(uint32_t key, uint32_t mode, VkResult
                                            {VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO}};
   st[0].stage = VK_SHADER_STAGE_VERTEX_BIT;
   st[0].module = vs_;
+#ifdef __APPLE__
+  if (rs.topology == Topology::Lines) st[0].module = lines_vs_;
+#endif
   st[0].pName = "main";
   st[1].stage = VK_SHADER_STAGE_FRAGMENT_BIT;
   // constant destination alpha (GXSetDstAlpha) with dual-source blending: the shader writes the constant as the alpha
@@ -297,7 +319,7 @@ VkPipeline VulkanBackend::make_gx_pipeline(uint32_t key, uint32_t mode, VkResult
   // below: the TEV's alpha times the constant).
   const bool dual = rs.dst_alpha && fs_dual_ && fs_ztex_dual_ && !((rs.blend_type & 3u) == GX_BM_LOGIC && feats_.logicOp);
   st[1].module = rs.z_texture ? (dual ? fs_ztex_dual_ : fs_ztex_) : (dual ? fs_dual_ : fs_);
-#if defined(__linux__)
+#if defined(__linux__) || defined(__APPLE__)
   // supersampling: the versions whose inputs are interpolated at each sample (vk_msaa.cpp)
   if (sample_mode_shading(mode) && fs_per_sample_) {
     st[1].module = rs.z_texture ? (dual ? fs_ztex_dual_per_sample_ : fs_ztex_per_sample_)
@@ -305,6 +327,12 @@ VkPipeline VulkanBackend::make_gx_pipeline(uint32_t key, uint32_t mode, VkResult
   }
 #endif
   st[1].pName = "main";
+#ifdef __APPLE__
+  const VkBool32 alpha_test = rs.alpha_test;  // gx.frag kAlphaTest
+  const VkSpecializationMapEntry alpha_test_entry{0, 0, sizeof alpha_test};
+  const VkSpecializationInfo constants{1, &alpha_test_entry, sizeof alpha_test, &alpha_test};
+  st[1].pSpecializationInfo = &constants;
+#endif
 
   VkVertexInputBindingDescription bind{0, sizeof(GpuVertex), VK_VERTEX_INPUT_RATE_VERTEX};
   const VkVertexInputAttributeDescription attrs[13] = {
@@ -324,6 +352,9 @@ VkPipeline VulkanBackend::make_gx_pipeline(uint32_t key, uint32_t mode, VkResult
   ia.topology = rs.topology == Topology::Points  ? VK_PRIMITIVE_TOPOLOGY_POINT_LIST
                 : rs.topology == Topology::Lines ? VK_PRIMITIVE_TOPOLOGY_LINE_LIST
                                                  : VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
+#ifdef __APPLE__
+  if (rs.topology == Topology::Lines) ia.topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;  // vk_wide_lines.cpp
+#endif
   VkPipelineViewportStateCreateInfo vp{VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO};
   vp.viewportCount = vp.scissorCount = 1;
   VkPipelineRasterizationStateCreateInfo rz{VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO};
@@ -361,6 +392,13 @@ VkPipeline VulkanBackend::make_gx_pipeline(uint32_t key, uint32_t mode, VkResult
     cba.dstColorBlendFactor = cba.dstAlphaBlendFactor = VK_BLEND_FACTOR_ONE;
     cba.colorBlendOp = cba.alphaBlendOp = VK_BLEND_OP_REVERSE_SUBTRACT;
   }
+#ifdef __APPLE__
+  // no logic ops in Metal: the only one the game uses inverts the destination, white * (1 - destination)
+  if (inverts_destination(rs)) {
+    cba.blendEnable = VK_TRUE;
+    cba.srcColorBlendFactor = cba.srcAlphaBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_DST_COLOR;
+  }
+#endif
   if (dual) {  // constant destination alpha: the shader's alpha is the constant, written as it is
     const auto src1 = [](VkBlendFactor f) {
       return f == VK_BLEND_FACTOR_SRC_ALPHA             ? VK_BLEND_FACTOR_SRC1_ALPHA
@@ -560,6 +598,13 @@ bool VulkanBackend::start_pipelines() {
   pipe_clear_end_ = pipe_prebuild_.size();
   for (uint32_t k : kGameKeys)
     if (k < kPipelineKeyCount && !pipe_listed_[k]) pipe_listed_[k] = 1, pipe_prebuild_.push_back(k);
+#ifdef __APPLE__
+  // macOS: every listed draw key also with kKeepsAllPixels (vk_pipelines.h), so that the draws without discard have
+  // their pipelines ready too
+  for (size_t i = pipe_clear_end_, n = pipe_prebuild_.size(); i < n; i++)
+    if (const uint32_t k = pipe_prebuild_[i] | kKeepsAllPixels; !pipe_listed_[k])
+      pipe_listed_[k] = 1, pipe_prebuild_.push_back(k);
+#endif
   pipe_from_list_ = pipe_prebuild_.size();
   pipe_learn_path_.clear();
   if (!cfg_.save_dir.empty()) {

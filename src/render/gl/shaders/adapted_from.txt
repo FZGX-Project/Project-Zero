@@ -4,10 +4,14 @@
 # hash here (the test prints it). docs/RENDERER.md "OpenGL backend".
 # gx.frag's PER_SAMPLE versions (Linux, Vulkan supersampling) have no GL copy: OpenGL's sample shading interpolates
 # the inputs at each sample by itself (ARB_sample_shading), so gl/shaders/gx.frag stays as it is.
+# gx.vert's WIDE_LINES version and gx.frag's METAL parts (macOS, Vulkan on Metal) have no GL copy: OpenGL has
+# gx_line.geom for wide lines, and samplers with a detail level bias and logic ops of its own.
+# Its TEV inputs without arrays are gx_linux.frag's, which macOS uses too; instead of kAlphaTest OpenGL compiles the
+# shader with "discard" defined as nothing (gl_draw.cpp create_programs).
 # sha256                                                          vulkan      opengl
-c6e8947ed2a1ea3d48992659cf57eac482685a771a80d2b1d501a0ed0e9c90b1  gx.vert     gx.vert
-9e9c2e5fbcfdb32b84feb2f7d6bdb60565af26327afb376166a6623c82d89ad6  gx.frag     gx.frag
-9e9c2e5fbcfdb32b84feb2f7d6bdb60565af26327afb376166a6623c82d89ad6  gx.frag     gx_linux.frag (Linux: gx.frag with the TEV inputs chosen without arrays)
+51cc45f4632d7bf064d0b6c4006a24e2c8d9deb710d3adfc4e6e26ee8a8e9385  gx.vert     gx.vert
+96c8adb123c5856bf7df21f8c6e7eed86e74b9b022379ef223be9c797420f1ec  gx.frag     gx.frag
+96c8adb123c5856bf7df21f8c6e7eed86e74b9b022379ef223be9c797420f1ec  gx.frag     gx_linux.frag (Linux: gx.frag with the TEV inputs chosen without arrays)
 8ca325891a67517727a915e506b2a0998acbaa602c8f6c8ed42fdf9a1c9ebae9  copy.vert   copy.vert
 7b4b842da75d904ab30db2fe26047ad6c8b7f84d891f94f28e2c1dceea264a1a  copy.frag   copy.frag
 c87fb71f1f46243a8dc93ab1f66a8a53d9bdc0e0fd1061ce49dd896585262c42  clear.frag  gl_draw.cpp:clear_efb (GL clears with glClear)

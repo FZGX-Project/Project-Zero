@@ -690,6 +690,13 @@ void widen_rgba(std::vector<uint8_t>& rgba, int& w, int& h, float aspect) {
 const Options* g_dump_opt = nullptr;
 long g_presented_frame = 0;  // the VI presenter's frame count
 long g_interp_checked = 0, g_interp_differ = 0;  // --interp 1: game pictures replayed and compared, and those differing
+#ifdef __APPLE__
+// An Apple GPU does not draw the same picture the same way twice: single pixels along triangle edges vary (docs/
+// FRAMERATE.md "macOS"). A replayed picture counts as differing from one pixel in kInterpNoise on.
+constexpr size_t kInterpNoise = 500;
+long g_interp_noisy = 0;         // pictures that differ in fewer pixels
+size_t g_interp_noise_most = 0;  // the most pixels of one of them
+#endif
 // --interp-residual (docs/FRAMERATE.md "Tags (0.2.0)"): the previous game picture, the pictures recorded until then,
 // and the sum / number of the residuals
 std::vector<uint8_t> g_residual_prev;
@@ -821,8 +828,38 @@ const fzgx::app::settings::RunOption* run_option_of(const std::string& a) {
   return nullptr;
 }
 
+#ifdef __APPLE__
+// The program's name and id, as in the Info.plist of ProjectZero.app (tools/package/make_app_macos.sh).
+constexpr char kMacAppName[] = "Project Zero";
+constexpr char kMacAppId[] = "io.github.FZGX-Project.ProjectZero";
+
+// The program is ProjectZero.app (its base path is then the app's Resources folder), not a build folder's program.
+bool runs_from_app_bundle() {
+  const char* base = SDL_GetBasePath();
+  return base && std::string(base).ends_with(".app/Contents/Resources/");
+}
+
+// Where the folders "data" and "save" are when no option names them: next to the program as on Windows and Linux, but
+// for ProjectZero.app in the user's Application Support folder (an app's own folder is signed, and macOS may run a
+// downloaded app from a read-only copy).
+fs::path player_folder() {
+  if (runs_from_app_bundle()) {
+    if (char* folder = SDL_GetPrefPath("", kMacAppName)) {
+      const fs::path p = folder;
+      SDL_free(folder);
+      return p;
+    }
+  }
+  return SDL_GetBasePath() ? SDL_GetBasePath() : ".";
+}
+#endif
+
 bool parse(int argc, char** argv, Options& o) {
+#ifdef __APPLE__
+  const fs::path base = player_folder();
+#else
   const fs::path base = fs::path(SDL_GetBasePath() ? SDL_GetBasePath() : ".");
+#endif
   o.data_dir = (base / "data").string();
   o.save_dir = (base / "save").string();
   for (int i = 1; i < argc; i++) {
@@ -1114,6 +1151,9 @@ void set_linux_window_icon(SDL_Window* window) {
 SDL_Window* create_window(const st::Settings& s, bool opengl, const WindowPlace& place = {}) {
   SDL_Window* w = SDL_CreateWindow(fzgx::app::diag::window_title().c_str(), s.window_width, s.window_height,
                                    (opengl ? SDL_WINDOW_OPENGL : SDL_WINDOW_VULKAN) | SDL_WINDOW_RESIZABLE |
+#ifdef __APPLE__
+                                       SDL_WINDOW_HIGH_PIXEL_DENSITY |  // (else a Retina display doubles the pixels)
+#endif
                                        SDL_WINDOW_HIDDEN);
   if (!w) return nullptr;
 #ifdef __linux__
@@ -1249,7 +1289,11 @@ void log_graphics_api(const GraphicsApi& api) {
 
 // A folder next to the program (parse's defaults: "data", "save").
 std::string beside_program(const char* name) {
+#ifdef __APPLE__
+  return (player_folder() / name).string();
+#else
   return (fs::path(SDL_GetBasePath() ? SDL_GetBasePath() : ".") / name).string();
+#endif
 }
 
 // This program's file (the launcher runs it again for the save restore walk).
@@ -1631,6 +1675,11 @@ int main(int argc, char** argv) {
 #ifdef __linux__
   set_linux_app_metadata();
 #endif
+#ifdef __APPLE__
+  // the program's name for macOS (the menu bar, the Dock), and MoltenVK as the Vulkan library SDL loads
+  SDL_SetAppMetadata(kMacAppName, fzgx_version, kMacAppId);
+  SDL_SetHint(SDL_HINT_VULKAN_LIBRARY, fzgx::render::kMoltenVkLibrary);
+#endif
   if (!SDL_Init(flags)) {
     error_box(std::string("SDL_Init failed: ") + SDL_GetError(), opt.unattended);
     return 1;
@@ -1936,6 +1985,10 @@ int main(int argc, char** argv) {
                   (unsigned long long)is.fixed_runs, (unsigned long long)is.object_draws,
                   (unsigned long long)is.stale_copy_draws, (unsigned long long)is.copies_kept, g_interp_checked,
                   g_interp_differ);
+#ifdef __APPLE__
+      std::printf("[interp] %ld more pictures differ in up to %zu pixels (the GPU's own variation)\n", g_interp_noisy,
+                  g_interp_noise_most);
+#endif
     });
   }
   // the frame rate (docs/FRAMERATE.md): a player's settings, or the command line (also in headless and scripted runs)
@@ -2069,6 +2122,13 @@ int main(int argc, char** argv) {
             px++;
             for (int k = 0; k < 3; k++) most = std::max(most, std::abs((int)game[i + k] - (int)replay[i + k]));
           }
+#ifdef __APPLE__
+          if (gw == rw && gh == rh && px < (size_t)gw * gh / kInterpNoise) {
+            differ--;
+            g_interp_noisy++;
+            g_interp_noise_most = std::max(g_interp_noise_most, px);
+          }
+#endif
           // (the first 20 from --dump-from on are printed and, with --dump, written)
           static int shown = 0;
           const bool show = frame >= opt.dump_from && shown < 20;

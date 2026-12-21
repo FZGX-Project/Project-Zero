@@ -36,16 +36,39 @@
       "inherits": "linux-clang",
       "displayName": "Linux x86-64, clang, Debug",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+    },
+    {
+      "name": "macos-clang",
+      "displayName": "macOS arm64 (Apple silicon), Apple clang, Ninja",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_C_COMPILER": "/usr/bin/clang",
+        "CMAKE_CXX_COMPILER": "/usr/bin/clang++",
+        "CMAKE_OSX_ARCHITECTURES": "arm64",
+        "CMAKE_OSX_DEPLOYMENT_TARGET": "14.0"
+      },
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" }
+    },
+    {
+      "name": "macos-clang-debug",
+      "inherits": "macos-clang",
+      "displayName": "macOS arm64, Apple clang, Debug",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
     }
   ],
   "buildPresets": [
     { "name": "windows-clang", "configurePreset": "windows-clang" },
     { "name": "windows-clang-debug", "configurePreset": "windows-clang-debug" },
     { "name": "linux-clang", "configurePreset": "linux-clang" },
-    { "name": "linux-clang-debug", "configurePreset": "linux-clang-debug" }
+    { "name": "linux-clang-debug", "configurePreset": "linux-clang-debug" },
+    { "name": "macos-clang", "configurePreset": "macos-clang" },
+    { "name": "macos-clang-debug", "configurePreset": "macos-clang-debug" }
   ],
   "testPresets": [
     { "name": "windows-clang", "configurePreset": "windows-clang", "output": { "outputOnFailure": true } },
-    { "name": "linux-clang", "configurePreset": "linux-clang", "output": { "outputOnFailure": true } }
+    { "name": "linux-clang", "configurePreset": "linux-clang", "output": { "outputOnFailure": true } },
+    { "name": "macos-clang", "configurePreset": "macos-clang", "output": { "outputOnFailure": true } }
   ]
 }

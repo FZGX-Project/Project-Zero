@@ -117,7 +117,7 @@ static void* worker(void*) {
 }
 
 // Waits (host time, at most 10 s) until every host thread started for game threads waits for its next game thread.
-static bool host_threads_waiting() {
+[[maybe_unused]] static bool host_threads_waiting() {
   const auto end = std::chrono::steady_clock::now() + std::chrono::seconds(10);
   while (std::chrono::steady_clock::now() < end) {
     if (fzgx::port::game_host_threads_waiting() == fzgx::port::game_host_threads_started()) return true;

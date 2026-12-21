@@ -51,6 +51,22 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
                      VERBATIM)
 endif()
 
+if(APPLE)
+  # The program finds SDL 3 and MoltenVK in lib/ next to itself (the build folder: copied there by the build, so that
+  # its run path names no folder of the build machine) or in the Frameworks folder of ProjectZero.app
+  # (tools/package/make_app_macos.sh).
+  set_target_properties(fzgx PROPERTIES BUILD_WITH_INSTALL_RPATH ON
+                                        INSTALL_RPATH "@executable_path/lib;@executable_path/../Frameworks")
+  add_custom_command(TARGET fzgx POST_BUILD
+                     COMMAND ${CMAKE_COMMAND} -E make_directory $<TARGET_FILE_DIR:fzgx>/lib
+                     COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:SDL3::SDL3>
+                             $<TARGET_FILE_DIR:fzgx>/lib/$<TARGET_SONAME_FILE_NAME:SDL3::SDL3>
+                     COMMAND ${CMAKE_COMMAND} -E copy_if_different ${FZGX_MOLTENVK}
+                             $<TARGET_FILE_DIR:fzgx>/lib/libMoltenVK.dylib
+                     VERBATIM)
+  target_link_libraries(fzgx PRIVATE "-framework CoreFoundation")  # crash.cpp's error box
+endif()
+
 # The program version (version.h, docs/DIAGNOSTICS.md): version.cmake writes version.c at every build from git (the
 # commit, uncommitted changes) and the date; the file only changes (and the program only relinks) when the text does.
 # FZGX_VERSION_PIN (empty by default; never set for a release): a proof build's fixed version text (version.cmake).

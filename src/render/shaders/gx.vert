@@ -26,7 +26,7 @@ layout(set = 0, binding = 0, std140) uniform VU {
   uvec4 chan_ctrl;
   uvec4 texgen[8];
   uvec4 counts;
-  vec4 raster;  // line width, point size (internal pixels), viewport width, height
+  vec4 raster;  // line width, point size (internal pixels), viewport width, height (macOS: internal pixels too)
   vec4 tex_offset;
 } vu;
 
@@ -97,6 +97,35 @@ vec3 nrm_xform(uint r, vec3 v) {
               dot(vec3(nm(b + 6u), nm(b + 7u), nm(b + 8u)), v));
 }
 
+#ifdef WIDE_LINES
+// macOS (vulkan/vk_wide_lines.cpp): Metal has only lines of one pixel, so a line is drawn as a rectangle of its width
+// centred on the segment, without caps, as OpenGL's gx_line.geom draws it. This vertex is one of its corners: in_pos is
+// its own end of the segment, in_bin the other end (no line of the game has binormals), in_m2.z the other end's
+// position matrix row and in_m2.w the corner (bit 0: the segment's second end, bit 1: the side).
+//
+// The offset grows with w (as many pixels at both ends), so the rectangle's edges are straight in clip space and the
+// clipper cuts them at the near plane where it would cut the line. Only the direction must come from the part in front
+// of that plane: an end behind the eye would turn it around.
+vec4 line_corner(vec4 here) {
+  vec3 o = xform3(min(in_m2.z, 61u), vec4(in_bin, 1.0));  // the other end, projected as main() does
+  vec4 p01 = vu.proj[0], p45 = vu.proj[1];
+  vec4 other = p45.z != 0.0 ? vec4(p01.x * o.x + p01.y, p01.z * o.y + p01.w, p45.x * o.z + p45.y, 1.0)
+                            : vec4(p01.x * o.x + p01.y * o.z, p01.z * o.y + p01.w * o.z, p45.x * o.z + p45.y, -o.z);
+  other = vec4(other.x, -other.y, other.z * (1.0 - 1e-7) + other.w, other.w);
+  bool second = (in_m2.w & 1u) != 0u;
+  vec4 e0 = second ? other : here, e1 = second ? here : other;
+  if (e0.z < 0.0 && e1.z < 0.0) return here;  // wholly on the eye's side of the near plane: clipped
+  if (e0.z < 0.0) e0 = mix(e0, e1, e0.z / (e0.z - e1.z));
+  else if (e1.z < 0.0) e1 = mix(e0, e1, e0.z / (e0.z - e1.z));
+  if (e0.w <= 0.0 || e1.w <= 0.0) return here;  // (not a projection the near plane bounds)
+  vec2 viewport = max(vu.raster.zw, vec2(1.0));
+  vec2 d = (e1.xy / e1.w - e0.xy / e0.w) * viewport;
+  vec2 across = dot(d, d) > 0.0 ? normalize(vec2(-d.y, d.x)) : vec2(0.0, 1.0);
+  if ((in_m2.w & 2u) != 0u) across = -across;
+  return vec4(here.xy + across * max(vu.raster.x, 1.0) / viewport * here.w, here.zw);
+}
+#endif
+
 void main() {
   uint prow = min(in_m0.x, 61u);
   vec3 vpos = xform3(prow, vec4(in_pos, 1.0));
@@ -113,6 +142,9 @@ void main() {
   // does): the console keeps geometry that the clipper's limited precision sees on the near plane, such as the movie
   // picture of the movie module (z = 0.0001 with near 0 and far 1000: clip z = -1.0000001 w).
   gl_Position = vec4(clip.x, -clip.y, clip.z * (1.0 - 1e-7) + clip.w, clip.w);
+#ifdef WIDE_LINES
+  gl_Position = line_corner(gl_Position);
+#endif
   gl_PointSize = max(vu.raster.y, 1.0);
 
   uint nchan = vu.counts.x;

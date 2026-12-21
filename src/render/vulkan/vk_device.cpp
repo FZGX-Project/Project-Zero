@@ -37,6 +37,28 @@ bool has_ext(const std::vector<VkExtensionProperties>& v, const char* name) {
   return false;
 }
 
+#ifdef __APPLE__
+// Vulkan on Metal is a "portability" implementation: the Vulkan loader lists it only to a program that asks for such
+// ones, and a device that has this extension must be made with it.
+constexpr char kPortabilitySubset[] = "VK_KHR_portability_subset";
+
+bool instance_has_portability_enumeration() {
+  uint32_t n = 0;
+  vkEnumerateInstanceExtensionProperties(nullptr, &n, nullptr);
+  std::vector<VkExtensionProperties> ext(n);
+  vkEnumerateInstanceExtensionProperties(nullptr, &n, ext.data());
+  return has_ext(ext, VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME);
+}
+
+bool device_is_portability_subset(VkPhysicalDevice device) {
+  uint32_t n = 0;
+  vkEnumerateDeviceExtensionProperties(device, nullptr, &n, nullptr);
+  std::vector<VkExtensionProperties> ext(n);
+  vkEnumerateDeviceExtensionProperties(device, nullptr, &n, ext.data());
+  return has_ext(ext, kPortabilitySubset);
+}
+#endif
+
 }  // namespace
 
 #define VK_CHECK(expr)                                                                         \
@@ -51,7 +73,11 @@ bool has_ext(const std::vector<VkExtensionProperties>& v, const char* name) {
 // ---- instance / device ------------------------------------------------------------------------------
 
 bool VulkanBackend::create_instance() {
+#ifdef __APPLE__
+  if (!load_moltenvk(headless_)) return false;
+#else
   VK_CHECK(volkInitialize());
+#endif
   std::vector<const char*> layers, exts;
   if (cfg_.validation) {
     uint32_t n = 0;
@@ -81,6 +107,12 @@ bool VulkanBackend::create_instance() {
   ai.pApplicationName = "fzgx";
   ai.apiVersion = VK_API_VERSION_1_3;
   VkInstanceCreateInfo ci{VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO};
+#ifdef __APPLE__
+  if (instance_has_portability_enumeration()) {
+    exts.push_back(VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME);
+    ci.flags |= VK_INSTANCE_CREATE_ENUMERATE_PORTABILITY_BIT_KHR;
+  }
+#endif
   ci.pApplicationInfo = &ai;
   ci.enabledLayerCount = (uint32_t)layers.size();
   ci.ppEnabledLayerNames = layers.data();
@@ -189,6 +221,9 @@ bool VulkanBackend::create_device() {
   f2.features.shaderSampledImageArrayDynamicIndexing = feats_.shaderSampledImageArrayDynamicIndexing;
   std::vector<const char*> exts = {VK_KHR_PUSH_DESCRIPTOR_EXTENSION_NAME};
   if (!headless_) exts.push_back(VK_KHR_SWAPCHAIN_EXTENSION_NAME);
+#ifdef __APPLE__
+  if (device_is_portability_subset(phys_)) exts.push_back(kPortabilitySubset);
+#endif
   VkDeviceCreateInfo dci{VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO};
   dci.pNext = &f2;
   dci.queueCreateInfoCount = 1;

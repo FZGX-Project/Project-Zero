@@ -15,6 +15,12 @@ struct ImDrawData;  // Dear ImGui (the UI overlay below)
 
 namespace fzgx::render {
 
+#ifdef __APPLE__
+// The Vulkan library that comes with the game (src/render/vulkan/vk_moltenvk.cpp), found by the program's run path. The
+// program names it to SDL (SDL_HINT_VULKAN_LIBRARY) before it makes a window.
+constexpr char kMoltenVkLibrary[] = "@rpath/libMoltenVK.dylib";
+#endif
+
 enum class BackendKind { Vulkan, OpenGL };  // OpenGL: the 4.1 core backend (src/render/gl, docs/RENDERER.md)
 
 // Post-process smoothing of every display copy (docs/RENDERER.md "Anti-aliasing"): none, NVIDIA's FXAA 3.11 (Falcor

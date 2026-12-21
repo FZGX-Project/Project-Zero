@@ -53,4 +53,12 @@ inline constexpr LicenseRow kLicenses[] = {
      "ZPL-2.1 and BSD / MIT-style notices", "MinGW-w64-runtime.txt", "toolchain"},
 };
 
+#ifdef __APPLE__
+// macOS: MoltenVK comes with the program; the "toolchain" rows are of parts only Windows and Linux have. (Apart from
+// the table above, which the Windows folder is checked against; tools/package/make_app_macos.sh writes the files.)
+inline constexpr LicenseRow kMoltenVkLicense = {"MoltenVK 1.4.2 (The Brenwill Workshop) with SPIRV-Cross and cereal",
+                                                "Vulkan on Apple's Metal", "Apache-2.0, BSD-3-Clause",
+                                                "MoltenVK-Apache-2.0.txt", "tools/package/MoltenVK-notices.txt"};
+#endif
+
 }  // namespace fzgx::app::ui

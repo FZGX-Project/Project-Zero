@@ -17,6 +17,10 @@
 #include <tlhelp32.h>
 #elif defined(__linux__)
 #include <dirent.h>
+#elif defined(__APPLE__)
+#include <libproc.h>
+#include <mach/mach.h>
+#include <unistd.h>
 #endif
 
 #include "audio/audio_port.h"
@@ -102,6 +106,22 @@ ProcessUsage process_usage() {
     closedir(d);
     u.handles -= 3;  // ".", ".." and the directory itself
   }
+#elif defined(__APPLE__)
+  // macOS: the memory as Activity Monitor counts it (the physical footprint), the resident size, the threads and the
+  // open files
+  task_vm_info_data_t vm{};
+  mach_msg_type_number_t count = TASK_VM_INFO_COUNT;
+  if (task_info(mach_task_self(), TASK_VM_INFO, reinterpret_cast<task_info_t>(&vm), &count) == KERN_SUCCESS) {
+    u.private_mb = (double)vm.phys_footprint / (1024.0 * 1024.0);
+    u.working_set_mb = (double)vm.resident_size / (1024.0 * 1024.0);
+  }
+  proc_taskinfo task{};
+  if (proc_pidinfo(getpid(), PROC_PIDTASKINFO, 0, &task, sizeof task) == (int)sizeof task) {
+    u.threads = task.pti_threadnum;
+  }
+  proc_fdinfo files[1024];
+  const int bytes = proc_pidinfo(getpid(), PROC_PIDLISTFDS, 0, files, sizeof files);
+  if (bytes > 0) u.handles = bytes / (long)sizeof files[0];
 #endif
   return u;
 }

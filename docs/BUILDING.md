@@ -1,8 +1,9 @@
 # Building from source
 
-How to build `ProjectZero.exe` yourself and make a folder to play from. Windows x64 only for now, with clang from
-llvm-mingw (the Linux build is for development so far: [Linux](#linux-development)). Players who only want to play
-take the ready-made zip from the repository's Releases page instead ([README](../README.md#download-and-install)).
+How to build `ProjectZero.exe` yourself and make a folder to play from: Windows x64, with clang from llvm-mingw. The
+other systems have their own parts below: [Linux](#linux-development) and [macOS](#macos). Players who only want to
+play take the ready-made download from the repository's Releases page instead
+([README](../README.md#download-and-install)).
 
 ## What you need
 
@@ -129,7 +130,7 @@ for 7 days, never a program: players get the tested release from the Releases pa
 
 ## Linux (development)
 
-Players' builds are for Windows x64 and Linux x86-64 (the Linux play folder: below); macOS comes later. Linux builds
+Players' builds are for Windows x64, Linux x86-64 (the Linux play folder: below) and [macOS](#macos). Linux builds
 and runs the tests ([TESTING.md](TESTING.md#the-tiers)): on the Steam Deck the ci tier and the quick tier pass (with
 the game data), and on a desktop PC (Pop!_OS, NVIDIA) every tier passes, the full tier and the long group included,
 but for the tests that need parts only Windows has yet (the stall catcher, the heap histogram, Vulkan's validation
@@ -203,10 +204,48 @@ bash tools/package/make_play_folder_linux.sh --release --symbols <archive> \
 
 The test `package_linux_play_folder` (quick) checks the folder, the menu entry and a release's archive.
 
+## macOS
+
+For Macs with Apple Silicon (no Intel Macs) and macOS 14 or newer. What you need: the command line tools
+(`xcode-select --install`: Apple's clang, git, Python 3), CMake 4.0 or newer, Ninja, SDL 3 and the Vulkan SDK for macOS
+(`glslc`, the Vulkan headers and MoltenVK, [RENDERER.md](RENDERER.md#macos-moltenvk)).
+`tools/ci/fetch_tools_macos.sh --accept-vulkan-sdk-licences <cache folder> <tools folder>` fetches the last four at the
+versions of the Windows build, each checked by its SHA-256, into the tools folder only (nothing is installed for the
+whole system; the option says that you accept the [Vulkan SDK's licences](https://vulkan.lunarg.com/license)), and
+writes `<tools folder>/tools_env.sh`. Then, from the repository's
+folder:
+
+```bash
+. ~/pz-tools/tools_env.sh   # the tools folder you gave the script
+cmake --preset macos-clang -DCMAKE_PREFIX_PATH="$SDL3_ROOT"
+cmake --build --preset macos-clang
+```
+
+The program is `build/macos-clang/src/app/ProjectZero`; it keeps `data` and `save` next to itself, as on Linux.
+`bash tools/ci/build_and_test_macos.sh <build folder> <results folder>` does what `tools/ci/build_and_test.sh` does on
+Windows.
+
+The app: `bash tools/package/make_app_macos.sh --symbols <archive> <build folder> <folder>` makes `ProjectZero.app`
+(the program without its debug information, SDL 3 and MoltenVK in `Contents/Frameworks`, the icon from
+`src/app/ProjectZero.ico`), `HOW_TO_PLAY.txt` (`tools/package/HOW_TO_PLAY_MACOS.txt`) and `licenses`. Run from the app,
+the program keeps `data` and `save` in `~/Library/Application Support/Project Zero` (src/app/main.cpp `player_folder`):
+the app's own files are signed and must not change. The full program is kept in `<archive>/<build id>` for crash
+reports; the build id is the program's Mach-O UUID. A release's folder and its archive (the build of a committed tree;
+the folder must be new or empty and called `ProjectZero`):
+
+```bash
+bash tools/package/make_app_macos.sh --release --symbols <archive> \
+  --zip <dir>/ProjectZero-<version>-macos-arm64.zip <build folder> <dir>/ProjectZero
+```
+
+The app is signed ad hoc, which Apple Silicon needs to run a program at all, and not notarized, which needs a paid
+Apple developer account: macOS asks the player to allow it at the first start (`HOW_TO_PLAY.txt` says how). The test
+`package_macos_app` (quick) checks a release's folder, the app and its archive.
+
 ## Keeping the Windows program unchanged
 
-A change made for another system must leave the Windows program as it was: the code of Linux (and later macOS) goes
-behind `#ifdef __linux__` or `if(LINUX)`, never into a part that Windows builds as well. The check:
+A change made for another system must leave the Windows program as it was: the code of Linux and macOS goes behind
+`#ifdef __linux__` / `__APPLE__` or `if(LINUX)` / `if(APPLE)`, never into a part that Windows builds as well. The check:
 
 ```bash
 bash tools/ci/check_windows_unchanged.sh <base commit> [<commit>]
@@ -221,6 +260,11 @@ of ..." or names the files that differ (the program's files apart from the tests
 made for another system, against the commit it starts from; a change that is meant to change the Windows program
 (a fix for both) is checked the usual way instead (the full tier on Windows, [TESTING.md](TESTING.md#the-tiers)).
 
-It runs in Git Bash on Windows with the tools of [What you need](#what-you-need), or on Linux with llvm-mingw's Linux
-release (the same version) and SDL3's MinGW development package: `tools/ci/fetch_tools_linux.sh --windows-check`
-fetches both, and the script's header lists what else it needs.
+It runs in Git Bash on Windows with the tools of [What you need](#what-you-need), or on Linux or macOS with llvm-mingw's
+release for that system (the same version) and SDL3's MinGW development package: on Linux
+`tools/ci/fetch_tools_linux.sh --windows-check` fetches both, and the script's header lists what else it needs.
+
+A line number that the program itself holds also counts as a difference: `VK_CHECK`
+(src/render/vulkan/vk_device.cpp) prints its own in its error message, and a line added above it moves it. The macOS
+port did that to `vk_device.cpp`: with that one file as it was before, the rest of the port gives the same code and data,
+and the file's own Windows code differs in those line numbers only (both object files disassembled, 2026-12-18).

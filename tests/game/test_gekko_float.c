@@ -138,6 +138,17 @@ static void test_helpers(void) {
         bits64(ppc_msl_sqrt(2.0)));
 }
 
+/* The negated fused operations negate a zero result too, as the console does: -(1 * 0 - 0) is -0. */
+static void test_negated_zeros(void) {
+  volatile f32 one = 1.0f, zero = 0.0f;
+  volatile f64 one_d = 1.0, zero_d = 0.0;
+
+  CHECK(bits32(ppc_fnmsubs(one, zero, zero)) == 0x80000000u, "ppc_fnmsubs(1, 0, 0) is not -0");
+  CHECK(bits32(ppc_fnmadds(one, zero, zero)) == 0x80000000u, "ppc_fnmadds(1, 0, 0) is not -0");
+  CHECK(bits64(ppc_fnmsub(one_d, zero_d, zero_d)) == 0x8000000000000000ull, "ppc_fnmsub(1, 0, 0) is not -0");
+  CHECK(bits64(ppc_fnmadd(one_d, zero_d, zero_d)) == 0x8000000000000000ull, "ppc_fnmadd(1, 0, 0) is not -0");
+}
+
 /* The console's PSMTXQuat (src/port/mtx, fres and fused multiply-adds) gives the rotation matrix of the generic
  * computation up to rounding, and exactly 0 / 1 where those are exact. */
 static void test_psmtx_quat(void) {
@@ -173,6 +184,7 @@ static void test_psmtx_quat(void) {
 
 int main(void) {
   test_special_cases();
+  test_negated_zeros();
   test_psmtx_quat();
   test_pinned();
   test_accuracy();

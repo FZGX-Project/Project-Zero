@@ -99,6 +99,13 @@ static void test_keys() {
   CHECK(all_ok);
   // 3 topologies x (no blending, 64 blend factor pairs, 16 logic ops, subtract) x 16 flag combinations
   CHECK(keys.size() == 3u * (1u + 64u + 16u + 1u) * 16u);
+#ifdef __APPLE__
+  // macOS: the draws whose alpha test can drop pixels have pipelines of their own, with the other systems' keys
+  RasterState keeps, drops;
+  drops.alpha_test = true;
+  CHECK(pipeline_key(keeps) == (pipeline_key(drops) | kKeepsAllPixels));
+  CHECK(!pipeline_key_state(pipeline_key(keeps)).alpha_test && pipeline_key_state(pipeline_key(drops)).alpha_test);
+#endif
   // the clear pipelines' slots follow the keys, one per write mask
   for (uint32_t mask = 0; mask < kClearMaskCount; mask++) {
     CHECK(clear_pipeline_slot(mask) == kPipelineKeyCount + mask);
@@ -149,7 +156,7 @@ static void test_list(const fs::path& dir) {
 
   // a damaged list: the keys are read, the rest is skipped; a last line without its newline was cut off while it was
   // written ("0x0c0" of "0x0c0c4"): skipped, not read as key 0x000c0, and removed before new keys are added
-  write_text(file, header() + "\r\n# a comment\r\n0x0c003\r\n\r\ngarbage\n0x40000\n0xZZ\n  0x0c001  \nC002\n" +
+  write_text(file, header() + "\r\n# a comment\r\n0x0c003\r\n\r\ngarbage\n0x80000\n0xZZ\n  0x0c001  \nC002\n" +
                        std::string("\x01\x02\n", 3) + "0x123456789\n0x0c0");
   l = load_learned_list(path);
   CHECK(l.status == LearnedList::Status::ok);

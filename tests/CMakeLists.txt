@@ -95,6 +95,9 @@ function(fzgx_scenario_timeout test frames)
   if(seconds LESS 120)
     set(seconds 120)
   endif()
+  if(APPLE)  # a MacBook's graphics chip, which two tests at a time share
+    math(EXPR seconds "${seconds} * 3")
+  endif()
   set_tests_properties(${test} PROPERTIES TIMEOUT ${seconds})
   if(frames GREATER_EQUAL 50000)
     set_property(TEST ${test} APPEND PROPERTY LABELS long)
@@ -191,14 +194,26 @@ if(TARGET fzgx)
   add_executable(compare_pictures scenarios/compare_pictures.cpp)
   target_link_libraries(compare_pictures PRIVATE SDL3::SDL3)
   set(edge ${CMAKE_CURRENT_BINARY_DIR}/scenario_edge)
+  # macOS: Apple's GPUs have 4 samples at most, so the modes with 8 run with 4 (their expectations in a copy of the
+  # script)
+  set(edge_switch_script ${CMAKE_CURRENT_SOURCE_DIR}/scenarios/edge_switch.txt)
+  if(APPLE)
+    file(READ ${edge_switch_script} text)
+    string(REGEX REPLACE "(!expect-edge=|in use: )([ms]saa)8" "\\1\\24" text "${text}")
+    set(edge_switch_script ${CMAKE_CURRENT_BINARY_DIR}/edge_switch_macos.txt)
+    file(WRITE ${edge_switch_script} "${text}")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS scenarios/edge_switch.txt)
+  endif()
   set(edge_pairs msaa4 msaa4_gl ssaa4_gl msaa4_gl_plain41 ssaa4_gl_exact)
   foreach(t IN ITEMS msaa4 msaa4_again ssaa4 msaa4_gl msaa4_gl_again ssaa4_gl ssaa4_gl_again msaa4_gl_plain41
                      msaa4_gl_plain41_again ssaa4_gl_exact ssaa4_gl_exact_again switch switch_gl)
     string(REGEX MATCH "^(msaa4|ssaa4|switch)" mode "${t}")
     set(script edge_race.txt)
+    set(script_file ${CMAKE_CURRENT_SOURCE_DIR}/scenarios/${script})
     set(args -DEDGE=${mode} -DDUMP_EVERY=200 -DDUMP_FROM=4200)
     if(mode STREQUAL "switch")
       set(script edge_switch.txt)
+      set(script_file ${edge_switch_script})
       set(args -DDUMP_EVERY=50 -DDUMP_FROM=4250)
     endif()
     set(plain 0)
@@ -213,7 +228,7 @@ if(TARGET fzgx)
       set(aliased 1)
     endif()
     add_test(NAME scenario_edge_${t}
-             COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:fzgx> -DSCRIPT=${CMAKE_CURRENT_SOURCE_DIR}/scenarios/${script}
+             COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:fzgx> -DSCRIPT=${script_file}
                      -DFRAMES=5000 -DOUT=${edge}/${t} ${args} -P ${CMAKE_CURRENT_SOURCE_DIR}/scenarios/run_scenario.cmake)
     set_tests_properties(scenario_edge_${t} PROPERTIES
                          SKIP_REGULAR_EXPRESSION "scenario skipped;no usable OpenGL 4.1 core context"
@@ -797,6 +812,10 @@ if(Python3_FOUND)
         fzgx_scenario_scripts_used(${name} ultrawide_race.txt)  # (check_ultrawide.cmake's default script)
       endif()
     endforeach()
+    if(APPLE)  # two races each, on a MacBook's graphics chip, which two tests at a time share
+      set_tests_properties(parity_ultrawide parity_ultrawide_gl parity_ultrawide_versus_4p parity_ultrawide_story
+                           PROPERTIES TIMEOUT 2700)
+    endif()
   endif()
 endif()
 
@@ -979,6 +998,8 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/v0120_clean.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/v100_texts.cmake)
 # Linux: the play folder (tools/package/make_play_folder_linux.sh; Linux only)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/linux_package.cmake)
+# macOS: the app (tools/package/make_app_macos.sh; macOS only)
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/macos_package.cmake)
 # The every-scenario check (0.7.0, in fzgx_label_test_tiers below): every tests/scenarios/*.txt must be run by a test,
 # or the configure step of the full development build stops (a new script is registered where its test is added:
 # fzgx_scenario_test / fzgx_scenario_scripts_used, the top of this file); since 0.8.0 also every

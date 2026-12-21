@@ -413,7 +413,7 @@ are read before it opens).
   reads them itself (PADInit, CARDInit), their tests and the problem reports use them, and players' existing files keep
   working; merging them would gain nothing but a migration. The launcher edits all three (`pad::save_settings`,
   `card::save_slot_settings`).
-- Windows x64 and Linux x86-64 (macOS comes later, docs/PLAN.md); the code stays portable where that
+- Windows x64, Linux x86-64 and macOS on Apple Silicon; the code stays portable where that
   costs nothing: SDL3 for window, dialogs, processes and URLs; OpenGL 4.1 core is the fallback for older drivers
   (docs/RENDERER.md "OpenGL backend").
 - The graphics API: Vulkan stays the default; the choice applies at the next start (`Apply::Restart`);

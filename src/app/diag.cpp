@@ -20,6 +20,9 @@
 #else
 #include <sys/utsname.h>
 #endif
+#ifdef __APPLE__
+#include <sys/sysctl.h>
+#endif
 #if defined(__x86_64__) || defined(__i386__)
 #include <cpuid.h>
 #elif defined(_M_X64) || defined(_M_IX86)
@@ -137,6 +140,12 @@ std::string cpu_text() {
   brand = text;
   brand.erase(0, brand.find_first_not_of(' '));
   brand.erase(brand.find_last_not_of(' ') + 1);
+#endif
+#ifdef __APPLE__
+  // macOS: the processor's name from the system ("Apple M4")
+  char name[64] = {};
+  size_t size = sizeof name - 1;
+  if (sysctlbyname("machdep.cpu.brand_string", name, &size, nullptr, 0) == 0) brand = name;
 #endif
   if (brand.empty()) brand = "CPU";
   return brand + ", " + std::to_string(SDL_GetNumLogicalCPUCores()) + " logical cores";

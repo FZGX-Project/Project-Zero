@@ -1259,6 +1259,7 @@ five times what Vulkan needs (title_to_race.txt headless, race frames 1741-2100,
 35-40 frames a second) to about a fifth busy (60). The pictures are the same (every 50th frame of title_to_race.txt to
 frame 6000, 120 dumps at 2x: identical files; the tiers' OpenGL tests pass). `adapted_from.txt` lists it under the
 Vulkan `gx.frag` too, so a change there makes `render_gl_shader_sync` ask for both copies. Windows keeps `gx.frag`.
+macOS uses `gx_linux.frag` as well.
 
 **How Vulkan's rules map to OpenGL**
 - *EFB orientation*: the EFB (RGBA8 + `GL_DEPTH_COMPONENT32F` textures on an FBO, `scale_x` x `scale_y` times 640x528,
@@ -1583,9 +1584,75 @@ Vulkan unchanged: `tools/render/vk_guard.py protected 073d090` is empty, and `vk
 commit's reference (docs: "No-regression check for Vulkan") checks pictures, sound, saves, statistics and speed.
 
 **Left**
-- The plain 4.1 path, the fallback for older drivers, is tested on Windows only: Windows x64 is the only platform for
-  now (PLAN.md). (A macOS build would need its own `PFNGL...PROC` types in
-  `gl_loader.h`: Apple's `gl3.h` has none.)
-- The presenter thread is tested on Windows only (X11's thread support and SDL's Cocoa `SDL_GL_SwapWindow` from a
-  second thread were never tried); `FZGX_GL_NO_PRESENTER=1` is the way back if a driver refuses it.
+- `FZGX_GL_NO_PRESENTER=1` is the way back if a driver refuses the presenter thread.
 - Windowed real-time play on OpenGL at the screen (the tests and measurements use hidden windows).
+
+## macOS: MoltenVK
+
+macOS has no Vulkan driver. The Vulkan backend runs on Metal through **MoltenVK** (1.4.2, from the Vulkan SDK), a
+library that comes with the program: `vk_moltenvk.cpp` gives it to volk from the program's run path (`lib/` next to a
+build's program, `Contents/Frameworks` in ProjectZero.app), never a Vulkan loader installed on the Mac. SDL makes the
+window's surface with the same copy (`SDL_HINT_VULKAN_LIBRARY`, main.cpp). All of it is behind `#ifdef __APPLE__`.
+
+Metal lacks three things the game's pictures need. Each is done in the shaders, which only the Mac build compiles with
+these parts (the SPIR-V of the other systems is byte-identical to the one before the Mac port):
+
+| GX draws | What Metal lacks | What the Mac build does |
+|---|---|---|
+| lines of 1/6 to 42 pixels (GXSetLineWidth) | lines wider than one pixel | `vk_wide_lines.cpp` sends each line as two triangles; `gx.vert -DWIDE_LINES` moves their corners to the line's sides, the shape Vulkan gives a wide line |
+| textures with a level-of-detail bias | a sampler's LOD bias | `gx.frag -DMETAL` adds the bias, a push constant per texture map |
+| the logic op `GX_LO_INV` | logic ops | `gx.frag -DMETAL` draws white and the blend factor is one minus the destination's colour: the same inverted picture |
+
+The raster viewport is in internal pixels, as a Metal point and line have no other unit. Supersampling interpolates
+the inputs at each sample with the shaders Linux uses (`-DPER_SAMPLE`). The instance and the device are made with the
+portability extensions when they are offered.
+
+OpenGL is Apple's 4.1 core driver, itself a layer on Metal, so the plain 4.1 path runs. `gl_apple.h` has the function
+types Apple's `gl3.h` does not declare. The presenter thread works with SDL's Cocoa window when the context's updates
+after a window change do not wait for the main thread (`SDL_HINT_MAC_OPENGL_ASYNC_DISPATCH`, gl_device.cpp).
+
+**Draws without discard.** Apple's GPUs sort out the hidden surfaces of a tile before they shade it, so that only the
+visible one costs time, but not for a shader that can drop pixels (`discard`), and `gx.frag` has the alpha test's. Most
+draws' alpha test keeps every pixel (`RasterState::alpha_test` false): on the Mac their pipelines are made with the
+specialization constant `kAlphaTest` false, which removes the discard. The pipeline key has a bit for it there (bit 18,
+`kKeepsAllPixels`); `pipeline_keys.inc` stays the other systems' and the worker makes each of its keys with and without
+the bit. The TEV inputs are chosen without arrays, as in OpenGL's `gx_linux.frag`. OpenGL on the Mac does the same with a second
+set of draw programs, compiled with `discard` defined as nothing (`fs_keeps_all_`, gl_draw.cpp). On Vulkan, together the start of a 30-machine
+Grand Prix (grand_prix.txt, headless, frames 5700-6390) went from 14.8 to 6.8 ms a frame at 2x and from 30.5 to 13.3 ms
+at 3x. The pictures are not bit-identical to the ones with the discard: at 2x some tens to some hundreds of pixels of
+a picture differ, mostly by one level (with MSAA 4x 7,833 in the one measured, at edges and by more levels for a few). The
+version with the discard also differed from itself between two runs (14 of 80 pictures), the one without did not (80 of
+80 the same).
+
+Measured on a MacBook Neo (A18 Pro), 2026-12-18: the same start and the first lap (frames 5700-7300), headless, milliseconds
+a frame (60 pictures a second need at most 16.7):
+
+| Setting | Mean | 95 % of the frames within | Frames over 16.7 ms |
+|---|---|---|---|
+| Vulkan 1x | 3.1 | 4.7 | 0.0 % |
+| 2x | 6.4 | 7.7 | 0.0 % |
+| 2x, SMAA | 7.0 | 8.4 | 0.0 % |
+| 2x, MSAA 2x | 10.7 | 12.3 | 0.1 % |
+| 2x, 21:9 | 11.4 | 14.1 | 0.2 % |
+| 2x, MSAA 4x (the most this GPU has: 8x is the same) | 14.7 | 16.6 | 3.4 % |
+| 2x, SSAA 2x | 17.8 | 21.0 | 63.9 % |
+| 3x | 12.7 | 15.7 | 2.0 % |
+| 3x, SMAA | 13.9 | 17.2 | 6.7 % |
+| 3x, MSAA 2x | 22.2 | 26.5 | 99.9 % |
+| 4x | 21.2 | 27.2 | 100.0 % |
+| OpenGL 1x | 6.3 | 9.9 | 0.0 % |
+| 2x | 8.3 | 10.9 | 0.0 % |
+| 2x, SMAA | 9.2 | 11.7 | 0.0 % |
+| 2x, MSAA 2x | 10.2 | 12.9 | 0.0 % |
+| 2x, MSAA 4x | 11.9 | 15.7 | 1.6 % |
+| 3x | 13.9 | 17.3 | 8.2 % |
+
+Anisotropic filtering 16x and the very high shadow quality changed the 3x row by less than 0.2 ms. The OpenGL rows are
+of 2026-12-21, with OpenGL's draws without discard too (before them: 1x 6.7, 2x 10.7, 3x 18.1 ms, 2x MSAA 4x 14.9);
+Vulkan 2x measured again then: 6.2 ms.
+
+In a window with the real clock and sound (grand_prix.txt to frame 8500, 1280x960 window, a 60 Hz display) 2x with MSAA
+2x and 2x with SMAA kept the console's 59.94 frames a second from the menus to the race, apart from the pauses while a
+scene loads (and 6 and 1 short gaps in the sound as the title screen's demo race started). 3x kept it in the race, but
+not before it: the menus ran at 45 to 53, the machine selection and the machine settings screen at 35 (28 ms a frame on
+the GPU in the settings screen) and the course intro at 48. So 2x, the default, with MSAA 2x or SMAA is the setting for this Mac.

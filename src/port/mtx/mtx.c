@@ -4,6 +4,9 @@
 
 #include "dolphin/mtx.h"
 #include "../../../third_party/gekko_estimates/gekko_estimates.h"
+#ifdef __APPLE__
+#include "fused_apple.h"
+#endif
 
 void C_MTXIdentity(Mtx m) {
     m[0][0] = 1.0f; m[0][1] = 0.0f; m[0][2] = 0.0f; m[0][3] = 0.0f;

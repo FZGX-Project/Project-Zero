@@ -287,6 +287,9 @@ void begin_frame(bool take_input) {
     w = io.DisplaySize.x;
     h = io.DisplaySize.y;
     display_scale = SDL_GetWindowDisplayScale(g_window);
+#ifdef __APPLE__
+    display_scale /= SDL_GetWindowPixelDensity(g_window);  // (the UI's units are points: DisplayFramebufferScale)
+#endif
     if (!(display_scale > 0.0f)) display_scale = 1.0f;
   } else {
     io.DisplaySize = ImVec2(w, h);

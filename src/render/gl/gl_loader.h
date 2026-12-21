@@ -1,6 +1,6 @@
 // OpenGL function loader of the OpenGL backend: one function pointer for exactly every GL function the backend calls,
 // loaded through SDL_GL_GetProcAddress once the context is current (no other loader library). Types and constants come
-// from the Khronos header <GL/glcorearb.h> (macOS: <OpenGL/gl3.h> plus the same prototypes' types).
+// from the Khronos header <GL/glcorearb.h> (macOS: <OpenGL/gl3.h> plus gl_apple.h).
 //
 // The pointers are process-wide: the contexts of the backend (the main one and the one shared with it for other
 // threads, gl_internal.h) are created by the same driver, whose entry points are the same for both (WGL requires the
@@ -11,6 +11,8 @@
 #define GL_SILENCE_DEPRECATION 1
 #include <OpenGL/gl3.h>
 #include <OpenGL/gl3ext.h>
+
+#include "gl_apple.h"
 #else
 #include <GL/glcorearb.h>
 #endif

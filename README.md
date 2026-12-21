@@ -1,8 +1,7 @@
 <!--
 README.md is the repository's landing page on GitHub, written for players: what the program is, how to get it, start
 it and report a problem. Everything detailed lives in docs/ (FEATURES, SETTINGS, BUILDING, TESTING, ARCHITECTURE, ...)
-and is linked from here. Maintainers: describe only what the current code does: no plans (only the one line that macOS
-support is coming later), no version schedule, no private paths or names, no badges.
+and is linked from here. Maintainers: describe only what the current code does: no plans, no version schedule, no private paths or names, no badges.
 - When a version adds, removes or changes something a player sees, update "Features" here (one line per area),
   docs/FEATURES.md, tools/package/HOW_TO_PLAY.txt and docs/STATUS.md "Versions" in the same commit (docs/CODING.md).
 - Every new version: "Latest version" under "Download and install".
@@ -32,7 +31,7 @@ support is coming later), no version schedule, no private paths or names, no bad
 ## What is Project Zero?
 
 Project Zero is a native PC port of F-Zero GX, made by decompiling the game: its code was turned back from the disc's
-GameCube program into C source code, and that source code is built as a normal Windows or Linux program. It is **not an
+GameCube program into C source code, and that source code is built as a normal Windows, Linux or macOS program. It is **not an
 emulator**: nothing imitates a GameCube. The game draws with Vulkan or OpenGL, plays every mode of the original, and
 adds PC options such as higher resolutions, ultrawide screens, anti-aliasing and unlocked frame rates, while races,
 times, ghosts and replays stay exactly as on the console.
@@ -59,9 +58,9 @@ All of it in detail: [docs/FEATURES.md](docs/FEATURES.md).
 
 | | |
 |---|---|
-| **Operating system** | Windows 11, 64-bit; or Linux on x86-64 with glibc 2.39 or newer: the Steam Deck (SteamOS 3), Ubuntu 24.04 or newer and its family (Pop!_OS, Linux Mint 22). macOS support is coming later. |
-| **Processor** | x86-64 with FMA3: Intel Core from Haswell (2013) on, AMD from Piledriver (2012) on; some low-cost Pentium, Celeron and Atom models lack it. Without FMA3 the program says so and stops. |
-| **Graphics** | a driver with Vulkan 1.3, or OpenGL 4.1 (install the newest driver for your graphics card first) |
+| **Operating system** | Windows 11, 64-bit; or Linux on x86-64 with glibc 2.39 or newer: the Steam Deck (SteamOS 3), Ubuntu 24.04 or newer and its family (Pop!_OS, Linux Mint 22); or macOS 14 or newer on a Mac with Apple Silicon (experimental). |
+| **Processor** | Mac: any Apple Silicon chip (no Intel Macs). Windows and Linux: x86-64 with FMA3: Intel Core from Haswell (2013) on, AMD from Piledriver (2012) on; some low-cost Pentium, Celeron and Atom models lack it. Without FMA3 the program says so and stops. |
+| **Graphics** | a driver with Vulkan 1.3, or OpenGL 4.1 (install the newest driver for your graphics card first); a Mac has what it needs |
 | **Disk space** | about 1.4 GB for the game data |
 | **The game** | your own F-Zero GX disc image, USA (`GFZE01`, revision 0), as `.iso`, `.gcm` or `.ciso` |
 | **Controls** | a keyboard, and up to four gamepads if you like |
@@ -104,20 +103,36 @@ The disc image hashes the program is made for and was tested with: [FEATURES.md]
 **Add a Non-Steam Game** (choose "All Files" in the file picker: the program has no file ending) and play it in Game
 Mode. Linux's `HOW_TO_PLAY.txt` explains both.
 
+**On a Mac (Apple Silicon, experimental):**
+
+> [!WARNING]
+> macOS support is experimental: tests could only be made on a MacBook Neo, where performance is minimal.
+
+1. Download `ProjectZero-<version>-macos-arm64.zip` from the
+   [Releases page](https://github.com/FZGX-Project/Project-Zero/releases) and open it. You get a folder `ProjectZero`
+   with `ProjectZero.app`, `HOW_TO_PLAY.txt` and a `licenses` folder, and no game data files.
+2. Move **`ProjectZero.app`** where you like, for example into the Applications folder, and open it.
+
+> [!NOTE]
+> The app is not signed with a paid Apple developer account, so macOS stops it the first time. Click **Done**, open
+> **System Settings > Privacy & Security**, scroll down to the line about ProjectZero and click **Open Anyway**.
+
 ### First start
 
 <p align="center"><img src="docs/images/launcher-game.png" width="80%" alt="The launcher's Game page at the first start, before the game data is extracted"><br><sub>The Game page at the first start</sub></p>
 
 1. The launcher opens. On the **Game** page, click **Browse...** next to "Disc image" and choose your disc image. The
    launcher says whether it is F-Zero GX for the USA.
-2. Click **Extract the game data**. The data is extracted once into the `data` folder next to the program (about
-   1.4 GB, under a minute).
+2. Click **Extract the game data**. The data is extracted once into the `data` folder next to the program (on a Mac
+   into your Library folder; about 1.4 GB, under a minute).
 3. Click **Start game**. It stays grayed out until the game data is there.
 
 > [!TIP]
 > If the game does not start, or shows wrong pictures, try OpenGL: **Graphics > Graphics API** in the launcher. If the
 > window does not even open, write `backend = opengl` under `[graphics]` in `save\settings.ini` (on Linux
 > `save/settings.ini`). On Linux, Vulkan is the faster one: keep OpenGL for when Vulkan does not work.
+
+On a MacBook, hold **fn** for the F keys.
 
 `HOW_TO_PLAY.txt` in the folder is the full player guide. Every setting is explained in
 [docs/SETTINGS.md](docs/SETTINGS.md).
@@ -139,16 +154,21 @@ The default keys and gamepad buttons, and what each does in a race:
 ## Where your files are, and updating
 
 Everything stays in the `ProjectZero` folder, next to the program (`ProjectZero.exe`, on Linux `ProjectZero`): the
-game data in `data`, your settings, saves, backups, logs and reports in `save`. Every file and folder: [FEATURES.md](docs/FEATURES.md#where-your-files-are).
+game data in `data`, your settings, saves, backups, logs and reports in `save`. On a Mac both folders are in
+`~/Library/Application Support/Project Zero` (in the Finder: **Go > Go to Folder...**). Every file and folder:
+[FEATURES.md](docs/FEATURES.md#where-your-files-are).
 
 **Updating:** extract the new release's zip (on Linux its `.tar.gz`) into the folder that holds your `ProjectZero`
-folder. The program files are replaced; the `data` and `save` folders stay as they are. Saves and settings are the
-same on Windows and Linux: a `save` folder can be copied from one to the other.
+folder; on a Mac, replace `ProjectZero.app`. The program files are replaced; the `data` and `save` folders stay as they
+are. Saves are the same on Windows, Linux and macOS: a `save` folder can be copied from one to the other.
 
 ## Known limitations
 
-- **Windows and Linux**: Windows 11, 64-bit; Linux on x86-64, tested on the Steam Deck and on a desktop PC with
-  Pop!_OS (other distributions of the same age should work, but were not tested). macOS is not supported yet.
+- **Systems**: Windows 11, 64-bit; Linux on x86-64, tested on the Steam Deck and on a desktop PC with Pop!_OS (other
+  distributions of the same age should work, but were not tested); macOS on Apple Silicon is experimental: tests
+  could only be made on a MacBook Neo, where performance is minimal (other Macs should work, but were not tested).
+  Intel Macs are not supported.
+- **macOS**: as on Linux, a hang report has no stack of the game's thread and the short stalls are not logged.
 - **Linux**: OpenGL needs more of the graphics card than Vulkan does (Vulkan is the default); with an NVIDIA card, a
   high internal resolution on a wide screen and an unlocked frame rate, OpenGL can slow down a little on the start
   grid of a Grand Prix. A hang report on Linux has no stack of the game's thread, and the short stalls are not
@@ -173,7 +193,7 @@ same on Windows and Linux: a `save` folder can be copied from one to the other.
 
 ## Problems and reporting
 
-- **F12** saves a problem report into `save\reports` (on Linux `save/reports`); crash and hang reports are saved there
+- **F12** saves a problem report into `save\reports` (on Linux and macOS `save/reports`); crash and hang reports are saved there
   by themselves. Every session writes a log into `save\logs` (`save/logs`). What they hold: [docs/DIAGNOSTICS.md](docs/DIAGNOSTICS.md).
 - Report a problem on [GitHub Issues](https://github.com/FZGX-Project/Project-Zero/issues): what you did, what you
   saw, and the program's version (the window title or the launcher's About page). There is no promise of an answer or
@@ -207,8 +227,9 @@ same on Windows and Linux: a `save` folder can be copied from one to the other.
 
 ## Building from source
 
-The build needs llvm-mingw's clang, CMake, Ninja, the Vulkan SDK and SDL3 on Windows, and clang, CMake, Ninja, the
-Vulkan headers and SDL3 on Linux: step by step in [docs/BUILDING.md](docs/BUILDING.md). Build from a git clone of a release's tag: a build of a source archive (a zip of
+The build needs llvm-mingw's clang, CMake, Ninja, the Vulkan SDK and SDL3 on Windows; clang, CMake, Ninja, the
+Vulkan headers and SDL3 on Linux; and Apple's command line tools, CMake, Ninja, the Vulkan SDK and SDL3 on macOS: step
+by step in [docs/BUILDING.md](docs/BUILDING.md). Build from a git clone of a release's tag: a build of a source archive (a zip of
 the repository without git) shows `nogit` as its version. This repository does not take outside contributions or pull
 requests; you are welcome to fork it and make your own changes under the [GPL-2.0](LICENSE)
 ([CONTRIBUTING.md](CONTRIBUTING.md)).
@@ -254,7 +275,7 @@ requests; you are welcome to fork it and make your own changes under the [GPL-2.
 ## Credits
 
 Project Zero bundles volk, Vulkan Memory Allocator, Dear ImGui, pl_mpeg, the GameCube processor's estimate tables from
-the Dolphin emulator, FXAA 3.11 (NVIDIA, from Falcor) and SMAA, and ships SDL3; their licences are in the `licenses`
+the Dolphin emulator, FXAA 3.11 (NVIDIA, from Falcor) and SMAA, and ships SDL3 (on macOS also MoltenVK); their licences are in the `licenses`
 folder and on the launcher's About page. The knowledge it builds on (names, file formats, behavior) comes from the
 F-Zero GX community and other projects. All of them, with links: [docs/CREDITS.md](docs/CREDITS.md) and
 [third_party/README.md](third_party/README.md).

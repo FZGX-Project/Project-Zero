@@ -22,6 +22,12 @@ them, with `ppc_fmadds`, `ppc_fnmsubs`, `ppc_len2`, `ppc_dot3` ... of game.h. On
 FMA3 (`-mfma`) so that each is one instruction (the host's `fmaf` is exact too, but a library call); the program refuses
 a processor without FMA3 at startup with a message (src/app/cpu_check.cpp; ctest `app_cpu_check`).
 
+On macOS every file is compiled with `-ffp-contract=off` (CMakeLists.txt), the port layer too: ARM64 always has fused
+instructions, so clang may fuse there what the x86-64 programs round twice. Clang also compiles `-fmaf(a, c, b)` to one
+`fnmadd`, which computes `(-(a * c)) - b`: +0 where the negated result is -0. Two zeros of the camera's view matrix had
+the wrong sign because of it, in race frames 0 to 188 of Split Oval (ctest `parity_state_log`). `include/fused_apple.h`
+keeps the negation apart; `game_gekko_float` checks the signs.
+
 The fused operations of the C were counted against the assembly with a development tool that is not published: it
 counts a paired-single fused instruction as two (its two halves), `ps_sum0/1` not at all (additions), a static helper
 without an @orig marker where it is called (code the original inlined), and it splits the assembly's functions at
@@ -69,6 +75,11 @@ and on every game thread (src/port/os/os.cpp; it is restored right after every p
 frame by VIWaitForRetrace if host code changed it; ctest `float_mode`). Development switches (docs/SETTINGS.md):
 `FZGX_IEEE_DENORMALS=1` keeps the IEEE floats of 0.8.0 (the session log says so), `FZGX_DENORMAL_OPERANDS_ZERO=1` also
 zeroes denormal operands (MXCSR.DAZ: what ARM64's FPCR.FZ does).
+
+On ARM64 (macOS on Apple Silicon) the mode is FPCR.FZ together with FPCR.AH (FEAT_AFP: the M4, the A18 and newer): with
+AH, FZ zeroes results only, as MXCSR.FTZ does. A processor without AH (the M1, for example) zeroes
+denormal operands too, as with `FZGX_DENORMAL_OPERANDS_ZERO=1` (below: the races stay the original's). The ctest
+`float_mode` checks the mode's results on both processor families; its checks of MXCSR and the x87 unit are x86-64's.
 
 Without the mode the state holds denormals in most frames of every race (`Car.local_push_x`, which decays by 0.8 per
 frame, from race frame 594 of Split Oval, `bob_level`, `strafe_bank_sum`, `strafe_bank`, `boost_lift`, camera drops

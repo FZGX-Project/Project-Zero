@@ -170,6 +170,16 @@ static void test_elf_build_id() {
 }
 #endif
 
+#ifdef __APPLE__
+// the build id of the test itself (its LC_UUID) and its file
+static void test_macho() {
+  const std::string id = macho_build_id();
+  CHECK(id.size() == 32 && id.find_first_not_of("0123456789ABCDEF") == std::string::npos);
+  CHECK(macho_program_file().ends_with("/test_crash"));
+  std::printf("build id of this test: %s\n", id.c_str());
+}
+#endif
+
 int main() {
   test_names();
 #ifdef _WIN32
@@ -178,6 +188,9 @@ int main() {
 #if defined(__linux__)
   test_elf_symbols();
   test_elf_build_id();
+#endif
+#ifdef __APPLE__
+  test_macho();
 #endif
   if (failures) {
     std::fprintf(stderr, "%d check(s) failed\n", failures);

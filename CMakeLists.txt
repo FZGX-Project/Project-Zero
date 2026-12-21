@@ -32,12 +32,22 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
   # built in, so the program holds no build folder's name.
   # The debug information keeps the full paths (the symbols archive, docs/DIAGNOSTICS.md).
   add_compile_options("-fmacro-prefix-map=${CMAKE_SOURCE_DIR}/=")
+  if(APPLE)
+    # no a * b + c fused by the compiler, in any file (docs/FLOATS.md "Fused multiply-add"): ARM64 always has the
+    # instruction, so clang may use it where the x86-64 programs round twice (src/port/mtx, for one)
+    add_compile_options(-ffp-contract=off)
+  endif()
   if(MINGW)
     # self-contained executables: no libc++/libunwind DLLs next to the exe
     add_link_options(-static)
   endif()
 elseif(MSVC)
   add_compile_options(/W4 /utf-8)
+endif()
+
+if(APPLE)
+  # (a library that two others of a program need is named twice: Apple's linker warns about each one)
+  add_link_options(-Wl,-no_warn_duplicate_libraries)
 endif()
 
 option(FZGX_BUILD_GAME "Build the game executable (needs SDL3 and the Vulkan SDK headers)" ON)
@@ -101,6 +111,14 @@ if(FZGX_BUILD_GAME)
   find_package(SDL3 REQUIRED CONFIG)
   # Vulkan: headers only (functions are loaded at run time with volk).
   find_package(Vulkan REQUIRED)
+  if(APPLE)
+    # macOS has no Vulkan: MoltenVK (the Vulkan SDK has it) comes with the program, which loads it through its run path
+    # (src/render/vulkan/vk_moltenvk.cpp). The programs of the build find it in the SDK; ProjectZero has its own copy
+    # (src/app/CMakeLists.txt).
+    find_file(FZGX_MOLTENVK libMoltenVK.dylib HINTS "$ENV{VULKAN_SDK}/lib" REQUIRED)
+    get_filename_component(FZGX_MOLTENVK_DIR "${FZGX_MOLTENVK}" DIRECTORY)
+    list(APPEND CMAKE_BUILD_RPATH "${FZGX_MOLTENVK_DIR}")
+  endif()
 
   add_library(fzgx_third_party STATIC third_party/volk/volk.c)
   target_include_directories(fzgx_third_party PUBLIC third_party/volk third_party/vma)

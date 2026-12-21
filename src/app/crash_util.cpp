@@ -28,6 +28,10 @@
 #include <link.h>
 #include <unistd.h>
 #endif
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#include <mach-o/loader.h>
+#endif
 
 #include "card/storage.h"
 
@@ -310,6 +314,37 @@ std::string elf_build_id() {
       },
       &id);
   return id;
+}
+#endif
+
+#ifdef __APPLE__
+std::string macho_build_id() {
+  const auto* header = reinterpret_cast<const mach_header_64*>(_dyld_get_image_header(0));  // the program itself
+  if (!header || header->magic != MH_MAGIC_64) return {};
+  const auto* at = reinterpret_cast<const uint8_t*>(header + 1);
+  for (uint32_t i = 0; i < header->ncmds; i++) {
+    const auto* command = reinterpret_cast<const load_command*>(at);
+    if (command->cmd == LC_UUID) {
+      std::string id;
+      for (const uint8_t byte : reinterpret_cast<const uuid_command*>(at)->uuid) {
+        char hex[3];
+        std::snprintf(hex, sizeof hex, "%02X", byte);
+        id += hex;
+      }
+      return id;
+    }
+    at += command->cmdsize;
+  }
+  return {};
+}
+
+std::string macho_program_file() {
+  char path[4096];
+  uint32_t size = sizeof path;
+  if (_NSGetExecutablePath(path, &size) != 0) return {};
+  std::error_code ec;
+  const fs::path real = fs::canonical(path, ec);
+  return ec ? path : real.string();
 }
 #endif
 

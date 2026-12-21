@@ -17,7 +17,15 @@ namespace fzgx::render::vk {
 // destination alpha, 17 z texture (the second fragment shader). kPipelineKeyLayout numbers this layout: whoever changes
 // it counts it up, so that learned lists of the old layout are dropped (their keys would mean other pipelines) and the
 // list in pipeline_keys.inc no longer compiles until it is recorded again (tools/render/pipeline_keys.py).
+#ifdef __APPLE__
+// macOS: bit 18 is set for the draws whose alpha test keeps every pixel (RasterState::alpha_test false). Their shader
+// has no discard, so Apple's GPUs shade only the visible surface of a pixel (docs/RENDERER.md "macOS: MoltenVK"). The
+// key lists are the other systems': the worker makes a listed key with and without the bit.
+constexpr uint32_t kPipelineKeyBits = 19;
+constexpr uint32_t kKeepsAllPixels = 1u << 18;
+#else
 constexpr uint32_t kPipelineKeyBits = 18;
+#endif
 constexpr uint32_t kPipelineKeyCount = 1u << kPipelineKeyBits;
 constexpr int kPipelineKeyLayout = 1;
 
@@ -44,6 +52,10 @@ constexpr bool sample_mode_shading(uint32_t mode) { return mode >= 4; }
 const char* sample_mode_name(uint32_t mode);  // "1 sample", "MSAA 2x" ... "SSAA 8x" (log lines)
 
 uint32_t pipeline_key(const RasterState& rs);
+#ifdef __APPLE__
+// The logic op GX_LO_INV, which Metal's blending does instead (gx.frag -DMETAL draws white for it).
+bool inverts_destination(const RasterState& rs);
+#endif
 // The pipeline state of a key: the RasterState fields the key holds (the others keep their defaults);
 // pipeline_key(pipeline_key_state(k)) == k for every key pipeline_key makes.
 RasterState pipeline_key_state(uint32_t key);
