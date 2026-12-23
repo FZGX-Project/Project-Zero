@@ -72,7 +72,7 @@ The disc image hashes the program is made for and was tested with: [FEATURES.md]
 
 ## Download and install
 
-**Latest version:** 1.0.0
+**Latest version:** 1.0.1
 
 **On Windows:**
 
