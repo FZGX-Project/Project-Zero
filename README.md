@@ -59,41 +59,45 @@ All of it in detail: [docs/FEATURES.md](docs/FEATURES.md).
 <table>
   <tr>
     <th></th>
-    <th>Windows</th>
-    <th>Linux</th>
-    <th>macOS (experimental)</th>
+    <th align="center">Windows</th>
+    <th align="center">Linux</th>
+    <th align="center">macOS (experimental)</th>
   </tr>
   <tr>
-    <th align="left">Operating system</th>
-    <td>Windows 11, 64-bit</td>
-    <td>Linux on x86-64 with glibc 2.39 or newer: the Steam Deck (SteamOS 3), Ubuntu 24.04 or newer and its family (Pop!_OS, Linux Mint 22)</td>
-    <td>macOS 14 or newer on a Mac with Apple Silicon</td>
+    <th align="center">Operating system</th>
+    <td align="center">Windows 11</td>
+    <td align="center">• Linux on x86-64 with glibc 2.39+.<br>• Steam Deck (SteamOS 3).<br>• Ubuntu 24.04+ and its family (Pop!_OS 24.04+, Linux Mint 22+)</td>
+    <td align="center">macOS 14 or newer on a Mac with Apple Silicon</td>
   </tr>
   <tr>
-    <th align="left">Processor</th>
-    <td>x86-64 with FMA3: Intel Core from Haswell (2013) on, AMD from Piledriver (2012) on; some low-cost Pentium, Celeron and Atom models lack it. Without FMA3 the program says so and stops.</td>
-    <td>x86-64 with FMA3: Intel Core from Haswell (2013) on, AMD from Piledriver (2012) on; some low-cost Pentium, Celeron and Atom models lack it. Without FMA3 the program says so and stops.</td>
-    <td>any Apple Silicon chip (no Intel Macs)</td>
+    <th align="center">Processor</th>
+    <td align="center">x86-64 with FMA3: Intel Core from 2013+, AMD from 2012+. Without FMA3 the program says so and stops.</td>
+    <td align="center">x86-64 with FMA3: Intel Core from 2013+, AMD from 2012+. Without FMA3 the program says so and stops.</td>
+    <td align="center">any Apple Silicon chip (no Intel)</td>
   </tr>
   <tr>
-    <th align="left">Graphics</th>
-    <td>a driver with Vulkan 1.3, or OpenGL 4.1 (install the newest driver for your graphics card first)</td>
-    <td>a driver with Vulkan 1.3, or OpenGL 4.1 (install the newest driver for your graphics card first)</td>
-    <td>a Mac has what it needs</td>
+    <th align="center">Graphics</th>
+    <td align="center">A driver with Vulkan 1.3, or OpenGL 4.1 (Please install the newest driver for your graphics card)</td>
+    <td align="center">A driver with Vulkan 1.3, or OpenGL 4.1 (Please install the newest driver for your graphics card)</td>
+    <td align="center">Macs from late 2020+ should run the game</td>
   </tr>
   <tr>
-    <th align="left">Disk space</th>
-    <td colspan="3">about 1.4 GB for the game data</td>
+    <th align="center">Disk space</th>
+    <td align="center" colspan="3">about 1.4 GB for the game data</td>
   </tr>
   <tr>
-    <th align="left">The game</th>
-    <td colspan="3">your own F-Zero GX disc image, USA (<code>GFZE01</code>, revision 0), as <code>.iso</code>, <code>.gcm</code> or <code>.ciso</code></td>
+    <th align="center">The game</th>
+    <td align="center" colspan="3">your own F-Zero GX disc image, USA (<code>GFZE01</code>, revision 0), as <code>.iso</code>, <code>.gcm</code> or <code>.ciso</code></td>
   </tr>
   <tr>
-    <th align="left">Controls</th>
-    <td colspan="3">a keyboard, and up to four gamepads if you like</td>
+    <th align="center">Controls</th>
+    <td align="center" colspan="3">Keyboard, and/or up to four gamepads</td>
   </tr>
 </table>
+
+The Linux download is built for the systems above (glibc 2.39 or newer). On an older Linux you can
+[build the game from source](docs/BUILDING.md#linux-development) instead (untested): among other tools it needs
+clang 18 or newer, which an older system may not have as a package.
 
 Compressed image formats (`.rvz`, `.gcz`, `.wia`) are not read: convert them to a plain `.iso` first. Other regions
 and revisions of the disc are refused.
