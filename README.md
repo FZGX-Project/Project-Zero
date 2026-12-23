@@ -56,14 +56,44 @@ All of it in detail: [docs/FEATURES.md](docs/FEATURES.md).
 
 ## What you need
 
-| | |
-|---|---|
-| **Operating system** | Windows 11, 64-bit; or Linux on x86-64 with glibc 2.39 or newer: the Steam Deck (SteamOS 3), Ubuntu 24.04 or newer and its family (Pop!_OS, Linux Mint 22); or macOS 14 or newer on a Mac with Apple Silicon (experimental). |
-| **Processor** | Mac: any Apple Silicon chip (no Intel Macs). Windows and Linux: x86-64 with FMA3: Intel Core from Haswell (2013) on, AMD from Piledriver (2012) on; some low-cost Pentium, Celeron and Atom models lack it. Without FMA3 the program says so and stops. |
-| **Graphics** | a driver with Vulkan 1.3, or OpenGL 4.1 (install the newest driver for your graphics card first); a Mac has what it needs |
-| **Disk space** | about 1.4 GB for the game data |
-| **The game** | your own F-Zero GX disc image, USA (`GFZE01`, revision 0), as `.iso`, `.gcm` or `.ciso` |
-| **Controls** | a keyboard, and up to four gamepads if you like |
+<table>
+  <tr>
+    <th></th>
+    <th>Windows</th>
+    <th>Linux</th>
+    <th>macOS (experimental)</th>
+  </tr>
+  <tr>
+    <th align="left">Operating system</th>
+    <td>Windows 11, 64-bit</td>
+    <td>Linux on x86-64 with glibc 2.39 or newer: the Steam Deck (SteamOS 3), Ubuntu 24.04 or newer and its family (Pop!_OS, Linux Mint 22)</td>
+    <td>macOS 14 or newer on a Mac with Apple Silicon</td>
+  </tr>
+  <tr>
+    <th align="left">Processor</th>
+    <td>x86-64 with FMA3: Intel Core from Haswell (2013) on, AMD from Piledriver (2012) on; some low-cost Pentium, Celeron and Atom models lack it. Without FMA3 the program says so and stops.</td>
+    <td>x86-64 with FMA3: Intel Core from Haswell (2013) on, AMD from Piledriver (2012) on; some low-cost Pentium, Celeron and Atom models lack it. Without FMA3 the program says so and stops.</td>
+    <td>any Apple Silicon chip (no Intel Macs)</td>
+  </tr>
+  <tr>
+    <th align="left">Graphics</th>
+    <td>a driver with Vulkan 1.3, or OpenGL 4.1 (install the newest driver for your graphics card first)</td>
+    <td>a driver with Vulkan 1.3, or OpenGL 4.1 (install the newest driver for your graphics card first)</td>
+    <td>a Mac has what it needs</td>
+  </tr>
+  <tr>
+    <th align="left">Disk space</th>
+    <td colspan="3">about 1.4 GB for the game data</td>
+  </tr>
+  <tr>
+    <th align="left">The game</th>
+    <td colspan="3">your own F-Zero GX disc image, USA (<code>GFZE01</code>, revision 0), as <code>.iso</code>, <code>.gcm</code> or <code>.ciso</code></td>
+  </tr>
+  <tr>
+    <th align="left">Controls</th>
+    <td colspan="3">a keyboard, and up to four gamepads if you like</td>
+  </tr>
+</table>
 
 Compressed image formats (`.rvz`, `.gcz`, `.wia`) are not read: convert them to a plain `.iso` first. Other regions
 and revisions of the disc are refused.
